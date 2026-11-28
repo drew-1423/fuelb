@@ -1,6 +1,6 @@
 # International market coverage and quality
 
-Generated for 2026-11-28T06:53:21.665105+00:00. Counts below are actual stored observations, not estimates.
+Generated for 2026-11-28T18:32:39.840299+00:00. Counts below are actual stored observations, not estimates.
 
 | Series | Unique valid dates | Earliest | Latest | Latest normalized value | Stale |
 | --- | ---: | --- | --- | --- | --- |
