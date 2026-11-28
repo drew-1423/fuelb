@@ -596,3 +596,16 @@ def test_fill_up_requires_calculate_after_adding_a_can():
     next(b for b in app.button if b.label == "Calculate").click().run()
     assert any("For 39 L" in c.value for c in app.caption)
     assert not app.exception
+
+
+def test_fuel_page_reviews_have_all_six_lightweight_portraits():
+    from lebanon_fuel.dashboard import page_reviews
+
+    directory = Path(page_reviews.__file__).parent
+    photos = sorted(directory.glob("fuel-review-*.webp"))
+    assert len(photos) == 6
+    assert sum(photo.stat().st_size for photo in photos) <= 20_000
+    html = page_reviews.markup()
+    assert html.count('loading="lazy"') == 6
+    assert html.count('data:image/webp;base64,') == 6
+    assert all(quote in html for quote in page_reviews.QUOTES)

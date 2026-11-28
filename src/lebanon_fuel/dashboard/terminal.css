@@ -339,3 +339,50 @@ button:is([data-testid="stBaseButton-primary"], [data-testid="stBaseButton-prima
     width: auto;
   }
 }
+
+.fuel-reviews {
+  margin-top: 1.9rem;
+  padding-top: 1.55rem;
+  border-top: 1px solid var(--border);
+}
+.fuel-reviews h2 {
+  margin: 0;
+  padding: 0;
+  color: var(--forest);
+}
+.fuel-reviews p {
+  margin: .3rem 0 1rem;
+  color: var(--muted);
+}
+.fuel-reviews .fuel-reviews-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: .75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fuel-reviews .fuel-review {
+  display: flex;
+  align-items: center;
+  gap: .8rem;
+  margin: 0;
+  padding: .8rem .95rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.fuel-review img {
+  flex: 0 0 56px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--surface-raised);
+}
+.fuel-reviews .fuel-review blockquote {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--text);
+  font: 550 .94rem/1.45 var(--sans);
+  overflow-wrap: anywhere;
+}

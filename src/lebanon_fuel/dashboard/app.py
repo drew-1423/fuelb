@@ -15,7 +15,7 @@ import pandas as pd
 import streamlit as st
 
 from lebanon_fuel.dashboard import analyst, backtesting, charts, data, decisions, driver, experience
-from lebanon_fuel.dashboard import review, served
+from lebanon_fuel.dashboard import page_reviews, review, served
 from lebanon_fuel.dashboard.scenarios import simulate, macro_preset, MACRO_PRESETS, anchored_simulate, economic_breakdown
 from lebanon_fuel.storage.database import sqlite_connection
 from lebanon_fuel.domain import BEIRUT, PROVISIONAL_PRICE, current_price_history
@@ -447,6 +447,7 @@ def overview(snap, latest, previous):
         show_chart(charts.history_chart(snap['prices'], pd.DataFrame(), result, compact=True), controls=False)
 
     driver.overview(ROOT, snap, st.session_state._settings, forecast, _refresh_controls, _open_workspace, price_history)
+    st.html(page_reviews.markup())
 
 
 def price_view(snap):
