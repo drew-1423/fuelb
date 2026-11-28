@@ -598,19 +598,23 @@ def test_fill_up_requires_calculate_after_adding_a_can():
     assert not app.exception
 
 
-def test_fuel_page_reviews_have_all_six_lightweight_portraits():
+def test_fuel_page_reviews_have_all_eight_lightweight_portraits():
     from lebanon_fuel.dashboard import page_reviews
 
     directory = Path(page_reviews.__file__).parent
     photos = sorted(directory.glob("fuel-review-*.webp"))
-    assert len(photos) == 6
-    assert sum(photo.stat().st_size for photo in photos) <= 20_000
+    assert len(photos) == 8
+    assert sum(photo.stat().st_size for photo in photos) <= 25_000
     html = page_reviews.markup()
-    assert html.count('loading="lazy"') == 6
-    assert html.count('data:image/webp;base64,') == 6
+    assert html.count('loading="lazy"') == 8
+    assert html.count('data:image/webp;base64,') == 8
     assert all(quote in html for quote in page_reviews.QUOTES)
-    assert html.count('aria-label="Rated 5 out of 5 stars"') == 6
-    assert html.count('width="76" height="76"') == 6
+    assert html.count('aria-label="Rated 5 out of 5 stars"') == 8
+    assert html.count('width="76" height="76"') == 8
     assert 'A little forecourt humor.' not in html
     assert '“' not in html and '”' not in html
     assert 'fuel-review-date' not in html
+    assert all(name in html for name in page_reviews.NAMES)
+    assert "8/8 reviews rated 5 stars" in html
+    assert "Fuel community" not in html
+    assert 'dir="auto"' in html
