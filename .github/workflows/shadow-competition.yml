@@ -1,0 +1,136 @@
+name: FuelB shadow competition
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/shadow-competition.yml
+      - research/prospective_shadow/**
+  pull_request:
+    paths:
+      - .github/workflows/shadow-competition.yml
+      - research/prospective_shadow/**
+  workflow_run:
+    workflows: [Refresh Lebanon Fuel Data]
+    types: [completed]
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+    inputs:
+      review_case:
+        description: Optional reviewed official evidence folder name
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fuelb-shadow-${{ github.event_name == 'pull_request' && github.ref || 'ledger' }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: bbe98df146995b0315380289c81671460708ea61
+          path: research/prospective_shadow/runtime
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.12'
+      - run: python -m pip install -r research/prospective_shadow/requirements.txt
+      - working-directory: research/prospective_shadow
+        env:
+          PYTHONPATH: runtime/src
+          OMP_NUM_THREADS: '1'
+        run: |
+          python -m pytest test_competition.py -q
+          python cloud.py --verify-seed
+
+  issue:
+    if: >-
+      github.ref == 'refs/heads/main' && github.event_name != 'pull_request' &&
+      (github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.head_repository.full_name == github.repository))
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: bbe98df146995b0315380289c81671460708ea61
+          path: research/prospective_shadow/runtime
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.12'
+      - run: python -m pip install -r research/prospective_shadow/requirements.txt
+      - name: Restore, issue and score
+        id: trial
+        working-directory: research/prospective_shadow
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REVIEW_CASE: ${{ inputs.review_case || '' }}
+          PYTHONPATH: runtime/src
+          OMP_NUM_THREADS: '1'
+        run: |
+          set -euo pipefail
+          latest=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
+            --jq '.[] | select(.draft == false and (.tag_name | test("^fuel-shadow-[0-9]+-[0-9]+$"))) | .tag_name' | sed -n '1p')
+          args=(--output "$RUNNER_TEMP/shadow-state.zip")
+          if [[ -n "$latest" ]]; then
+            gh release download "$latest" --repo "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP" \
+              --pattern 'shadow-state.zip' --pattern 'shadow-manifest.json'
+            archive_hash=$(jq -er '.archive_sha256' "$RUNNER_TEMP/shadow-manifest.json")
+            db_hash=$(jq -er '.ledger_sha256' "$RUNNER_TEMP/shadow-manifest.json")
+            assets=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$latest")
+            reported=$(jq -er '.assets[] | select(.name == "shadow-state.zip") | .digest' <<<"$assets")
+            [[ "$reported" == "sha256:$archive_hash" ]]
+            args+=(--previous "$RUNNER_TEMP/shadow-state.zip" --previous-sha "$archive_hash" --previous-db "$db_hash")
+            args[1]="$RUNNER_TEMP/next-shadow-state.zip"
+          fi
+          if [[ -n "$REVIEW_CASE" ]]; then args+=(--review-case "$REVIEW_CASE"); fi
+          python cloud.py "${args[@]}" > "$RUNNER_TEMP/shadow-result.json"
+          cat "$RUNNER_TEMP/shadow-result.json"
+          echo "publish=$(jq -r '.publish' "$RUNNER_TEMP/shadow-result.json")" >> "$GITHUB_OUTPUT"
+          echo "archive=${args[1]}" >> "$GITHUB_OUTPUT"
+          echo "previous=$latest" >> "$GITHUB_OUTPUT"
+      - name: Publish the separate research ledger
+        if: steps.trial.outputs.publish == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARCHIVE: ${{ steps.trial.outputs.archive }}
+          PREVIOUS: ${{ steps.trial.outputs.previous }}
+        run: |
+          set -euo pipefail
+          tag="fuel-shadow-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          mkdir -p "$RUNNER_TEMP/shadow-publish"
+          dest="$RUNNER_TEMP/shadow-publish"
+          cp "$ARCHIVE" "$dest/shadow-state.zip"
+          hash=$(sha256sum "$dest/shadow-state.zip" | cut -d ' ' -f 1)
+          jq --arg hash "$hash" --arg previous "$PREVIOUS" \
+             '. + {archive_sha256:$hash, previous_release:$previous}' \
+             "$RUNNER_TEMP/shadow-result.json" > "$dest/shadow-manifest.json"
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --draft --latest=false --title "FuelB shadow ledger $tag" \
+            --notes "Research-only official next-decision trial. Separate from dashboard publication."
+          gh release upload "$tag" --repo "$GITHUB_REPOSITORY" \
+            "$dest/shadow-state.zip" "$dest/shadow-manifest.json" \
+            research/prospective_shadow/state/scorecard.json
+          gh release download "$tag" --repo "$GITHUB_REPOSITORY" \
+            --dir "$RUNNER_TEMP/shadow-verify" --pattern 'shadow-state.zip'
+          actual=$(sha256sum "$RUNNER_TEMP/shadow-verify/shadow-state.zip" | cut -d ' ' -f 1)
+          [[ "$actual" == "$hash" ]]
+          gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --draft=false --latest=false
+          printf 'Published [%s](https://github.com/%s/releases/tag/%s).\n' "$tag" "$GITHUB_REPOSITORY" "$tag" >> "$GITHUB_STEP_SUMMARY"
