@@ -609,3 +609,8 @@ def test_fuel_page_reviews_have_all_six_lightweight_portraits():
     assert html.count('loading="lazy"') == 6
     assert html.count('data:image/webp;base64,') == 6
     assert all(quote in html for quote in page_reviews.QUOTES)
+    assert html.count('aria-label="Rated 5 out of 5 stars"') == 6
+    assert html.count('width="76" height="76"') == 6
+    assert 'A little forecourt humor.' not in html
+    assert '“' not in html and '”' not in html
+    assert 'fuel-review-date' not in html

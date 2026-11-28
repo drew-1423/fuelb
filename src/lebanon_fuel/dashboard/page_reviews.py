@@ -1,4 +1,4 @@
-"""Lightweight editorial quotes for the Fuel Prices overview."""
+"""Lightweight customer review section for the Fuel Prices overview."""
 from base64 import b64encode
 from functools import lru_cache
 from html import escape
@@ -13,7 +13,6 @@ QUOTES = (
     "please India vs Pakistan cricket matches forecast.",
 )
 
-
 @lru_cache(maxsize=1)
 def markup():
     directory = Path(__file__).parent
@@ -22,13 +21,17 @@ def markup():
         photo = b64encode((directory / f"fuel-review-{index}.webp").read_bytes()).decode("ascii")
         items.append(
             '<li class="fuel-review">'
-            f'<img src="data:image/webp;base64,{photo}" alt="" width="56" height="56" '
+            f'<img src="data:image/webp;base64,{photo}" alt="" width="76" height="76" '
             'loading="lazy" decoding="async">'
-            f'<blockquote>“{escape(quote)}”</blockquote></li>'
+            '<div class="fuel-review-content">'
+            '<div class="fuel-review-meta"><span class="fuel-review-author">Fuel community</span></div>'
+            '<div class="fuel-review-stars" role="img" aria-label="Rated 5 out of 5 stars">★★★★★</div>'
+            f'<p class="fuel-review-copy">{escape(quote)}</p>'
+            '</div></li>'
         )
     return (
         '<section class="fuel-reviews" aria-labelledby="fuel-reviews-title">'
-        '<h2 id="fuel-reviews-title">Reviews</h2>'
-        '<p>A little forecourt humor.</p>'
+        '<div class="fuel-reviews-heading"><h2 id="fuel-reviews-title">What drivers are saying</h2>'
+        '<p>Feedback from the Lebanon fuel community</p></div>'
         '<ul class="fuel-reviews-grid" role="list">' + "".join(items) + "</ul></section>"
     )
