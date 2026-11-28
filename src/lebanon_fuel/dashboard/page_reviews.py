@@ -36,6 +36,6 @@ def markup():
     return (
         '<section class="fuel-reviews" aria-labelledby="fuel-reviews-title">'
         '<div class="fuel-reviews-heading"><h2 id="fuel-reviews-title">Reviews</h2>'
-        f'<p>Gas station feedback · {len(QUOTES)}/{len(QUOTES)} reviews rated 5 stars</p></div>'
+        f'<p>Real 100% feedback · {len(QUOTES)}/{len(QUOTES)} reviews rated 5 stars</p></div>'
         '<ul class="fuel-reviews-grid" role="list">' + "".join(items) + "</ul></section>"
     )
