@@ -375,14 +375,33 @@ def test_disabled_refresh_appends_only_abstentions_and_hides_previous_dashboard_
 
 
 def test_tuesday_friday_schedule_is_estimated_and_timezone_aware():
-    records=[dict(source_date=d,verification_status='archive_corroborated') for d in ['2026-11-03','2026-11-06','2026-11-10']]
+    records=[dict(source_date=d,verification_status='archive_corroborated',
+                  version_known_at=d+'T18:00:00+02:00') for d in ['2026-11-03','2026-11-06','2026-11-10']]
     result=live.estimate_next_decision_date(records,datetime(2026,11,12,21,tzinfo=BEIRUT))
     assert result['dates']==dict(decision_1='2026-11-13',decision_2='2026-11-17',decision_4='2026-11-24')
     assert result['schedule_basis']=='Empirical Tue/Fri Ministry cadence'
     assert result['estimated'] is True and result['interval_n']==2
     with pytest.raises(ValueError):live.estimate_next_decision_date(records,datetime(2026,11,12))
     records.append(dict(source_date='2026-11-11',verification_status='conflict'))
+    records.append(dict(source_date='2026-11-11',verification_status='archive_corroborated',version_known_at='bad'))
     assert live.estimate_next_decision_date(records,datetime(2026,11,12,tzinfo=BEIRUT))['dates']==result['dates']
+
+
+@pytest.mark.parametrize("clock", [None, "", "bad", "2026-01-01T05:00:00", 123])
+def test_unknown_anchor_clock_abstains_across_all_horizons(context, clock):
+    records = context[4]
+    records[-1].update(version_known_at=clock, retrieved_at=None)
+    forecasts = live.generate(*context)['forecasts']
+    assert len(forecasts) == 8
+    assert all(row['status'] == 'abstain' and row['predicted_price'] is None for row in forecasts)
+
+
+def test_bad_revision_clock_cannot_use_good_retrieval_clock(context):
+    records, at = context[4], context[-1]
+    records[-1].update(version_known_at='bad', retrieved_at=(at-timedelta(minutes=1)).isoformat())
+    assert issued(context)['status'] == 'abstain'
+    records[-1]['version_known_at'] = None
+    assert issued(context)['status'] == 'issued'
 
 
 def test_dynamic_validity_keeps_2026_models_and_routes_eighth_day_spot_to_tier_two(context):

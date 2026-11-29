@@ -6,6 +6,7 @@ from hashlib import sha256
 import json
 import math
 import sqlite3
+from zoneinfo import ZoneInfo
 
 import numpy as np
 import pandas as pd
@@ -16,6 +17,7 @@ from lebanon_fuel.market.store import MarketStore, close_availability
 from lebanon_fuel.structural.engine import price
 from lebanon_fuel.validation.policy import RISK_FLAGS, gate
 from lebanon_fuel.validation.live_score import update_records
+from lebanon_fuel import domain
 from .data import MarketFeatures, features_at
 from .pipeline import load_bundle
 from .uncertainty import residual_probabilities
@@ -53,6 +55,12 @@ def current_context(root, settings, at):
     return records, histories
 
 
+def record_known_at(record):
+    """Prefer the exact revision clock. Fall back only when that clock is absent."""
+    value = record.get('version_known_at')
+    return datetime.fromisoformat(domain.utc_timestamp(record.get('retrieved_at') if value is None else value))
+
+
 def anchor_check(records, at, maximum_age, *, allow_provisional=False):
     if not records:
         return None, 'No Lebanese price observations. Collect IPT and the official ministry archive.'
@@ -67,11 +75,20 @@ def anchor_check(records, at, maximum_age, *, allow_provisional=False):
         sources = {row['id'] for row in latest.get('corroborating_sources', [])}
         if not supplier_agreement(sources):
             return None, 'The provisional price needs matching IPT and a second dated source.'
-    age = (at.astimezone(BEIRUT).date() - date.fromisoformat(latest['source_date'])).days
+    try:
+        source_day = date.fromisoformat(latest['source_date'])
+    except (KeyError, TypeError, ValueError):
+        return None, 'The latest eligible price has no valid source date.'
+    if at.utcoffset() is None:
+        return None, 'Forecast origin needs an explicit timezone offset.'
+    age = (at.astimezone(BEIRUT).date() - source_day).days
     if age < 0 or age > maximum_age:
         return None, 'The latest eligible price is stale or future-dated. Collect a current price and reconcile it with an independent source.'
-    known = latest.get('version_known_at') or latest.get('retrieved_at')
-    if not known or datetime.fromisoformat(known) >= at:
+    try:
+        known = record_known_at(latest)
+    except ValueError:
+        return None, 'The latest price has no valid, timezone-aware knowledge timestamp.'
+    if known >= at:
         return None, 'The verified price was unavailable at the forecast origin. Refresh after reconciliation.'
     return latest, None
 
@@ -94,16 +111,20 @@ def strict_feature_frame(root, records, histories, at, horizon):
     for sid in config['series']:
         rows = []
         for row in histories.get(sid, []):
-            # Only vintages captured before NOW may enter a live forecast. Within
-            # that vintage, historical window endpoints use observation closes.
-            if pd.Timestamp(row['available_at']) >= pd.Timestamp(at):
+            # Enforce the actual issuance cutoff before using the frozen model's
+            # assumed historical windows. Neither window certifies original vintages.
+            try:
+                captured = datetime.fromisoformat(domain.utc_timestamp(row['available_at']))
+                if row.get('retrieved_at') is not None:
+                    captured = max(captured, datetime.fromisoformat(domain.utc_timestamp(row['retrieved_at'])))
+                window_at = datetime.fromisoformat(close_availability(row['observation_date'], SERIES[sid]))
+                if row.get('publication_timestamp') is not None:
+                    window_at = max(window_at, datetime.fromisoformat(domain.utc_timestamp(row['publication_timestamp'])))
+            except (KeyError, TypeError, ValueError):
                 continue
-            window_at = datetime.fromisoformat(close_availability(row['observation_date'], SERIES[sid]))
-            if row.get('publication_timestamp'):
-                window_at = max(window_at, datetime.fromisoformat(row['publication_timestamp']))
-            if window_at >= at:
+            if max(captured, window_at) >= at:
                 continue
-            rows.append(dict(row, captured_available_at=row['available_at'], available_at=window_at.isoformat(),
+            rows.append(dict(row, captured_available_at=captured.isoformat(), available_at=window_at.isoformat(),
                              availability_basis='historical_close_window_in_vintage_captured_before_live_origin'))
         market.histories[sid] = sorted(rows, key=lambda r: r['observation_date'])
     market.timestamps = {sid: np.array([datetime.fromisoformat(r['available_at']).timestamp() for r in history])
@@ -142,11 +163,12 @@ def quantitative(root, candidate, frame, anchor, market, at, maximum_market_age_
     lagged_inputs=[]
     for sid in candidate['required_market']:
         row = market.get(sid)
-        age=(at.astimezone(BEIRUT).date()-date.fromisoformat(row['observation_date'])).days if row else None
+        age=(at.astimezone(ZoneInfo(SERIES[sid].timezone)).date()-date.fromisoformat(row['observation_date'])).days if row else None
         lagged_spot=(allow_lagged_spot and sid in {'nyh_gasoline','brent_spot'}
                      and row is not None and maximum_market_age_days < age <= lagged_spot_maximum_age_days)
         maximum_age=lagged_spot_maximum_age_days if lagged_spot else maximum_market_age_days
-        if not row or age is None or not 0 <= age <= maximum_age or pd.Timestamp(row['available_at']) >= pd.Timestamp(at):
+        if (not row or age is None or not 0 <= age <= maximum_age
+                or datetime.fromisoformat(domain.utc_timestamp(row['available_at'])) >= at):
             raise ValueError(f'Missing or stale required commodity input (maximum {maximum_age} days): '+sid)
         if lagged_spot:
             lagged_inputs.append(dict(series=sid,observation_date=row['observation_date'],age_calendar_days=age,
@@ -220,9 +242,18 @@ def estimate_next_decision_date(records, origin_beirut):
     """
     if origin_beirut.tzinfo is None:raise ValueError('Schedule origin must be timezone-aware')
     local = origin_beirut.astimezone(BEIRUT)
-    dates = sorted({date.fromisoformat(r['source_date']) for r in records
-        if r['verification_status'] in VERIFIED and date.fromisoformat(r['source_date']) <= local.date()
-        and (not r.get('version_known_at') or pd.Timestamp(r['version_known_at']) < pd.Timestamp(local))})[-21:]
+    known_dates = set()
+    for row in records:
+        if row['verification_status'] not in VERIFIED:
+            continue
+        try:
+            day = date.fromisoformat(row['source_date'])
+            known = record_known_at(row)
+        except (KeyError, TypeError, ValueError):
+            continue
+        if day <= local.date() and known < local:
+            known_dates.add(day)
+    dates = sorted(known_dates)[-21:]
     intervals = [(b-a).days for a,b in zip(dates,dates[1:])]
     frequencies = Counter(d.weekday() for d in dates)
     supported = len(dates)>=3 and frequencies[1]>0 and frequencies[4]>0 and (frequencies[1]+frequencies[4])/len(dates)>=.5
@@ -322,10 +353,14 @@ def generate(root, settings, config, decision, records, histories, at, *, resear
               for sid, history in histories.items() if history}
     results = []
     pinned = config.get('pinned_family')
-    schedule = estimate_next_decision_date(records, at)
+    valid_origin = at.utcoffset() is not None
+    if not valid_origin:
+        problem = 'Forecast origin needs an explicit timezone offset.'
+    schedule = (estimate_next_decision_date(records, at) if valid_origin else
+                dict(dates={}, schedule_basis='Forecast origin unavailable', estimated=True))
     for horizon in HORIZONS:
         kind, steps = horizon.split('_')
-        endpoint = (at.astimezone(BEIRUT)+timedelta(days=int(steps))).isoformat() if kind=='day' else None
+        endpoint = domain.beirut_calendar_after(at, int(steps)).isoformat() if kind == 'day' and valid_origin else None
         output = dict(horizon=horizon, origin=at.isoformat(), endpoint=endpoint,
                       target_label=f'Price after {steps} recorded update(s)' if kind=='decision' else f'Prevailing price in {steps} calendar days',
                       decision_date=schedule['dates'].get(horizon), scheduled_effective=schedule['dates'].get(horizon),
@@ -478,6 +513,8 @@ def generate(root, settings, config, decision, records, histories, at, *, resear
                       validation_status='production_validated' if output['tier']==1 else 'unapproved_research',
                       critical_missing_inputs=[] if output['tier']==1 else missing,
                       future_market_assumption='Future commodity prices are unknown. No numerical market path is supplied. Policy and commodity shocks may change the result.')
+        if output['tier'] in (1, 2):
+            output['market_window_availability'] = 'assumed_close_windows_within_issuance_capture_cutoff'
         if output['tier'] == 4:
             output['interval']=output['probabilities']=None
             if provisional:

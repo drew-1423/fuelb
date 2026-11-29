@@ -69,6 +69,25 @@ def test_parse_decree_table_arithmetic():
     assert g95["rounding_discrepancy_lbp_20l"] == 3  # 20740 + 12557 = 33297, rounded up to 33300
 
 
+@pytest.mark.parametrize('amounts', [
+    '1,350,000 139,000 1,489,000', '1,489,000 139,000 1,350,000',
+    '١٬٤٨٩٬٠٠٠ ١٣٩٬٠٠٠ ١٬٣٥٠٬٠٠٠',
+])
+def test_gasoline_pdf_separators_and_reversed_column_order(amounts):
+    record = parse_decree_table('بنزين ٩٥ أوكتان ' + amounts)['products']['gasoline_95']
+    assert record['pretax_lbp_20l'] == 1_350_000
+    assert record['tax_and_fees_lbp_20l'] == 139_000
+    assert record['consumer_price_lbp_20l'] == 1_489_000
+
+
+@pytest.mark.parametrize('text', [
+    'بنزين 95 أوكتان 1,350,00 139,000 1,489,000',
+    'بنزين 95 أوكتان 1,350,000 139,000 1,480,000',
+    'بنزين 95 أوكتان 1,350,000 139,000 1,489,000\nبنزين 95 أوكتان 1,400,000 139,000 1,539,000',
+])
+def test_gasoline_pdf_rejects_ambiguous_or_unreconciled_prices(text):
+    assert not parse_decree_table(text)['gasoline_95_found']
+
 def test_scanned_raster_detection():
     if not PDF_FIXTURE_SCANNED.exists():
         pytest.skip("Scanned PDF fixture not found")

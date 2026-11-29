@@ -5,7 +5,7 @@ import json
 import math
 from statistics import mean
 
-from lebanon_fuel.domain import BEIRUT, PROVISIONAL_PRICE, VERIFIED, supplier_agreement
+from lebanon_fuel.domain import BEIRUT, PROVISIONAL_PRICE, VERIFIED, supplier_agreement, beirut_wall_time
 from .decision_events import stamp
 
 
@@ -55,11 +55,10 @@ def issuance_protocol(policy, records, anchor, forecast, at):
             return None
         target = date.fromisoformat(anchor["source_date"])
         # Exclusive midnight after the allowed decision entry days.
-        deadline = datetime.combine(target + timedelta(days=policy["decision_entry_days_after_anchor"] + 1),
-                                    time(), BEIRUT)
+        deadline = beirut_wall_time(target + timedelta(days=policy["decision_entry_days_after_anchor"] + 1), time())
     else:
         target = stamp(forecast["endpoint"]).astimezone(BEIRUT).date()
-        deadline = datetime.combine(day, time(policy["calendar_cutoff_hour"]), BEIRUT)
+        deadline = beirut_wall_time(day, time(policy["calendar_cutoff_hour"]))
     metadata = dict(version=policy["version"], key=f"{horizon}:{target}", target_key_date=target.isoformat(),
                     entry_cutoff=deadline.astimezone(timezone.utc).isoformat(), baselines={})
     if anchor and forecast["status"] == "issued":

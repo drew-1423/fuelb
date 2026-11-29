@@ -14,6 +14,7 @@ import uuid
 import pandas as pd
 import streamlit as st
 
+from lebanon_fuel.validation.live_score import update_records
 from lebanon_fuel.dashboard import analyst, backtesting, charts, data, decisions, driver, experience
 from lebanon_fuel.dashboard import page_reviews, review, served
 from lebanon_fuel.dashboard.scenarios import simulate, macro_preset, MACRO_PRESETS, anchored_simulate, economic_breakdown
@@ -970,7 +971,7 @@ def main():
                 driver.forecast_page(ROOT,st.session_state._ledger_path,st.query_params['forecast'],st.session_state._settings,show_chart)
                 return
             snap = snapshot(ROOT, db_path, data.file_version(db_path))
-        price_history = current_price_history(snap['prices'])
+        price_history = update_records(current_price_history(snap['prices']))
         latest_record = price_history[-1] if price_history else None
     except (OSError, ValueError, KeyError, sqlite3.Error, pd.errors.DatabaseError):
         logging.getLogger(__name__).exception("Published market and price snapshot could not be opened")

@@ -115,8 +115,8 @@ def volatility_summary(history):
                 regime_basis=features['ovx_regime_basis'])
 
 
-def market_and_prices(root, db_path):
-    now = datetime.now(timezone.utc)
+def market_and_prices(root, db_path, *, at=None):
+    now = at if at is not None else datetime.now(timezone.utc)
     with closing(MarketStore(root, db_path, readonly=True)) as store:
         store.db.execute("BEGIN")
         prices = store.ledger()

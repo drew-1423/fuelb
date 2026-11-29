@@ -23,7 +23,7 @@ from lebanon_fuel.storage.baseline import BASELINE_CONFIG
 from lebanon_fuel.validation.decision_tracking import protocol_start, settle_supplier_updates
 from lebanon_fuel.validation.settlement import settle
 from . import forecast, maintenance, monitoring
-from .schedule import DOMESTIC_SOURCES, SOURCES, due, settings
+from .schedule import DOMESTIC_SOURCES, OPTIONAL_SOURCES, SOURCES, due, ovx_collection_allowed, settings
 from .state import Journal, atomic_write, now, refresh_lock, write_json
 
 
@@ -81,8 +81,14 @@ def cooldown(source, journal, cfg, at):
     return None
 
 
+def collection_source_id(source):
+    if source == "fred":
+        return "market_fred_ovx"
+    return source if source in DOMESTIC_SOURCES else "market_" + source
+
+
 def access_cooldown(store, source, started, cfg):
-    source_id = source if source in DOMESTIC_SOURCES else "market_" + source
+    source_id = collection_source_id(source)
     rows = store.db.execute("SELECT http_status,retrieved_at,metadata_json FROM captures WHERE source_id=? AND retrieved_at>=? AND http_status IN (401,403,406,429)",
                             (source_id, started)).fetchall()
     deadlines = []
@@ -177,6 +183,10 @@ def run(root, *, scheduled=False, sources=None, offline=False, collector=execute
         if initial["status"] == "success":
             if not offline:
                 for source in requested:
+                    if source == "fred" and not ovx_collection_allowed():
+                        result["source_results"][source] = dict(
+                            status="skipped", reason="ovx_redistribution_permission_unrecorded")
+                        continue
                     pause = cooldown(source, journal, ops, now())
                     if pause:
                         result["source_results"][source] = dict(status="skipped", reason=pause)
@@ -189,7 +199,7 @@ def run(root, *, scheduled=False, sources=None, offline=False, collector=execute
                         outcome = dict(status="failed", stderr=f"{type(exc).__name__}: {exc}")
                     with closing(Store(root, cfg["storage"]["database"])) as source_store:
                         outcome["retry_not_before"] = access_cooldown(source_store, source, started, ops)
-                        source_id = source if source in DOMESTIC_SOURCES else "market_" + source
+                        source_id = collection_source_id(source)
                         # A terminated collector can leave an unclosed run. Preserve its failure.
                         interrupted = source_store.db.execute("SELECT id FROM collection_runs WHERE source_id=? AND status='running'", (source_id,)).fetchall()
                         for row in interrupted:
@@ -252,7 +262,9 @@ def run(root, *, scheduled=False, sources=None, offline=False, collector=execute
                 copied = step("backup", lambda: maintenance.backup(root, cfg))
                 if copied["status"] == "success":
                     journal.append(run_id, "backup", "complete", copied["result"])
-        failed = any(s["status"] == "failed" for s in result["steps"]) or any(s["status"] == "failed" for s in result["source_results"].values())
+        failed = any(s["status"] == "failed" for s in result["steps"]) or any(
+            outcome["status"] == "failed" and (sources is not None or source not in OPTIONAL_SOURCES)
+            for source, outcome in result["source_results"].items())
         result.update(finished_at=now().isoformat(), status="degraded" if failed else "completed",
                       production_forecast_status="withheld_pending_validation")
         issued = next((s['result'] for s in result['steps'] if s['name']=='refresh_forecast_decision' and s['status']=='success'), {})
