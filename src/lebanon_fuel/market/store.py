@@ -118,6 +118,7 @@ class MarketStore(Store):
         if mode not in {'strict', 'captured', 'research', 'as_of_close'}:
             raise ValueError('mode must be strict, captured, research or as_of_close')
         spec = SERIES[series_id]
+        market_day = datetime.fromisoformat(origin).astimezone(ZoneInfo(spec.timezone)).date().isoformat()
         sql = """SELECT o.*, ms.available_at, ms.availability_basis, ms.capture_id,
                  c.retrieved_at, c.url AS source_url FROM market_observations o
                  JOIN market_sightings ms ON ms.observation_id=o.id
@@ -126,6 +127,8 @@ class MarketStore(Store):
         groups = {}
         for raw in rows:
             row = dict(raw)
+            if row['observation_date'] > market_day:
+                continue
             row['captured_available_at'] = row['available_at']
             if mode == 'captured':
                 row['available_at'] = max(row['available_at'], row['retrieved_at'])
@@ -136,10 +139,10 @@ class MarketStore(Store):
                 row['availability_basis'] = 'assumed_lag_latest_vintage_NOT_BACKTEST'
             elif mode == 'as_of_close':
                 row['available_at'] = close_availability(row['observation_date'], spec)
-                # A supplied later publication timestamp takes precedence over an assumed close.
-                if row['publication_timestamp']:
-                    row['available_at'] = max(row['available_at'], row['publication_timestamp'])
                 row['availability_basis'] = 'assumed_close_latest_vintage_NOT_STRICT_BACKTEST'
+            # A documented later publication always overrides an assumed window.
+            if row['publication_timestamp']:
+                row['available_at'] = max(row['available_at'], row['publication_timestamp'])
             if row['available_at'] <= origin:
                 groups.setdefault(row['observation_date'], []).append(row)
         result = []

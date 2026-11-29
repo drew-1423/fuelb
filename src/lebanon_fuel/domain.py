@@ -1,6 +1,6 @@
 """Explicit units, date roles, and lossless source observations."""
 from dataclasses import dataclass, field, asdict
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal, InvalidOperation
 from zoneinfo import ZoneInfo
 import json
@@ -51,10 +51,57 @@ def now_utc():
 
 
 def utc_timestamp(value):
+    if not isinstance(value, str):
+        raise ValueError("Expected an ISO timestamp with an explicit UTC offset")
     dt = datetime.fromisoformat(value.replace("Z", "+00:00"))
     if dt.tzinfo is None or dt.utcoffset() is None:
         raise ValueError("Timestamp needs an explicit UTC offset; date-only is a separate field")
     return dt.astimezone(timezone.utc).isoformat()
+
+
+def beirut_wall_time(day, clock):
+    """Resolve a scheduled local clock. Choose the first fold or advance by a DST gap."""
+    wall = datetime.combine(day, clock, BEIRUT).replace(fold=0)
+    return wall.astimezone(timezone.utc).astimezone(BEIRUT)
+
+
+def beirut_calendar_after(origin, days):
+    if origin.utcoffset() is None:
+        raise ValueError("Calendar horizons require an aware origin")
+    local = origin.astimezone(BEIRUT)
+    return beirut_wall_time(local.date() + timedelta(days=days), local.time())
+
+
+def ministry_columns(headers):
+    """Resolve one date, decision identifier and Gasoline 95 field by header."""
+    if not isinstance(headers, list) or not all(isinstance(h, str) for h in headers):
+        raise ValueError("Ministry table headers are missing")
+    normalized = [" ".join("".join(str(int(c)) if c.isdecimal() else c for c in h).split()) for h in headers]
+    matches = (
+        [i for i, h in enumerate(normalized) if h in {"تاريخ", "التاريخ", "تاريخ القرار"}],
+        [i for i, h in enumerate(normalized) if h in {"قرار رقم", "رقم القرار"}],
+        [i for i, h in enumerate(normalized) if "وكتان" in h and re.search(r"\b95\b", h)],
+    )
+    if any(len(indices) != 1 for indices in matches):
+        raise ValueError("Ministry table requires unique date, decision and 95-octane headers")
+    return tuple(indices[0] for indices in matches)
+
+
+def ministry_date_label(raw):
+    cells = raw.get("cells") if isinstance(raw, dict) else None
+    if not isinstance(cells, list) or not cells or not all(isinstance(cell, str) for cell in cells):
+        raise ValueError("Missing or malformed ministry cells")
+    headers = raw.get("headers")
+    if "headers" not in raw:
+        # Early records kept the leading date cell without the header text.
+        index = 0
+    else:
+        index, _, _ = ministry_columns(headers)
+        if len(headers) != len(cells):
+            raise ValueError("Ministry row does not match its headers")
+    if not cells[index].strip():
+        raise ValueError("Missing ministry date label")
+    return cells[index]
 
 
 def price_integer(value):
@@ -128,12 +175,12 @@ class Observation:
                     date.fromisoformat(value)
                 elif name == "source_date":
                     raise ValueError("Missing date")
-            except ValueError:
+            except (TypeError, ValueError):
                 issues.append(name + "_invalid")
                 setattr(self, name, None)
         if self.source_date and self.source_date > retrieved.astimezone(BEIRUT).date().isoformat():
             issues.append("future_source_date")
-        if self.publication_timestamp:
+        if self.publication_timestamp is not None:
             try:
                 self.publication_timestamp = utc_timestamp(self.publication_timestamp)
                 pub = datetime.fromisoformat(self.publication_timestamp)
@@ -150,12 +197,17 @@ class Observation:
             issues.append("effective_date_differs_source_date")
         if self.document_verified and (self.source != "official_document" or not self.raw.get("reviewer") or not self.raw.get("evidence_locator")):
             issues.append("unsupported_document_verification")
+        if self.source == "ministry":
+            try:
+                ministry_date_label(self.raw)
+            except ValueError:
+                issues.append("invalid_ministry_cells")
         self.issues = sorted(set(issues))
         return self
 
     @property
     def valid(self):
-        blocking = {"invalid_price", "unexpected_unit", "source_date_invalid", "future_source_date", "publication_date_invalid", "official_effective_date_invalid", "invalid_timestamp", "future_publication", "unsupported_document_verification"}
+        blocking = {"invalid_price", "unexpected_unit", "source_date_invalid", "future_source_date", "publication_date_invalid", "official_effective_date_invalid", "invalid_timestamp", "future_publication", "unsupported_document_verification", "invalid_ministry_cells"}
         return not bool(set(self.issues) & blocking)
 
     def semantic(self):

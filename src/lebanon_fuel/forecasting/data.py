@@ -13,19 +13,19 @@ import pandas as pd
 
 from lebanon_fuel.market.catalog import SERIES, BARREL_LITERS
 from lebanon_fuel.market.store import MarketStore
-from lebanon_fuel.domain import PROVISIONAL_PRICE
+from lebanon_fuel.domain import PROVISIONAL_PRICE, beirut_wall_time
 
 BEIRUT=ZoneInfo('Asia/Beirut')
 STATUS='LATEST_VINTAGE_CONDITIONAL_ARCHIVE_RESEARCH_NOT_REAL_TIME'
 
 
 def midnight(day):
-    return datetime.combine(date.fromisoformat(day),time(),BEIRUT)
+    return beirut_wall_time(date.fromisoformat(day), time())
 
 
 def known_at(row):
     # This is an explicitly assumed research timestamp, not a stored source publication time.
-    return datetime.combine(date.fromisoformat(row['source_date'])+timedelta(days=1),time(),BEIRUT)
+    return beirut_wall_time(date.fromisoformat(row['source_date'])+timedelta(days=1), time())
 
 
 def horizon_ids(config):
@@ -71,7 +71,8 @@ def label_for(rows,index,at,horizon,config):
         if end>=len(rows):return None,'right_censored'
         witness=end;endpoint=known_at(rows[end])
     else:
-        endpoint=datetime.combine(at.date()+timedelta(days=n),time.fromisoformat(config.get('origin_local_time','00:00')),BEIRUT)
+        endpoint=beirut_wall_time(at.astimezone(BEIRUT).date()+timedelta(days=n),
+                                  time.fromisoformat(config.get('origin_local_time','00:00')))
         times=[known_at(r) for r in rows]
         end=bisect_right(times,endpoint)-1;witness=end+1
         if witness>=len(rows):return None,'missing_calendar_coverage_witness'
@@ -123,7 +124,9 @@ class MarketFeatures:
             prefix = 'x_' + sid + '_'
             value=ret7=ret30=vol=mean5=mean20=lag7=lag14=np.nan
             short = {k:np.nan for k in ('mean3','mean4','mean10','return3','return5')}
-            age=(at.date()-date.fromisoformat(h[-1]['observation_date'])).days if h else None
+            # The close-window research and frozen live model retain their trained calendar convention.
+            age_clock = at.astimezone(ZoneInfo(SERIES[sid].timezone)) if replay else at
+            age=(age_clock.date()-date.fromisoformat(h[-1]['observation_date'])).days if h else None
             legacy = getattr(self,'mode','strict')=='research'
             if h and age is not None and 0<=age<=SERIES[sid].stale_days+(SERIES[sid].research_lag_days if legacy else 0):
                 values=np.array([r['value'] for r in h]);days=[date.fromisoformat(r['observation_date']) for r in h]
@@ -180,7 +183,7 @@ def structural_delta(past, at, market, config):
     bank=assumptions.get('bank_factor',1.01);vat=assumptions.get('vat_factor',1.11)
     clock=time.fromisoformat(config.get('origin_local_time','03:00'))
     base=past[-1]
-    previous_origin=datetime.combine(date.fromisoformat(base['source_date']),clock,BEIRUT)
+    previous_origin=beirut_wall_time(date.fromisoformat(base['source_date']), clock)
     current=market.at(at);previous=market.at(previous_origin)
     candidates=[assumptions['benchmark_series']] if assumptions.get('benchmark_series') else ['rbob_futures','nyh_gasoline']
     selected=next((sid for sid in candidates
@@ -198,7 +201,7 @@ def structural_delta(past, at, market, config):
         ratios=[]
         for row in past[-20:]:
             if not valid_record(row,config):continue
-            when=datetime.combine(date.fromisoformat(row['source_date']),clock,BEIRUT)
+            when=beirut_wall_time(date.fromisoformat(row['source_date']), clock)
             mean4=market.at(when).get(f'x_{selected}_mean4',np.nan)
             if np.isfinite(mean4) and mean4>0:
                 ratios.append(row['price_lbp_20l']/(mean4*1000/BARREL_LITERS))
@@ -263,23 +266,23 @@ def build(root,config):
             if not rows:continue
             times=[known_at(r) for r in rows]
             clock=time.fromisoformat(config.get('origin_local_time','00:00'))
-            first=datetime.combine(times[0].date(),clock,BEIRUT)
-            last=datetime.combine(date.fromisoformat(end),clock,BEIRUT)
-            at=first
-            while at<=last:
+            first_day = times[0].date()
+            last_day = date.fromisoformat(end)
+            for offset in range((last_day-first_day).days + 1):
+                at = beirut_wall_time(first_day + timedelta(days=offset), clock)
                 index=bisect_right(times,at)-1
-                if index<0:at+=timedelta(days=1);continue
+                if index<0:continue
                 r=rows[index]
                 if (at.date()-date.fromisoformat(r['source_date'])).days>config['maximum_gap_days']:
-                    at+=timedelta(days=1);continue
+                    continue
                 feature=features_at(rows[:index+1],index,at,market,config)
-                if feature is None:at+=timedelta(days=1);continue
+                if feature is None:continue
                 origin=at.astimezone(timezone.utc).isoformat()
                 partition='development' if at.date().isoformat()<=regime['development_end'] else 'evaluation'
                 if partition=='evaluation' and at.date().isoformat()<regime.get('evaluation_start','9999-12-31'):
-                    at+=timedelta(days=1);continue
+                    continue
                 common=dict(origin=origin,origin_beirut=at.isoformat(),origin_date=at.date().isoformat(),regime=regime['id'],
-                            sequence_index=index,day_index=(at-first).days,information_status=STATUS,
+                            sequence_index=index,day_index=offset,information_status=STATUS,
                             availability_mode=config.get('market_availability_mode','research'),partition=partition,**feature)
                 (snapshots if partition=='development' else evaluation_snapshots).append(common)
                 horizons=[f'day_{n}' for n in config['targets']['calendar_days']]
@@ -287,10 +290,10 @@ def build(root,config):
                 for horizon in horizons:
                     label,reason=label_for(rows,index,at,horizon,config)
                     if reason:excluded.append(dict(regime=regime['id'],origin=origin,horizon=horizon,reason=reason));continue
-                    if partition=='development' and datetime.fromisoformat(label['label_end'])>midnight(regime['development_end'])+timedelta(days=1):
+                    end_day = date.fromisoformat(regime['development_end']) + timedelta(days=1)
+                    if partition=='development' and datetime.fromisoformat(label['label_end'])>midnight(end_day.isoformat()):
                         excluded.append(dict(regime=regime['id'],origin=origin,horizon=horizon,reason='label_after_development_cutoff'));continue
                     (records if partition=='development' else evaluation).append(dict(**common,horizon=horizon,**label))
-                at+=timedelta(days=1)
         frame=pd.DataFrame(records);snap=pd.DataFrame(snapshots)
         export=root/'data/exports/forecasting';export.mkdir(parents=True,exist_ok=True)
         frame.to_csv(export/'development_design.csv',index=False);snap.to_csv(export/'origin_features.csv',index=False)

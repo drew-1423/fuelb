@@ -9,7 +9,7 @@ on:
         description: Source to refresh
         type: choice
         default: all
-        options: [all, ipt, totalenergies, ministry, taqtek, thefuelprice, eia, ec, fed]
+        options: [all, ipt, totalenergies, ministry, taqtek, thefuelprice, eia, ec, fed, fred]
 
 permissions:
   contents: write
@@ -24,6 +24,7 @@ jobs:
     env:
       PYTHONPATH: src
       LEBANON_FUEL_LOCAL_STORAGE: "1"
+      FUELB_OVX_REDISTRIBUTION_AUTHORIZED: ${{ vars.FUELB_OVX_REDISTRIBUTION_AUTHORIZED }}
       STORAGE_TAG: fuel-storage-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
       - name: Checkout repository

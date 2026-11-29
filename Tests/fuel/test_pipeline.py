@@ -22,7 +22,8 @@ def store(tmp_path):
 def add(store,source='ipt',day='2025-01-01',price=1000000,**kwargs):
     retrieved_at=kwargs.pop('retrieved_at','2026-11-10T17:00:00+00:00')
     c=store.capture(source,'https://example.com',b'original','text/plain',retrieved_at=retrieved_at)
-    row=Observation(source,day,price,'https://example.com',{'value':price},'1',**kwargs)
+    raw = {'cells': ['01 كانون ثاني 2025']} if source == 'ministry' else {'value': price}
+    row=Observation(source,day,price,'https://example.com',raw,'1',**kwargs)
     return store.ingest(c,[row])
 
 @pytest.mark.parametrize('value',[None,0,-1,'USD 20','1,00','123.4',float('nan'),True])
@@ -95,6 +96,27 @@ def test_verification_timing_and_change_basis(store):
     assert b['official_effective_date'] is None
     assert b['publication_timestamp'] is None
 
+
+def test_export_distinguishes_government_anchor_and_adjacent_supplier_update(store, tmp_path):
+    import csv
+
+    for source in ['ministry', 'ipt']:
+        add(store, source, '2025-01-01', 2_343_000)
+    for source in ['ipt', 'totalenergies']:
+        add(store, source, '2025-01-03', 2_242_000)
+        add(store, source, '2025-01-07', 2_158_000)
+    add(store, 'thefuelprice', '2025-01-04', 2_242_000)
+    store.reconcile()
+    export_data(store, tmp_path)
+    with (tmp_path / 'gasoline_95_history.csv').open() as file:
+        rows = list(csv.DictReader(file))
+    assert len(rows) == 4 and rows[-2]['verification_status'] == 'supplementary_observed'
+    assert rows[-2]['previous_recorded_update_date'] == ''
+    assert rows[-1]['absolute_price_change'] == '-185000'
+    assert rows[-1]['previous_verified_date'] == '2025-01-01'
+    assert rows[-1]['change_since_previous_recorded_update'] == '-84000'
+    assert rows[-1]['previous_recorded_update_date'] == '2025-01-03'
+
 def test_invalid_units_and_future_dates_are_retained(store):
     add(store,unit='USD/gallon')
     add(store,day='2030-01-01')
@@ -120,6 +142,42 @@ def test_ministry_parser_columns_and_missing_id():
     assert row.decision_number is None
     assert row.raw['links']==['https://energyandwater.gov.lb/file.pdf']
     assert row.official_effective_date is None
+
+
+def test_ministry_reordered_columns_and_malformed_rows(store):
+    html = """<table><thead><tr><th>أوكتان ٩٥</th><th>قرار رقم</th><th>التاريخ</th></tr></thead>
+        <tbody><tr><td colspan="3">incomplete</td></tr>
+        <tr><td>2,445,000</td><td>7</td><td>الثلاثاء, 10 تشرين ثاني 2026</td></tr></tbody></table>"""
+    rows = list(parse_ministry(html))
+    assert rows[0].issues == ['invalid_ministry_cells']
+    assert (rows[1].source_date, rows[1].decision_number, rows[1].price_lbp_20l) == ('2026-11-10', '7', '2,445,000')
+    assert not rows[0].checked('2026-11-10T17:00:00+00:00').valid
+    assert rows[1].checked('2026-11-10T17:00:00+00:00').valid
+    with pytest.raises(ValueError, match="unique"):
+        list(parse_ministry(html.replace('<th>قرار رقم</th>', '<th>بنزين 95 أوكتان</th>')))
+
+
+@pytest.mark.parametrize('raw', [
+    {}, {'cells': []}, {'cells': None}, {'cells': 'invalid'}, {'cells': {'0': 'row'}},
+    {'cells': [None]}, {'cells': [' ']}, {'cells': ['day'], 'headers': ['تاريخ', 'قرار رقم', 'أوكتان 95']},
+])
+def test_malformed_ministry_is_preserved_but_never_corroborates(store, raw):
+    day = '2025-01-01'
+    cap = store.capture('ministry', 'https://example.com', b'partial', 'text/plain')
+    row = Observation('ministry', day, 1_100_000, 'https://example.com', raw, '1')
+    store.ingest(cap, [row])
+    invalid = store.db.execute('SELECT is_valid,raw_json FROM observations').fetchone()
+    assert not invalid['is_valid'] and json.loads(invalid['raw_json']) == raw
+    # Model a pre-fix database whose parser marked the malformed row valid.
+    store.db.execute("DROP TRIGGER observations_no_update")
+    store.db.execute("UPDATE observations SET is_valid=1")
+    add(store)
+    add(store, day='2025-01-02')
+    assert store.reconcile() == 2
+    current, other = store.ledger()
+    assert current['verification_status'] == other['verification_status'] == 'supplier_observed'
+    assert 'invalid_ministry_cells' in current['issues']
+    assert current['price_lbp_20l'] == 1_000_000
 
 def test_structured_taqtek_no_usd_conversion():
     payload='x:'+json.dumps({'series':[{'id':'gasoline_95','points':[{'d':'2025-01-01','p':1000000}]}]})
@@ -200,7 +258,8 @@ def test_provisional_price_requires_agreement_between_named_sources(store):
     for source, quote in [('ipt', 2391000), ('taqtek', 2391000), ('ministry', 2445000)]:
         url = f'https://example.org/{source}'
         capture = store.capture(source, url, source.encode(), 'text/plain')
-        store.ingest(capture, [Observation(source, '2026-11-13', quote, url, {}, '1')])
+        raw = {'cells': ['الجمعة, 13 تشرين ثاني 2026']} if source == 'ministry' else {}
+        store.ingest(capture, [Observation(source, '2026-11-13', quote, url, raw, '1')])
         store.reconcile()
         record = store.ledger()[-1]
         if source == 'ipt':

@@ -1,9 +1,9 @@
 """Conservative, explicitly conditional supplier targets; no official timing claims."""
 from bisect import bisect_right
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, datetime, timezone
 import json
 
-from lebanon_fuel.domain import BEIRUT, PROVISIONAL_PRICE, VERIFIED, supplier_agreement
+from lebanon_fuel.domain import BEIRUT, PROVISIONAL_PRICE, VERIFIED, supplier_agreement, beirut_calendar_after
 from .decision_events import stamp
 
 MAX_GAP_DAYS = 7
@@ -43,7 +43,7 @@ def select_target(forecast, records, days, source):
         end = first + number - 1
         witness = end
     else:
-        endpoint = stamp(spec['endpoint']) if spec.get('endpoint') else stamp(forecast['origin']).astimezone(BEIRUT) + timedelta(days=number)
+        endpoint = stamp(spec['endpoint']) if spec.get('endpoint') else beirut_calendar_after(stamp(forecast['origin']), number)
         if endpoint <= issued:
             return 'invalid_endpoint', None, None
         if endpoint >= datetime.now(timezone.utc):
@@ -128,7 +128,7 @@ def validate(forecast, outcome):
         endpoint = stamp(spec.get('endpoint') or payload['endpoint'])
         # Endpoint belongs to the recorded forecast origin, not the seconds-later
         # ledger insertion. Keep the stricter issuance clock for label eligibility.
-        expected = stamp(forecast['origin']).astimezone(BEIRUT) + timedelta(days=int(count))
+        expected = beirut_calendar_after(stamp(forecast['origin']), int(count))
         if endpoint != expected or stamp(payload['endpoint']) != endpoint:
             raise ValueError('Calendar endpoint does not match forecast horizon')
         if day != endpoint.astimezone(BEIRUT).date().isoformat() or any(stamp(s['first_retrieved_at']) > endpoint for s in payload['sources']):

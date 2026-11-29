@@ -8,6 +8,7 @@ import json
 from hashlib import sha256
 
 from lebanon_fuel.domain import BEIRUT, VERIFIED, now_utc
+from .live_score import previous_update, record_supported, update_records
 
 
 def write_csv(path, rows, fields):
@@ -25,7 +26,15 @@ def export_data(store, directory):
     fields=['source_date','official_effective_date','date_role','publication_date','publication_timestamp','retrieved_at','timezone',
         'price_lbp_20l','unit','previous_verified_date','previous_verified_price','absolute_price_change','percentage_price_change',
         'change_basis','verification_status','source_priority','source_url','decision_numbers','regime','regime_status','revision_id',
-        'chosen_observation_id','observation_ids','candidate_values','issues','resolution_id']
+        'chosen_observation_id','observation_ids','candidate_values','issues','resolution_id',
+        'previous_recorded_update_date','previous_recorded_update_price','change_since_previous_recorded_update']
+    updates = update_records(ledger)
+    for prior, current in zip(updates, updates[1:]):
+        previous = previous_update([prior, current], current) if record_supported(current) else None
+        if previous:
+            current.update(previous_recorded_update_date=previous['source_date'],
+                           previous_recorded_update_price=previous['price_lbp_20l'],
+                           change_since_previous_recorded_update=current['price_lbp_20l'] - previous['price_lbp_20l'])
     write_csv(directory/'gasoline_95_history.csv',ledger,fields)
     write_csv(directory/'gasoline_95_verified.csv',[r for r in ledger if r['verification_status'] in VERIFIED],fields)
     observations=[dict(r) for r in store.db.execute('SELECT o.*,s.priority source_priority FROM observations o JOIN sources s ON s.id=o.source_id ORDER BY source_date,o.id')]
@@ -95,7 +104,7 @@ def report(store, directory, as_of, stale_after_days=10):
         path=store.root/capture['raw_path']
         if not path.is_file() or sha256(path.read_bytes()).hexdigest()!=capture['sha256']:
             integrity.append(capture['raw_path'])
-    official=source_rows.get('ministry',[])
+    official=[r for r in source_rows.get('ministry',[]) if r['is_valid'] and r['source_date']]
     official_ids={(r['source_date'][:4],r['decision_number']) for r in official if r['source_date'] and r['decision_number']}
     duplicate_keys=defaultdict(set)
     for r in official:
@@ -150,10 +159,10 @@ def report(store, directory, as_of, stale_after_days=10):
         if row['source_date'] in example_days:
             lines.append(f'| {row["source_date"]} | {row["price_lbp_20l"]} | {row["verification_status"]} | {row["official_effective_date"] or "unknown"} |')
     lines+=['','## Gaps and frequency','',f'{len(all_gaps)} unusually long observed intervals are listed in [gap_candidates.csv](gap_candidates.csv). The threshold is greater than max(5 days, 1.5 × that source/year median interval). These are investigation candidates, not fabricated missing decision dates. Cross-source absent dates are listed in [cross_source_missing_dates.csv](cross_source_missing_dates.csv). A source gap is not proof of a nonpublication.',
-        '', 'Observed frequency by year is in [frequency_by_year.csv](frequency_by_year.csv); the ledger is a decision-event series, not a generated daily panel. No forward fill or interpolation is applied. Regime labels are provisional research buckets, not verified tax/FX boundaries.','',
+        '', 'Observed source-date frequency is in [frequency_by_year.csv](frequency_by_year.csv). The ledger retains candidate dates and supplementary quotes as evidence. Official decision counts require official identifiers and complete coverage. Regime labels are provisional research buckets.','',
         '## Conflicts and limitations','',f'Status counts: `{json.dumps(summary["status_counts"],sort_keys=True)}`. All contradictory valid source values remain in the immutable observation table; disputed dates have null canonical prices. [conflicting_observations.csv](conflicting_observations.csv) links them to observation IDs.',
         '',f'Unknown publication timestamps: {summary["missing_publication_timestamp_observations"]} observations. Unknown official effective dates: {summary["unknown_effective_date_observations"]}. Original Excel/HTML dates have no invented midnight release timestamp. Retrieval is stored in UTC and rendered with Asia/Beirut rules.',
-        '', 'Changes in the export are relative to the previous eligible verified record, with its date and an explicit basis. They are not asserted to be changes from the immediately preceding official decision. Sparse verified history cannot establish that predecessor.','',
+        '', 'The export records the change since the previous government-backed record and the change since the previous eligible recorded update in separate fields. The recorded-update comparison allows corroborated supplier prices and skips repeated supplementary quotes. An official predecessor requires a complete, verified decision sequence.','',
         'Source/revision priority: original decision 1, ministry HTML 2, IPT 3, Taqtek 4, unverified manual 5. Priority never silently settles a contradiction. A reviewed resolution appends an audit event and a ledger version. Same-day multiple official decisions remain ambiguous without decision IDs/times; they are not guessed or collapsed into a verified event sequence.','',
         '## Model readiness','',summary['readiness'],'', 'See [source assessment](../research/data_source_assessment.md), [assumptions](../research/verified_assumptions.md) and [update instructions](../docs/data_updates.md).']
     lines+=['',f'Raw integrity: {len(integrity)} missing or hash-mismatched captured files. `date_alignment_review` records are excluded from verified exports pending review of inconsistent source weekday/date labels.']

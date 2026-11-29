@@ -1,10 +1,17 @@
 """Timezone-aware scheduling policy. Watch windows are operational assumptions."""
-from datetime import datetime, time
+from datetime import datetime, time, timezone
+import os
 from zoneinfo import ZoneInfo
 import tomllib
 
 DOMESTIC_SOURCES = ("ipt", "totalenergies", "ministry", "taqtek", "thefuelprice")
-SOURCES = DOMESTIC_SOURCES + ("eia", "ec", "fed")
+OPTIONAL_SOURCES = ("fred",)
+SOURCES = DOMESTIC_SOURCES + ("eia", "ec", "fed") + OPTIONAL_SOURCES
+
+
+def ovx_collection_allowed():
+    """Private collection is separate from permission to add data to public releases."""
+    return os.environ.get("GITHUB_ACTIONS") != "true" or os.environ.get("FUELB_OVX_REDISTRIBUTION_AUTHORIZED") == "1"
 
 
 def settings(root):
@@ -46,5 +53,8 @@ def due(at, previous, schedule):
         time.fromisoformat(window.split("-")[0]) <= local.time().replace(tzinfo=None)
         < time.fromisoformat(window.split("-")[1]) for window in schedule["announcement_windows"])
     minutes = schedule["window_interval_minutes"] if watch else schedule["regular_interval_minutes"]
-    return (previous is None or (at - datetime.fromisoformat(previous)).total_seconds() >= 60 * minutes,
+    last = datetime.fromisoformat(previous) if previous is not None else None
+    if last is not None and last.utcoffset() is None:
+        raise ValueError("Previous scheduler clock requires an explicit offset")
+    return (last is None or (at.astimezone(timezone.utc) - last.astimezone(timezone.utc)).total_seconds() >= 60 * minutes,
             "announcement_watch_window" if watch else "regular")

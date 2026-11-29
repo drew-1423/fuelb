@@ -5,7 +5,8 @@ import json
 import sqlite3
 import tomllib
 
-from lebanon_fuel.domain import SOURCES, VERIFIED, PROVISIONAL_PRICE, supplier_agreement, now_utc, utc_timestamp, regime_label, weekday_disagreement
+from lebanon_fuel.domain import (SOURCES, VERIFIED, PROVISIONAL_PRICE, supplier_agreement, now_utc,
+                                utc_timestamp, regime_label, weekday_disagreement, ministry_date_label)
 
 
 def sqlite_connection(path, *, readonly=False):
@@ -109,10 +110,23 @@ class Store:
         changed = 0
         with self.db:
             for day, rows in sorted(groups.items()):
-                valid = [r for r in rows if r["is_valid"]]
+                flags = {i for r in rows for i in json.loads(r["issues_json"])}
+                valid, calendar_errors = [], []
+                for row in rows:
+                    if not row["is_valid"]:
+                        continue
+                    if row["source_id"] == "ministry":
+                        try:
+                            label = ministry_date_label(json.loads(row["raw_json"]))
+                        except ValueError:
+                            flags.add("invalid_ministry_cells")
+                            continue
+                        if weekday_disagreement(label, day):
+                            calendar_errors.append(row)
+                    valid.append(row)
                 values = {r["price_lbp_20l"] for r in valid}
                 ids = sorted(r["id"] for r in rows)
-                flags = sorted({i for r in rows for i in json.loads(r["issues_json"])})
+                flags = sorted(flags)
                 res = self.db.execute("SELECT * FROM resolutions WHERE source_date=? ORDER BY id DESC LIMIT 1",(day,)).fetchone()
                 chosen = min(valid, key=lambda r:(r["priority"],r["id"])) if valid else None
                 status = "invalid"
@@ -127,7 +141,6 @@ class Store:
                         status = PROVISIONAL_PRICE
                     if chosen["document_verified"]:
                         status = "document_verified"
-                    calendar_errors=[r for r in valid if r['source_id']=='ministry' and weekday_disagreement(json.loads(r['raw_json']).get('cells',[''])[0],day)]
                     if calendar_errors:
                         flags.append('source_weekday_mismatch')
                         if status!='document_verified': status='date_alignment_review'
@@ -139,9 +152,13 @@ class Store:
                 if resolution_stale:
                     flags.append('new_evidence_requires_resolution_review')
                 if res and not resolution_stale:
-                    chosen = next(r for r in valid if r["id"] == res["chosen_observation_id"])
-                    status = "document_verified" if chosen["document_verified"] else "reviewed_resolution"
-                    flags.append("reviewed_resolution")
+                    resolved = next((r for r in valid if r["id"] == res["chosen_observation_id"]), None)
+                    if resolved is None:
+                        flags.append("resolution_source_invalid")
+                    else:
+                        chosen = resolved
+                        status = "document_verified" if chosen["document_verified"] else "reviewed_resolution"
+                        flags.append("reviewed_resolution")
                 if len(rows)>len({(r["source_id"],r["price_lbp_20l"]) for r in rows}):
                     flags.append("duplicate_date_source_price")
                 if previous_observed and chosen:
