@@ -159,10 +159,13 @@ def report(db, policy, at, *, horizon="decision_1"):
                             baseline_prices=spec["score_protocol"]["baselines"]))
     cases = list(cases_by_day.values())
     comparisons = []
-    for name in ("No change", "Last change"):
-        sample = [case for case in cases if name in case["prices"]]
-        if sample:
-            comparisons.extend(dict(_metrics(sample, model, policy["direction_deadband_lbp"]), comparison=name)
-                               for model in ("Hybrid", name))
+    for evidence in ("official_match", "provisional_match"):
+        for name in ("No change", "Last change"):
+            sample = [case for case in cases if case["kind"] == evidence and name in case["prices"]]
+            if sample:
+                dates = [case["day"] for case in sample]
+                comparisons.extend(dict(_metrics(sample, model, policy["direction_deadband_lbp"]),
+                    comparison=name, evidence=evidence, horizon=horizon,
+                    first_target=min(dates), last_target=max(dates)) for model in ("Hybrid", name))
     return dict(version=policy["version"], starts_at=policy["starts_at"], counts=dict(counts),
                 comparisons=comparisons, entries=entries)

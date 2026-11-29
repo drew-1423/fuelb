@@ -30,6 +30,7 @@ def read_report(root,path):
 
 def health_strip(health,row):
     checks=health['checks']
+    release = checks['release_verification']['status']
     parts=[]
     for key,title in [('required_feeds','Market inputs'),('calibration','Prediction range'),('operational_integrity','System integrity')]:
         state=checks[key];status=state['status']
@@ -44,12 +45,20 @@ def health_strip(health,row):
             label = 'Available' if levels else 'Collecting outcomes' if row is not None else 'Awaiting forecast'
             detail = ' and '.join(levels) + ' prediction ranges' if levels else 'See validation details'
         elif key=='operational_integrity':
-            label = 'Passed' if status=='ok' else label
-            detail=f'{state["missing_files"]} original captures missing' if state.get('missing_files') else 'Strict audit '+('passed' if status=='ok' else 'needs review')
+            severity = {'ok': 0, 'warning': 1, 'unknown': 2, 'failed': 3}
+            status = max((status, release), key=severity.__getitem__)
+            label = {'ok':'Passed','warning':'Limited','failed':'Needs attention','unknown':'Not checked'}[status]
+            audit_detail = (f'{state["missing_files"]} original captures missing' if state.get('missing_files')
+                            else 'Strict audit passed' if state['status'] == 'ok' else 'Strict audit needs review')
+            release_detail = {'ok':'release verified','warning':'release binding limited',
+                              'unknown':'release unverified','failed':'release verification failed'}[release]
+            detail = f'{audit_detail} · {release_detail}'
         parts.append(f'<div class="trust-item {status}"><strong>{title}</strong><span>{label}</span><small>{escape(detail)}</small></div>')
     st.markdown('<section class="trust-strip" aria-label="Forecast trust indicators">'+''.join(parts)+'</section>',unsafe_allow_html=True)
     if checks['operational_integrity']['status']=='failed':
         st.error('The latest evidence audit failed. Open Data Quality to see the checks that need attention.')
+    if release == 'failed':
+        st.error('Release verification failed. Open Data Quality for the verification result.')
 
 
 def range_status(row):
@@ -83,7 +92,7 @@ def share(current,row,settings):
         st.link_button('Open exact saved forecast',ux.permalink(row['record_hash']))
 
 
-def price_panels(current, reason, prices, forecast):
+def price_panels(current, reason, prices, forecast, *, forecasting_enabled):
     with st.container(key='driver_prices'):
         recorded, estimate = st.columns([1, 1])
         with recorded, st.container(key='recorded_quote'):
@@ -120,8 +129,9 @@ def price_panels(current, reason, prices, forecast):
                         st.link_button('View latest quoted source', latest['source_url'])
         with estimate, st.container(key='forecast_quote'):
             if forecast is None:
-                st.metric('Predicted price', 'Awaiting eligible inputs')
-                st.warning('No current absolute-price forecast is available. See Data Quality for the reason.')
+                st.metric('Predicted price', 'Awaiting eligible inputs' if forecasting_enabled else 'Forecasting disabled')
+                if forecasting_enabled:
+                    st.warning('No current absolute-price forecast is available. See Data Quality for the reason.')
                 st.link_button('Open Data Quality', '?view=quality')
             else:
                 spec = json.loads(forecast['target_json'])
@@ -195,7 +205,8 @@ def overview(root, snap, settings, row, refresh_controls, open_workspace, price_
         with st.container(key='driver_actions'):
             st.button('Price trajectory', on_click=open_workspace, args=('trajectory',), key='overview_trajectory', type='primary')
             st.button('Predicted vs actual', on_click=open_workspace, args=('performance', 'actual'), key='overview_comparison')
-    price_panels(current, reason, snap['prices'], row)
+    price_panels(current, reason, snap['prices'], row,
+                 forecasting_enabled=settings.get('forecasting', {}).get('enabled') is True)
     st.caption(f'Approximate USD conversion uses {data.DISPLAY_FX:,.0f} LBP per USD.')
     with st.container(key='driver_workspace'):
         chart, utility = st.columns([2.2, 1])

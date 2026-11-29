@@ -69,7 +69,10 @@ def test_oversized_refresh_roundtrip_and_git_guard(tmp_path, monkeypatch):
 def test_publication_requires_widget_from_same_successful_run(tmp_path):
     operations = tmp_path / "reports/operations"
     operations.mkdir(parents=True)
-    check = {"anchor": {"price_lbp_20l": 2291000}, "origin": "2026-11-23T12:00:00Z"}
+    config = tmp_path / "config"
+    config.mkdir()
+    (config / "project.toml").write_text("[forecasting]\nenabled = true\n")
+    check = {"forecasting_enabled": True, "anchor": {"price_lbp_20l": 2291000}, "origin": "2026-11-23T12:00:00Z"}
     (operations / "current_forecast_check.json").write_text(json.dumps(check))
     (operations / "latest_run.json").write_text(json.dumps({"steps": [
         {"name": "refresh_forecast_decision", "status": "success", "result": check},
@@ -80,6 +83,34 @@ def test_publication_requires_widget_from_same_successful_run(tmp_path):
     with pytest.raises(ValueError, match="do not match"):
         publish.check_refresh_output(tmp_path)
 
+
+def test_disabled_publication_requires_a_complete_point_free_batch(tmp_path):
+    operations = tmp_path / "reports/operations"
+    operations.mkdir(parents=True)
+    config = tmp_path / "config"
+    config.mkdir()
+    (config / "project.toml").write_text("[forecasting]\nenabled = false\n")
+    check = dict(forecasting_enabled=False, status="abstain", origin="2026-11-23T12:00:00Z",
+                 anchor={"price_lbp_20l": 2291000},
+                 forecasts=[dict(horizon=h, status="abstain", predicted_price=None) for h in publish.HORIZONS])
+
+    def write():
+        (operations / "current_forecast_check.json").write_text(json.dumps(check))
+        (operations / "latest_run.json").write_text(json.dumps({"steps": [
+            {"name": "refresh_forecast_decision", "status": "success", "result": check},
+        ]}))
+        (tmp_path / publish.WIDGET).write_text(json.dumps(publish.widget_snapshot(check)))
+
+    write()
+    publish.check_refresh_output(tmp_path)
+    check["forecasts"][0]["predicted_change"] = 0.0
+    write()
+    with pytest.raises(ValueError, match="abstain across all horizons"):
+        publish.check_refresh_output(tmp_path)
+    check["forecasting_enabled"] = True
+    write()
+    with pytest.raises(ValueError, match="forecasting switch"):
+        publish.check_refresh_output(tmp_path)
 
 
 def test_publication_gate_requires_successful_collection_and_audit():

@@ -4,6 +4,7 @@ from contextlib import closing
 from datetime import datetime, timezone
 import fcntl
 import json
+import tomllib
 import os
 from pathlib import Path, PurePosixPath
 import re
@@ -18,6 +19,7 @@ from urllib.request import urlopen
 
 from .maintenance import check_database, digest
 from .runner import widget_snapshot
+from lebanon_fuel.forecasting.live import HORIZONS
 from .state import write_json
 
 POINTER = Path("reports/operations/published_storage.json")
@@ -201,6 +203,18 @@ def check_refresh_output(root):
     cycle = json.loads((operations / "latest_run.json").read_text())
     steps = {item["name"]: item for item in cycle["steps"]}
     check = json.loads((operations / "current_forecast_check.json").read_text())
+    config = tomllib.loads((root / "config/project.toml").read_text())
+    enabled = config.get("forecasting", {}).get("enabled") is True
+    if check.get("forecasting_enabled") is not enabled:
+        raise ValueError("Refresh output does not match the forecasting switch")
+    if not enabled:
+        rows = check.get("forecasts", [])
+        forecast_fields = ("tier", "predicted_price", "predicted_change", "percentage_change",
+                           "interval", "interval_80", "probabilities")
+        if (check.get("status") != "abstain" or tuple(row.get("horizon") for row in rows) != HORIZONS
+                or any(row.get("status") != "abstain" or any(row.get(key) is not None for key in forecast_fields)
+                       for row in rows)):
+            raise ValueError("Disabled forecasting must abstain across all horizons")
     if (any(item["status"] != "success" for item in steps.values())
             or steps.get("refresh_forecast_decision", {}).get("result") != check
             or json.loads((root / WIDGET).read_text()) != widget_snapshot(check)):

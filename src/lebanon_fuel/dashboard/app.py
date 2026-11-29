@@ -20,6 +20,7 @@ from lebanon_fuel.dashboard.scenarios import simulate, macro_preset, MACRO_PRESE
 from lebanon_fuel.storage.database import sqlite_connection
 from lebanon_fuel.domain import BEIRUT, PROVISIONAL_PRICE, current_price_history
 from lebanon_fuel.market.catalog import MISSING, SERIES
+from lebanon_fuel.validation import evidence as forecast_evidence
 
 ROOT = Path(os.environ.get("LEBANON_FUEL_ROOT", Path.cwd())).resolve()
 REPORTS = ROOT / "reports/model_validation"
@@ -177,6 +178,8 @@ def active(horizon):
 
 
 def current_forecasts(path, settings, decision, latest_record):
+    if settings.get("forecasting", {}).get("enabled") is not True:
+        return pd.DataFrame(columns=["horizon"])
     at = datetime.now(timezone.utc)
     try:
         batch = data.live_ledger_rows(path, at=at)
@@ -234,6 +237,8 @@ def unavailable_forecast():
 
 
 def forecast_unavailable_reason():
+    if st.session_state._settings.get("forecasting", {}).get("enabled") is not True:
+        return 'forecasting is disabled by project configuration'
     source_gate = ('The latest price lacks official corroboration or has conflicting values. '
                    'Verify its original ministry decision.')
     plain_gate = ('The newest price needs a matching ministry or independent station record; '
@@ -690,24 +695,30 @@ def volatility_view(snap):
 def model_view():
     title("Model performance", "Hybrid forecasts scored against recorded prices")
     st.subheader('Retrospective Hybrid research')
-    measured=driver.read_report(ROOT,'reports/trust_phase1/evaluation.json')
-    metric=next((r for r in measured.get('shared_origin_comparisons',[]) if r['family']=='G_hybrid'),None)
-    if metric:
-        a,b,c=st.columns(3)
-        a.metric('Research average error',f"{metric['mae_lbp']:,.0f} LBP / 20 L")
-        b.metric('Independent target dates',str(metric['n']))
-        c.metric('Direction calls right',f"{metric['direction_hits']} of {metric['direction_n']}")
-        st.caption('Evaluation dates · '+' to '.join(measured['dates'])+'. Previously examined conditional archive research; independence here means distinct target dates, not proven statistically independent errors.')
-        st.caption(f"RMSE {metric['rmse_lbp']:,.0f} LBP / 20 L · bias {metric['bias_lbp']:+,.0f} LBP. Reference-method comparisons remain in the governance release report, not a consumer model selector.")
-        with st.expander('Historical range coverage by horizon'):
-            rows=[]
-            for horizon,result in measured.get('historical_saved_holdout_by_horizon',{}).items():
-                for level,interval in result['intervals'].items():
-                    rows.append({'Horizon':horizon,'Nominal research range':level+'%','Measured cases':interval.get('interval_n',0),
-                        'Coverage':f"{interval['interval_coverage']:.1%}" if interval.get('interval_coverage') is not None else 'Not measurable',
-                        'Average width · LBP':interval.get('interval_mean_width_lbp')})
-            st.dataframe(rows,hide_index=True,width='stretch')
-            st.caption('Saved research intervals; these measurements do not release live bands. Small samples and weak coverage remain visible.')
+    try:
+        scores, dates = forecast_evidence.retrospective_comparison(ROOT)
+    except (OSError, ValueError):
+        scores, dates = [], None
+    if scores:
+        st.caption(f"{forecast_evidence.ARCHIVE_CLASS} · decision_1 · target dates {dates[0]} to {dates[1]}. "
+                   "The methods share the same cases. Direction treats changes within ±3,000 LBP as flat. "
+                   "The archive has revised data and a previously examined evaluation period.")
+        st.dataframe([{"Model": FAMILIES[score["family"]], "Cases": score["n"],
+                       "MAE · LBP / 20 L": round(score["mae"]), "RMSE · LBP / 20 L": round(score["rmse"]),
+                       "Direction calls right": f'{score["direction_hits"]} of {score["n"]}'}
+                      for score in scores], hide_index=True, width='stretch')
+    else:
+        st.caption("The retrospective comparison is unavailable.")
+    with st.expander('Historical range coverage by horizon'):
+        st.caption(forecast_evidence.HOLDOUT_CLASS + ". These saved interval results are historical calibration evidence.")
+        try:
+            ranges = forecast_evidence.historical_ranges(ROOT)
+        except (OSError, ValueError):
+            ranges = []
+        if ranges:
+            st.dataframe(ranges, hide_index=True, width='stretch')
+        else:
+            st.caption("No saved ranges are available.")
     st.subheader('Prospective outcomes · saved before the result')
     decisions.performance(ROOT, st.session_state._ledger_path)
     with st.expander('Forecast availability and abstentions'):
@@ -716,16 +727,9 @@ def model_view():
         st.caption('Denominator: complete recorded eight-horizon issuance attempts since the sealed prospective cutoff, not uptime or independent pricing decisions. Hybrid estimates plus abstentions may not sum to the denominator when older archived attempts used another method. No alternate active model is offered.')
     st.divider()
     st.subheader("Hybrid historical backtest")
-    archive = ROOT / "reports/research/expanded_coverage/dashboard_predictions.csv"
-    saved = table_file(archive if archive.is_file() else REPORTS / "research_walk_forward_predictions.csv")
-    if not saved.empty:
-        rows = saved.loc[saved["family"].eq("G_hybrid") & saved["horizon"].eq("decision_1")]
-        if not rows.empty:
-            actual = rows["endpoint_price_lbp_20l"]
-            error = (rows["predicted_endpoint_price_lbp_20l"] - actual).abs()
-            st.caption(f"{rows['target_source_date'].nunique()} historical target dates. "
-                       f"Average miss {error.mean():,.0f} LBP / 20 L — not an accuracy percentage.")
-    st.caption("Retrospective research uses previously examined archive periods; it is not an untouched holdout. Live scores above use predictions saved before outcomes arrived. Software test passes do not establish forecasting accuracy.")
+    st.caption("Development out-of-fold scores compare models on the development period. The later archive holdout informed model selection. "
+               "Prospective scores use estimates saved before outcomes arrived and distinguish official and supplier evidence. "
+               "Software tests check code behavior.")
     st.button("Open the backtest chart", on_click=st.session_state.update, args=({"quant_detail": "Backtesting"},))
 
 
@@ -1033,8 +1037,8 @@ def main():
         result = active("decision_1")
         current = st.session_state._decision.get("selection", {}).get("decision_1", {})
         hybrid_decision = st.session_state._decision if current.get("family") == "G_hybrid" else {}
-        sections = analyst.brief(latest, previous, snap["market"], pd.DataFrame(),
-                                 hybrid_decision, result.iloc[0] if not result.empty else None)
+        sections = analyst.brief(latest, previous, snap["market"], hybrid_decision,
+                                 result.iloc[0] if not result.empty else None, root=ROOT)
         for heading, content in sections.items():
             st.subheader(heading)
             st.write(content)

@@ -244,11 +244,12 @@ def test_widget_snapshot_compact_and_consistent():
                  anchor=dict(price_lbp_20l=2291000),
                  forecasts=[
                      dict(horizon="decision_2", status="issued", base_price=2291000, predicted_price=1),
-                     dict(horizon="decision_1", status="issued", base_price=2291000, predicted_price=2260065.5899658627),
+                     dict(horizon="decision_1", status="issued", tier=2, base_price=2291000, predicted_price=2260065.5899658627),
                  ])
     payload = runner.widget_snapshot(check)
     assert payload == [2291000, 2260066, 1795351103]
     assert len(json.dumps(payload, separators=(",", ":"))) <= 32
+    assert runner.widget_snapshot(dict(check, forecasting_enabled=False))[1] is None
 
     check["forecasts"][1]["base_price"] = 2343000
     assert runner.widget_snapshot(check)[1] is None

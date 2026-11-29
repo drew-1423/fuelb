@@ -244,7 +244,7 @@ def test_incomplete_batch_cannot_replace_complete_issuance(tmp_path, monkeypatch
     at = datetime(2026, 11, 13, 12, tzinfo=timezone.utc)
     complete = at - timedelta(hours=2)
     partial = at - timedelta(hours=1)
-    settings = {'forecasting': {'maximum_forecast_age_hours': 12},
+    settings = {'forecasting': {'enabled': True, 'maximum_forecast_age_hours': 12},
                 'collection': {'stale_after_days': 10}}
     anchor = {'source_date': '2026-11-10', 'revision_id': 7,
               'verification_status': 'archive_corroborated'}
@@ -364,15 +364,20 @@ def test_analyst_brief_reports_all_origin_and_common_origin_metrics():
             'decision_1': {
                 'family': 'G_hybrid',
                 'performance': {'mae': 366.0, 'direction_accuracy': 1.0, 'n': 2, 'distinct_base_decisions': 2},
-                'all_origin_performance': {'mae': 18951.0, 'direction_accuracy': 0.75, 'n': 4},
+                'all_origin_performance': None,
                 'reasons': ['Fewer than 20 distinct holdout base decisions; evidence too small for Tier 1'],
             }
         }
     }
-    report = brief(None, None, {'series': {}}, None, decision)
+    report = brief(None, None, {'series': {}}, decision, root=ROOT)
     perf_text = report['Historical model performance']
-    assert 'all-origin MAE 18,951 LBP / 20 L, direction accuracy 75.0%, n=4' in perf_text
-    assert 'common-origin MAE 366 LBP / 20 L, n=2' in perf_text
+    assert 'G_hybrid, next recorded update (decision_1)' in perf_text
+    assert '2026 archive holdout used for model selection, with assumed availability' in perf_text
+    assert 'all scored origins from 2026-08-04 to 2026-11-07, MAE was 18,951 LBP / 20 L (n=4)' in perf_text
+    assert 'paired common origins from 2026-08-08 to 2026-11-07 (n=2 per method)' in perf_text
+    assert 'G_hybrid 366 LBP / 20 L' in perf_text and 'Z_last_change 15,500 LBP / 20 L' in perf_text
+    assert 'stale live inputs' not in report['Risks and uncertainty']
+    assert 'Tier 1. Sparse holdout' in report['Risks and uncertainty']
 
 
 def test_public_passcode_gate_blocks_unauthenticated_refresh(monkeypatch):

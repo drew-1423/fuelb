@@ -76,14 +76,21 @@ def build(root,snap,forecast=None,refresh=None,*,reports_root=None):
         integrity=state('failed',['missing_original_capture_files'],
             'Restore only original bytes matching recorded checksums; unresolved evidence remains failed.',missing_files=missing['missing_count'])
     release=state('unknown',['release_attestation_unavailable'],'Run release create/verify and inspect exact-commit CI evidence.')
-    try:
-        from .release import files,identity
-        payload=_read(root,'reports/releases/current.json')
-        matching=payload.get('source_identity')==identity(files(root))
-        release=state('warning' if matching else 'failed',
-            ['source_verified_commit_attestation_unbound'] if matching and not payload.get('commit_sha') else [] if matching else ['runtime_source_digest_mismatch'],
-            'Inspect the exact-commit CI attestation and strict verification results.',source_identity=payload.get('source_identity'),commit_sha=payload.get('commit_sha'))
-    except (OSError,ValueError,KeyError):pass
+    if (root/'reports/releases/current.json').is_file():
+        from .release import verify
+        remediation = 'Inspect the exact-commit CI attestation and strict verification results.'
+        try:
+            verified = verify(root)
+        except AssertionError as exc:
+            reason = ('runtime_source_digest_mismatch' if str(exc) == 'Current release source checksum mismatch'
+                      else 'release_verification_failed')
+            release = state('failed', [reason], remediation, detail=str(exc))
+        except (OSError, ValueError, KeyError, TypeError):
+            release = state('failed', ['release_attestation_invalid'], remediation)
+        else:
+            bound = bool(verified['commit_sha'])
+            release = state('ok' if bound else 'warning', [] if bound else ['source_verified_commit_attestation_unbound'],
+                            remediation, source_identity=verified['source_identity'], commit_sha=verified['commit_sha'])
     return contract(at=datetime.now(timezone.utc).isoformat(),required=required,optional=optional,anchor=anchor,
         forecast=f,calibration=calibration,integrity=integrity,release=release,
         last_attempt=(refresh or {}).get('started_at') or latest.get('started_at'),

@@ -309,6 +309,10 @@ def _read(path):
 def apply_live_calibration(root, ledger_path, forecasts, at):
     from .live_score import protocol, selections
 
+    eligible = [row for row in forecasts if row.get('pinned_family') == row.get('family') == FAMILY
+                and row['status'] == 'issued' and row.get('tier') == 2]
+    if not eligible:
+        return
     policy = protocol(root)
     with _read(ledger_path) as db:
         if policy and _clock(at) >= stamp(policy["starts_at"]):
@@ -317,13 +321,8 @@ def apply_live_calibration(root, ledger_path, forecasts, at):
                              selected_ids={row["id"] for row, _ in selected.values()})
         else:
             cases = _matched(db, protocol_start(root), at)
-    for forecast in forecasts:
-        if forecast.get("pinned_family") != FAMILY or forecast["status"] != "issued":
-            continue
-        for field in ("interval_nominal", "interval_80", "interval_80_nominal"):
-            forecast.pop(field, None)
-        forecast.update(interval=None, probabilities=None,
-                        uncertainty="Waiting for a validated prediction range from live outcomes.")
+    for forecast in eligible:
+        forecast['uncertainty'] = "Waiting for a validated prediction range from live outcomes."
         cohort = 'provisional' if forecast['anchor_verification'] == PROVISIONAL_PRICE else 'government_backed'
         measured = calibration(cases,cohort,forecast['artifact_sha256'],forecast['horizon'],at=at)
         forecast['public_calibration'] = measured

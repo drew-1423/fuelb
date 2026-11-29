@@ -33,10 +33,10 @@ def widget_snapshot(check):
     current = anchor.get("price_lbp_20l")
     valid = isinstance(current, (int, float)) and not isinstance(current, bool) and math.isfinite(current) and current > 0
     predicted = None
-    if valid:
+    if valid and check.get("forecasting_enabled") is not False and check.get("status") != "abstain":
         for row in check.get("forecasts") or []:
             value = row.get("predicted_price")
-            if (row.get("horizon") == "decision_1" and row.get("status") == "issued"
+            if (row.get("horizon") == "decision_1" and row.get("status") == "issued" and row.get("tier") in (1, 2, 3, 4)
                     and row.get("base_price") == current and isinstance(value, (int, float))
                     and not isinstance(value, bool) and math.isfinite(value) and value > 0):
                 predicted = round(value)
@@ -124,12 +124,12 @@ def analyst_report(root, monitor, cfg):
     with closing(Store(root, cfg["storage"]["database"], readonly=True)) as source:
         records = source.ledger()
         latest, previous = anchors(records)
-    best = pd.read_csv(root / "reports/model_validation/descriptive_best_models.csv")
     decision = json.loads((root / cfg["validation"]["decision_file"]).read_text())
     rows = pd.concat([ledger_rows(root / cfg['validation']['forecast_ledger'], 'decision_1', mode)
                       for mode in ('prospective', 'prospective_research')], ignore_index=True)
     current = live_forecasts(rows, cfg, decision, 'decision_1', records[-1] if records else None)
-    sections = analyst.brief(latest, previous, monitor["market"], best, decision, current.iloc[0] if not current.empty else None)
+    sections = analyst.brief(latest, previous, monitor["market"], decision,
+                             current.iloc[0] if not current.empty else None, root=root)
     return "# Lebanon gasoline 95 analyst report\n\nGenerated " + monitor["generated_at"] + "\n\n" + "\n\n".join(
         f"## {heading}\n\n{body}" for heading, body in sections.items()) + "\n\n## Operating alerts\n\n" + "\n".join(
         "- " + item["message"] for item in monitor["alerts"]) + "\n"

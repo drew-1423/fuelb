@@ -211,9 +211,10 @@ def test_calendar_no_update_matches_verified_prevailing_anchor(tmp_path):
 
 
 def test_gating_missing_stale_future_policy_and_regime():
+    from lebanon_fuel.validation.policy import RISK_FLAGS
     stamp='2025-02-01T00:00:00+00:00';anchor={'official_verified':True,'known_at':'2025-01-31T12:00:00+00:00','effective_at':'2025-01-31T12:00:00+00:00'}
     model={'approved':True,'supported_regimes':['fixture'],'required_market':['brent_spot']}
-    context={'regime':'fixture','complete_decision_coverage':True}
+    context={'regime':'fixture','complete_decision_coverage':True,**dict.fromkeys(RISK_FLAGS,False)}
     row={'value':100,'available_at':'2025-01-31T12:00:00+00:00','observation_date':'2025-01-30','vintage_certified':True}
     assert gate(stamp,anchor,{'brent_spot':row},model,context)['status']=='eligible'
     assert gate(stamp,anchor,{},model,context)['status']=='abstain'

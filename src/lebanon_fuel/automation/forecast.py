@@ -68,7 +68,9 @@ def refresh(root, cfg, run_id):
     result.update(forecast_ids=ids, snapshot_ids=sorted(set(snapshots)))
     from .state import write_json
     write_json(root/'reports/operations/calibration_readiness.json',dict(as_of=at.isoformat(),
-        horizons={r['horizon']:r.get('public_calibration',dict(status='abstained',reasons=r['critical_missing_inputs'])) for r in result['forecasts']},
+        horizons={r['horizon']:r.get('public_calibration') or dict(
+            status='abstained' if r['status']=='abstain' else 'not_assessed',
+            reasons=r['critical_missing_inputs']) for r in result['forecasts']},
         forecast_ids=ids))
     if score_policy:
         with _read(root / cfg['validation']['forecast_ledger']) as db:

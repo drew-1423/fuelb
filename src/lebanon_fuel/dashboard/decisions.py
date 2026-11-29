@@ -55,8 +55,11 @@ def performance(root, ledger):
                  "duplicate_target": "Repeated actual date"}
         st.caption(" · ".join(f"{label} {score['counts'].get(key, 0)}" for key, label in names.items()))
         if score["comparisons"]:
+            evidence_labels = {"official_match": "Prospective official", "provisional_match": "Prospective supplier agreement"}
             st.dataframe(pd.DataFrame([{
+                "Horizon": r["horizon"], "Evidence": evidence_labels[r["evidence"]],
                 "Compared with": r["comparison"], "Model": r["model"], "Outcomes": r["n"],
+                "First target": r["first_target"], "Last target": r["last_target"],
                 "MAE · LBP / 20 L": round(r["mae"]), "RMSE · LBP / 20 L": round(r["rmse"]),
                 "Mean error · LBP / 20 L": round(r["bias"]),
                 "Direction hits": f"{r['direction_hits']} of {r['n']}",
@@ -86,7 +89,7 @@ def performance(root, ledger):
                 continue
             calls = direction_class([r["predicted_change"] for r in matches])
             actual = direction_class([r["actual"] - r["base"] for r in matches])
-            rows.append({"Starting price evidence": label, "Updates": len(matches),
+            rows.append({"Horizon": "decision_1", "Model": "Hybrid", "Starting price evidence": label, "Updates": len(matches),
                          "First target": min(r['day'] for r in matches), "Last target": max(r['day'] for r in matches),
                          "Average miss · LBP / 20 L": round(mean(abs(r["actual"]-r["forecast"]) for r in matches)),
                          "Direction calls right": f"{int((calls == actual).sum())} of {len(matches)}"})

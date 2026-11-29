@@ -277,7 +277,7 @@ def approved_forecasts(rows, settings, decision, horizon, *, at=None):
 
 def live_forecasts(rows, settings, decision, horizon, latest_record, *, at=None):
     """Apply per-horizon eligibility checks to the batch from live_ledger_rows."""
-    if rows.empty or latest_record is None:
+    if rows.empty or latest_record is None or settings.get('forecasting', {}).get('enabled') is not True:
         return rows.iloc[:0]
     if 'horizon' in rows:
         rows = rows[rows.horizon.eq(horizon)]

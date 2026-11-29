@@ -18,6 +18,7 @@ from lebanon_fuel.forecasting.uncertainty import DirectionModel, residual_probab
 from lebanon_fuel.automation import forecast
 from lebanon_fuel.dashboard import data
 from lebanon_fuel.validation.ledger import ForecastLedger
+from lebanon_fuel.validation.policy import RISK_FLAGS
 from lebanon_fuel.structural.engine import parameters
 from lebanon_fuel.domain import BEIRUT
 
@@ -62,9 +63,18 @@ def candidate(context):
 def approve(context, row):
     root, cfg, policy, decision, records, histories, at = context
     cfg['forecasting']['enabled']=cfg['validation']['production_approved']=True
-    records[-1].update(verification_status='document_verified',effective_timestamp=(at-timedelta(days=1)).isoformat())
+    records[-1].update(verification_status='document_verified', effective_timestamp=(at-timedelta(days=1)).isoformat(),
+                       regime='fixture', regime_status='verified', production_eligibility=dict(
+                           artifact_sha256=row['artifact_sha256'], assessed_at=(at-timedelta(minutes=30)).isoformat(),
+                           valid_through=(at+timedelta(hours=1)).isoformat(), **dict.fromkeys(RISK_FLAGS, False)))
+    for rows in histories.values():
+        for market_row in rows:
+            clock = market_row['available_at']
+            market_row.update(valid=1, availability_basis='captured_vintage_at_cutoff',
+                              retrieved_at=clock, captured_available_at=clock)
     decision.update(production_approved=True, decided_at=(at-timedelta(hours=1)).isoformat(),selection={'decision_1':dict(
         production_model=row['model_version'],family='C_ridge',artifact_sha256=row['artifact_sha256'],complete_decision_coverage=True,
+        supported_regimes=['fixture'], intervals_validated=True, probabilities_validated=True,
         review_evidence='Synthetic unit-test review, never used for the real project',
         calibration=dict(n=20,radius=10000.,residuals=np.linspace(-20000,20000,20).tolist(),maximum_label_end=(at-timedelta(days=2)).isoformat()))})
 
@@ -88,9 +98,104 @@ def test_tier_two_works_when_production_is_rejected(context):
     result = issued(context)
     assert result['tier']==2 and result['label']=='QUANTITATIVE MODEL FORECAST'
     assert result['predicted_price']>context[4][-1]['price_lbp_20l']
-    assert result['interval'][1]>result['interval'][0]
-    assert sum(result['probabilities']) == pytest.approx(1.)
+    assert result['interval'] is result['probabilities'] is None
+    assert result['historical_calibration']['n'] == 20
     assert result['validation_status']=='unapproved_research'
+
+
+@pytest.mark.parametrize("tier", [1, 2, 3, 4])
+def test_forecasting_switch_disables_every_live_tier(context, monkeypatch, tier):
+    _, settings, policy, _, _, _, _ = context
+    if tier in (1, 2):
+        spec = candidate(context)
+        if tier == 1:
+            approve(context, spec)
+    if tier == 3:
+        policy['structural_requests']['decision_1'] = 'fixture'
+        monkeypatch.setattr(live, 'structural', lambda *args: (1_050_000., {}))
+    enabled = issued(context)
+    assert enabled['tier'] == tier
+    settings['forecasting']['enabled'] = False
+    disabled = live.generate(*context, research_sensitivity=True)
+    assert disabled['status'] == 'abstain' and disabled['forecasting_enabled'] is False
+    assert disabled['anchor']['price_lbp_20l'] == 1_040_000
+    assert tuple(row['horizon'] for row in disabled['forecasts']) == live.HORIZONS
+    for row in disabled['forecasts']:
+        assert row['status'] == 'abstain' and 'disabled' in row['critical_missing_inputs'][0]
+        assert all(row[key] is None for key in ('predicted_change', 'predicted_price', 'tier', 'interval', 'probabilities'))
+
+
+@pytest.mark.parametrize("failure,reason", [
+    ('regime', 'unsupported_regulatory_regime'),
+    ('regime_status', 'regulatory_regime_unverified'),
+    ('market_vintage', 'brent_spot_vintage_unverified'),
+    ('missing_risk', 'fx_disruption_unverified'),
+    ('expired_risk', 'fx_disruption_unverified'),
+    ('wrong_artifact', 'fx_disruption_unverified'),
+    ('tax_change', 'tax_change_requires_review'),
+    ('government_intervention', 'government_intervention_requires_review'),
+    ('input_out_of_support', 'input_out_of_support_requires_review'),
+])
+def test_tier_one_uses_independent_current_eligibility(context, failure, reason):
+    spec = candidate(context)
+    approve(context, spec)
+    anchor, at = context[4][-1], context[-1]
+    review = anchor['production_eligibility']
+    if failure == 'regime':
+        anchor['regime'] = 'unsupported'
+    elif failure == 'regime_status':
+        anchor['regime_status'] = 'provisional_research_bucket'
+    elif failure == 'market_vintage':
+        context[5]['brent_spot'][-1].update(retrieved_at=None, vintage_certified=True)
+    elif failure == 'missing_risk':
+        review.pop('fx_disruption')
+    elif failure == 'expired_risk':
+        review['valid_through'] = (at - timedelta(seconds=1)).isoformat()
+    elif failure == 'wrong_artifact':
+        review['artifact_sha256'] = 'other'
+    else:
+        review[failure] = True
+    result = issued(context)
+    assert result['tier'] == 2
+    assert reason in result['attempts'][0]['reasons'][0]
+    assert result['interval'] is result['probabilities'] is None
+
+
+@pytest.mark.parametrize("intervals,probabilities", [(None, None), (True, False), (False, True)])
+def test_tier_one_honors_each_uncertainty_authorization(context, intervals, probabilities):
+    spec = candidate(context)
+    approve(context, spec)
+    review = context[3]['selection']['decision_1']
+    review.update(intervals_validated=intervals, probabilities_validated=probabilities)
+    result = issued(context)
+    assert result['tier'] == 1
+    assert (result['interval'] is not None) == (intervals is True)
+    assert ('interval_80' in result) == (intervals is True)
+    assert (result['probabilities'] is not None) == (probabilities is True)
+    assert result['historical_calibration']['n'] == 20
+    assert 'calibration_n' not in result and 'probability_status' not in result
+
+
+def test_empty_live_calibration_preserves_historical_evidence_under_its_own_label(context):
+    from lebanon_fuel.validation.decision_tracking import apply_live_calibration
+
+    root, settings, _, _, _, _, at = context
+    path = root/settings['validation']['forecast_ledger']
+    with closing(ForecastLedger(path)):
+        pass
+    historical = {'n': 60, 'probability_status': 'historical_research'}
+    hybrid = dict(family='G_hybrid', pinned_family='G_hybrid', tier=2, horizon='decision_1', status='issued',
+                  artifact_sha256='fixture', anchor_verification='archive_corroborated', base_price=1_040_000,
+                  predicted_change=2_000, interval=None, probabilities=None, historical_calibration=historical)
+    production = dict(hybrid, tier=1, interval=[-8_000, 12_000], probabilities=[.2, .3, .5])
+    apply_live_calibration(root, path, [hybrid, production], at.isoformat())
+    assert hybrid['public_calibration']['calibration_n'] == 0
+    assert hybrid['public_calibration']['levels']['90']['status'] == 'withheld'
+    assert hybrid['interval'] is hybrid['probabilities'] is None
+    assert hybrid['historical_calibration'] == historical
+    assert 'calibration_n' not in hybrid and 'probability_status' not in hybrid
+    assert production['interval'] == [-8_000, 12_000] and production['probabilities'] == [.2, .3, .5]
+    assert 'public_calibration' not in production
 
 
 def test_tier_two_accepts_eia_spot_lag_of_eight_to_fourteen_days(context):
@@ -143,9 +248,11 @@ def test_tier_two_uses_supported_current_ovx_regime_calibration(context):
         for i,day in enumerate(days)]
     result=issued(context)
     assert result['tier']==2 and result['ovx_regime']=='Stress'
-    assert result['ovx_regime_conditioning']=='regime_conditioned_matured_oof'
-    assert result['calibration_ovx_regime']=='Stress'
-    assert result['interval']==[result['predicted_change']-20000.,result['predicted_change']+20000.]
+    history = result['historical_calibration']
+    assert history['ovx_regime_conditioning']=='regime_conditioned_matured_oof'
+    assert history['requested_ovx_regime']=='Stress'
+    assert history['n']==30
+    assert result['interval'] is result['probabilities'] is None
 
 
 def test_tier_three_uses_dated_structural_engine(context):
@@ -240,6 +347,33 @@ def test_refresh_persists_and_dashboard_reads_each_label(context,monkeypatch,tie
     assert data.live_forecasts(rows,cfg,decision,'decision_1',records[-1],at=at+timedelta(days=1)).empty
 
 
+def test_disabled_refresh_appends_only_abstentions_and_hides_previous_dashboard_forecast(context, monkeypatch):
+    from lebanon_fuel.automation.runner import widget_snapshot
+
+    root, cfg, policy, decision, records, histories, at = context
+    candidate(context)
+    (root/'config/live_forecasting.json').write_text(json.dumps(policy))
+    path = root/cfg['validation']['decision_file']
+    path.parent.mkdir(parents=True)
+    path.write_text(json.dumps(decision))
+    monkeypatch.setattr(forecast, 'now', lambda: at)
+    monkeypatch.setattr(forecast, 'current_context', lambda *args: (records, histories))
+    enabled = forecast.refresh(root, cfg, 'enabled-fixture')
+    path = root/cfg['validation']['forecast_ledger']
+    prior = data.ledger_rows(path, 'decision_1', 'prospective_research')
+    assert len(prior) == 1 and widget_snapshot(enabled)[1] is not None
+    cfg['forecasting']['enabled'] = False
+    assert data.live_forecasts(prior, cfg, decision, 'decision_1', records[-1], at=at+timedelta(seconds=1)).empty
+    disabled = forecast.refresh(root, cfg, 'disabled-fixture')
+    assert widget_snapshot(disabled) == [1_040_000, None, round(at.timestamp())]
+    with closing(ForecastLedger(path)) as ledger:
+        rows = ledger.db.execute("SELECT status, predicted_price FROM forecasts WHERE run_id='disabled-fixture'").fetchall()
+        assert len(rows) == len(live.HORIZONS)
+        assert all(tuple(row) == ('abstained', None) for row in rows)
+        assert ledger.db.execute("SELECT predicted_price FROM forecasts WHERE id=?", (int(prior.iloc[0].id),)).fetchone()[0] == prior.iloc[0].predicted_price
+        assert ledger.integrity()['hash_chain_valid']
+
+
 def test_tuesday_friday_schedule_is_estimated_and_timezone_aware():
     records=[dict(source_date=d,verification_status='archive_corroborated') for d in ['2026-11-03','2026-11-06','2026-11-10']]
     result=live.estimate_next_decision_date(records,datetime(2026,11,12,21,tzinfo=BEIRUT))
@@ -288,8 +422,8 @@ def test_small_calibration_does_not_invent_interval(context):
         calibration=dict(n=6,radius=None,residuals=[-10000,0,1000,5000,2000,-1000]))
     result=issued(context)
     assert result['tier']==2 and result['interval'] is None
-    assert sum(result['probabilities'])==pytest.approx(1.)
-    assert 'Insufficient' in result['uncertainty']
+    assert result['probabilities'] is None
+    assert result['historical_calibration']['n'] == 6
 
 
 def test_live_historical_windows_use_captured_vintage_without_release_penalty(context):
