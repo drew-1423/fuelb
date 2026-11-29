@@ -104,6 +104,7 @@ def test_cli_cboe_input_missing_file_is_json_error_and_non_destructive(tmp_path,
 
 
 def test_cli_fred_collect_uses_public_client_and_ingests(store, tmp_path, monkeypatch, capsys):
+    monkeypatch.delenv("GITHUB_ACTIONS", raising=False)
     import lebanon_fuel.market.collectors as collectors
 
     class MockPublicClient:

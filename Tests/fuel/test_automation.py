@@ -149,6 +149,17 @@ def test_monitor_uses_beirut_day_and_fails_closed_on_bad_policy_json(project, mo
     assert result['production_approved'] is False
 
 
+def test_market_health_uses_the_source_market_date():
+    from lebanon_fuel.automation.health import contract, state
+
+    result = contract(at='2026-11-29T22:30:00+00:00',
+                      required={'nyh_gasoline': {'observation_date': '2026-11-22'}},
+                      optional=[], anchor=None, forecast=None, calibration=state('unknown'),
+                      integrity=state('ok'), release=state('ok'))
+    feed = result['checks']['required_feeds']['feeds']['nyh_gasoline']
+    assert feed['age_days'] == 7 and feed['status'] == 'ok'
+
+
 def test_failed_source_does_not_stop_other_collectors_or_create_forecast(project):
     seen = []
     def collect(root, source, cfg):

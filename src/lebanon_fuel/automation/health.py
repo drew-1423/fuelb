@@ -1,9 +1,11 @@
 """Structured Phase 1 health contract. Research status cannot mask operational failures."""
 from datetime import datetime, timezone, date
 from pathlib import Path
+from zoneinfo import ZoneInfo
 import json
 
 from lebanon_fuel.domain import BEIRUT, VERIFIED, PROVISIONAL_PRICE, current_price_history
+from lebanon_fuel.market.catalog import SERIES
 
 
 def state(status, reasons=(), recovery=None, **detail):
@@ -15,7 +17,8 @@ def contract(*, at, required, optional, anchor, forecast, calibration, integrity
     now=datetime.fromisoformat(at)
     feeds={}
     for sid,row in required.items():
-        age=(now.astimezone(BEIRUT).date()-date.fromisoformat(row['observation_date'])).days if row else None
+        zone = ZoneInfo(SERIES[sid].timezone) if sid in SERIES else BEIRUT
+        age=(now.astimezone(zone).date()-date.fromisoformat(row['observation_date'])).days if row else None
         feeds[sid]=state('failed' if age is None or age<0 or age>14 else 'warning' if age>7 else 'ok',
             ['missing_or_stale_required_feed'] if age is None or age<0 or age>14 else ['lagged_required_feed'] if age>7 else [],
             'Run the durable scheduled collector; verify provider availability.',observation_date=row.get('observation_date') if row else None,age_days=age)
