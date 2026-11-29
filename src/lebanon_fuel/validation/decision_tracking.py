@@ -35,7 +35,7 @@ PUBLICATION_STATUS = {
     "not_matured": "The calendar endpoint has not matured yet.",
     "missing_calendar_witness": "A later corroborated record is required to confirm the endpoint observation.",
     "missing_endpoint_observation": "No corroborated observation exists on the calendar endpoint date.",
-    "endpoint_not_observed_in_time": "Endpoint quotes were not both captured before the forecast cutoff.",
+    "endpoint_not_observed_in_time": "Both supplier quotes must be captured on the target date by the original Beirut calendar endpoint.",
 }
 
 # Legacy complete runs still contribute genuine Hybrid observations. Missing rows
@@ -137,12 +137,18 @@ def settle_supplier_updates(root, cfg, source):
     counts = {}
     checked = {}
     with closing(ForecastLedger(root / cfg["validation"]["forecast_ledger"])) as ledger:
-        forecasts = ledger.db.execute(BATCH + FORECASTS.replace("WHERE f.horizon='decision_1'", "WHERE 1=1") + " AND f.status='issued'",
-                                      {"start": protocol_start(root)}).fetchall()
+        from .live_score import VERSION
+        from .provisional import validate
+
+        forecasts = ledger.db.execute(
+            BATCH + FORECASTS.replace("WHERE f.horizon='decision_1'", "WHERE 1=1") + """
+            AND (f.status='issued' OR (f.base_price IS NOT NULL AND
+                 json_extract(f.target_json,'$.score_protocol.version')=:version))""",
+            {"start": protocol_start(root), "version": VERSION}).fetchall()
         for forecast in forecasts:
-            if forecast["family"] != FAMILY:
+            if forecast["status"] == "issued" and forecast["family"] != FAMILY:
                 continue
-            status, record, payload = select_target(forecast, records, days, source)
+            status, record, payload = select_target(forecast, records, days, source, as_of=stamp(now()))
             details = {"channel": ATTEMPT_CHANNEL, "horizon": forecast['horizon']}
             if record:
                 details.update(source_date=record['source_date'], source_revision_id=record['revision_id'])
@@ -154,7 +160,10 @@ def settle_supplier_updates(root, cfg, source):
                     oid = ledger.outcome('supplier:'+record['source_date'], available.isoformat(), record['price_lbp_20l'],
                         payload['sources'][0]['source_url'], 'supplier_agreement', hashed(payload), payload,
                         source_revision_id=record['revision_id'])
-                    ledger._score(forecast['id'], oid, 'provisional_match')
+                    if forecast['status'] == 'issued':
+                        ledger._score(forecast['id'], oid, 'provisional_match')
+                    else:
+                        validate(forecast, ledger.db.execute('SELECT * FROM outcomes WHERE id=?', (oid,)).fetchone())
                     details['outcome_id'] = oid
                     status = SUPPLIER_STATUS
                 else:
@@ -217,7 +226,7 @@ def _matched(db, start, at, *, selected_ids=None):
                           day=day, known=known, origin=origin, forecast_id=row["forecast_id"],
                           forecast=row["predicted_price"], actual=row["price"], base=row["base_price"],
                           predicted_change=row["predicted_change"], source_url=row["source_url"],
-                          outcome_id=row["id"])
+                          outcome_id=row["id"], decision_key=row["decision_key"])
     return sorted(cases.values(), key=lambda row: (row["origin"], row["forecast_id"]))
 
 
