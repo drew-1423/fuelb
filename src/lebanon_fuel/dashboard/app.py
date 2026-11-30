@@ -1,10 +1,11 @@
 """Local Streamlit terminal. Launch from the project root."""
 from datetime import date, datetime, timezone
-from decimal import DecimalException
+from decimal import Decimal, DecimalException
 from pathlib import Path
 from html import escape
 from base64 import b64encode
 import json
+from hmac import compare_digest
 import logging
 import os
 import sqlite3
@@ -276,7 +277,8 @@ def _refresh_authorized():
     expected = _configured_passcode()
     if not expected:
         return False
-    return st.session_state.get("admin_passcode_entered", "") == expected
+    entered = st.session_state.get("admin_passcode_entered", "")
+    return isinstance(entered, str) and compare_digest(entered.encode("utf-8"), expected.encode("utf-8"))
 
 
 @st.cache_resource
@@ -471,7 +473,7 @@ def price_view(snap):
         forecast = production.iloc[0]
         tier = json.loads(forecast.target_json).get('tier')
         st.metric('Estimated future price · LBP / 20 L', amount(forecast.predicted_price),
-                  delta=f'{forecast.predicted_change:+,.0f} LBP', delta_color='off')
+                  **driver.change_metric(forecast))
         st.caption('Validated estimate' if tier == 1 else 'Research estimate · Production approval pending')
     replay = pd.DataFrame()
     if include_replay:
@@ -620,7 +622,7 @@ def volatility_view(snap):
         row_two = st.columns(3)
         if pd.notna(change):
             direction = 'spiked' if change > 0 else 'cooled' if change < 0 else 'was unchanged'
-            change_text = f"{change:+.2f} vol points · volatility {direction}"
+            change_text = f"{change:+.2f} vol points"
         else:
             change_text = 'Insufficient recent closes'
         row_two[0].metric(
@@ -629,6 +631,8 @@ def volatility_view(snap):
             border=True,
             help="Change in OVX over the last 5 market days (1 trading week). A sharp positive jump means traders are suddenly pricing in larger oil swings.",
         )
+        if pd.notna(change):
+            row_two[0].caption(f'Volatility {direction}.')
         row_two[1].metric(
             '252-close percentile',
             f"{percentile:.1f}%" if pd.notna(percentile) else 'Insufficient history',
@@ -651,7 +655,7 @@ def volatility_view(snap):
         show_chart(charts.ovx_history_chart(history))
     st.caption("OVX measures expected volatility inferred from USO options. It is a broad crude-oil risk proxy; it does not measure Lebanese gasoline-price volatility or determine the direction of gasoline prices.")
     st.subheader('Options chain snapshot')
-    options_path = ROOT / 'data/exports/options_chain_latest.json'
+    options_path = served.report_path(ROOT, 'data/exports/options_chain_latest.json')
     try:
         options = json_file(str(options_path), data.file_version(options_path))
     except (OSError, ValueError, TypeError):
@@ -779,7 +783,10 @@ def scenario_view(snap):
         charge = c.number_input("Government charge · LBP / 20 L", min_value=0, value=300000, step=10000,key="scenario_charge")
         taxable = st.checkbox("Apply VAT to the government charge", value=True,key="scenario_taxable")
         calculate = st.form_submit_button("Calculate scenario", type="primary")
-    st.caption(f"Product and Brent starting values use stored proxy observations where available. Other import costs are held at {template['other_import_usd_kl']['value']} USD/kL.")
+    product_date = product_history[-1]['observation_date'] if product_history else 'illustrative template'
+    brent_date = brent_history[-1]['observation_date'] if brent_history else 'illustrative fallback'
+    st.caption(f"Starting quote dates · gasoline proxy {product_date} · Brent {brent_date}. "
+               f"Other import costs are fixed at {template['other_import_usd_kl']['value']} USD/kL.")
     if calculate:
         try:
             scenario_inputs = dict(product=product,fx=fx,freight=freight,vat_percent=vat,charge=charge,
@@ -805,14 +812,20 @@ def scenario_view(snap):
         st.metric("Hypothetical price · LBP / 20 L", amount(float(result["price_lbp_20l"])), border=True)
         if brent is not None:
             st.caption(f"Effective scenario product quote · {brent + spread:,.2f} USD/bbl")
+        endpoint = Decimal(result["price_lbp_20l"])
+        st.caption(f"USD per 20 L · ${endpoint / Decimal(str(fx)):,.2f} at the scenario rate ({fx:,.0f} LBP/USD) "
+                   f"· ${endpoint / Decimal(str(data.DISPLAY_FX)):,.2f} at the reference rate ({data.DISPLAY_FX:,.0f} LBP/USD).")
         if anchored:
-            st.caption(f"Observed anchor: {anchored['baseline_price_lbp_20l']} LBP / 20 L · structural scenario change: {float(anchored['change_lbp_20l']):+,.0f} LBP. Display equivalent at unchanged 89,500 LBP/USD: ${float(anchored['price_usd_20l']):,.2f}.")
+            st.caption(f"Observed anchor: {Decimal(anchored['baseline_price_lbp_20l']):,.0f} LBP / 20 L · "
+                       f"structural scenario change: {Decimal(anchored['change_lbp_20l']):+,.0f} LBP.")
             rows=anchored['components']
             st.caption(anchored['assumptions'])
         else:
             rows=economic_breakdown(result,fx)
             st.caption('Illustrative unanchored May 2025 cost reconstruction; does not reproduce the current official tariff.')
-        st.dataframe(pd.DataFrame(rows).rename(columns={'component':'Component','lbp_20l':'LBP / 20 L','basis':'Evidence / assumption'}),hide_index=True)
+        formatted = pd.DataFrame(rows)
+        formatted['lbp_20l'] = formatted['lbp_20l'].map(lambda value: f'{Decimal(value) + Decimal(0):,.2f}')
+        st.dataframe(formatted.rename(columns={'component':'Component','lbp_20l':'LBP / 20 L','basis':'Evidence / assumption'}),hide_index=True)
         st.caption('Distribution margins are not separately documented in this scaffold. No unexplained residual is labelled as an official duty or margin. No probability or confidence interval applies.')
 
 
@@ -871,7 +884,8 @@ def quality_view(snap):
         operations = data.read_json(served.report_path(ROOT, "reports/operations/latest_run.json"))
         st.caption(f"Latest cycle · {data.beirut_time(operations['finished_at'])} · {operations['status']}")
         monitored = data.read_json(served.report_path(ROOT, "reports/operations/monitoring.json"))
-        st.caption(f"Verified prospective outcomes · {monitored['performance']['evaluated_forecasts']}")
+        st.caption(f"Certified prospective forecast rows · {monitored['performance']['evaluated_forecasts']} "
+                   "· repeated issuances can share one outcome. See Model performance for distinct settlements by cohort.")
         with st.expander("Operating alerts and review triggers"):
             for warning in monitored["alerts"]:
                 st.write(warning["message"])
@@ -931,7 +945,7 @@ def quality_view(snap):
                               ("market_reported_missing.csv", "Source-reported missing market data"),
                               ("market_suspicious_changes.csv", "Large market moves flagged for review")]:
             st.markdown(f"**{heading}**")
-            result = table_file(ROOT / "reports" / name)
+            result = table_file(served.report_path(ROOT, Path("reports") / name))
             if not result.empty:
                 st.dataframe(result.tail(200), hide_index=True)
 
@@ -979,7 +993,7 @@ def main():
         st.link_button("Open public price summary", "https://drew-1423.github.io/fuelb/")
         return
     try:
-        st.session_state._decision = data.read_json(ROOT / st.session_state._settings["validation"]["decision_file"])
+        st.session_state._decision = data.read_json(served.report_path(ROOT, st.session_state._settings["validation"]["decision_file"]))
     except (OSError, ValueError):
         st.session_state._decision = {}
         st.warning("The validation decision file is unavailable. Production-approved forecasts are withheld.")
@@ -1063,7 +1077,7 @@ def main():
         decisions.timeline(snap["prices"], ROOT, st.session_state._ledger_path)
     elif view == "Alerts":
         result=active('decision_1')
-        driver.alert_center(ROOT,snap,result.iloc[0] if not result.empty else None,st.session_state._settings)
+        driver.alert_center(ROOT,snap,result.iloc[0] if not result.empty else None,st.session_state._ledger_path)
     elif view == "Scenario simulator":
         for key,value in st.session_state.get('_scenario_inputs',{}).items():
             if key not in st.session_state: st.session_state[key]=value

@@ -22,8 +22,13 @@ def hashed(value):return sha256(canonical(value).encode()).hexdigest()
 
 
 class ForecastLedger:
-    def __init__(self,path):
-        self.path=Path(path);self.path.parent.mkdir(parents=True,exist_ok=True)
+    def __init__(self,path, *, readonly=False):
+        self.path=Path(path)
+        if readonly:
+            self.db=sqlite3.connect(self.path.resolve().as_uri()+'?mode=ro', uri=True, timeout=30)
+            self.db.row_factory=sqlite3.Row
+            return
+        self.path.parent.mkdir(parents=True,exist_ok=True)
         self.db=sqlite3.connect(self.path, timeout=30);self.db.row_factory=sqlite3.Row
         self.db.executescript('''PRAGMA foreign_keys=ON;
         CREATE TABLE IF NOT EXISTS snapshots(id TEXT PRIMARY KEY,created_at TEXT NOT NULL,origin TEXT NOT NULL,mode TEXT NOT NULL,payload_json TEXT NOT NULL);

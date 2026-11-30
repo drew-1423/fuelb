@@ -28,7 +28,7 @@ DISPLAY_FX = 89500.0
 STATUS = {"document_verified": "🏛️ Official Ministry Decree",
           "archive_corroborated": "📜 Government Archive",
           "government_archive": "📜 Government Archive · uncorroborated",
-          PROVISIONAL_PRICE: "🤝 Matching dated price sources",
+          PROVISIONAL_PRICE: "Provisional · matching dated sources",
           "supplier_observed": "🔍 Single Station Quote",
           "conflict": "Conflicting sources"}
 

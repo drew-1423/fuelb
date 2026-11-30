@@ -31,6 +31,7 @@ PART_BYTES = 64 * 1024**2
 GIT_MAX_BYTES = 95 * 1024**2
 MAX_RELEASE_ASSETS = 1000
 GROUPS = ("databases", "captures")
+DATABASE_RECEIPT = ".verified-databases.json"
 
 
 def _archive(root, paths, output, group):
@@ -131,8 +132,43 @@ def _extract(archive_path, destination, group):
     return seen
 
 
+def fingerprints(root, paths):
+    """Identify unchanged local files after their contents have been verified."""
+    result = {}
+    for path in paths:
+        item = root / path
+        if item.is_symlink() or not item.is_file():
+            raise ValueError(f"Missing or invalid publication file: {path}")
+        stat = item.stat()
+        result[str(path)] = [stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns]
+    return result
+
+
+def install_generation(cache, identity, ready, build):
+    """Serialize cache fills and atomically expose a complete directory."""
+    if not re.fullmatch(r"[0-9a-f]{64}", identity):
+        raise ValueError("Invalid cache generation identity")
+    cache.mkdir(parents=True, exist_ok=True)
+    target = cache / identity
+    if ready(target):
+        return target
+    with (cache / "download.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        if ready(target):
+            return target
+        with tempfile.TemporaryDirectory(dir=cache) as directory:
+            stage = Path(directory) / "snapshot"
+            build(stage)
+            if not ready(stage):
+                raise ValueError("Staged publication failed verification")
+            if target.exists() or target.is_symlink():
+                target.rename(Path(directory) / "invalid")
+            stage.rename(target)
+    return target
+
+
 def hydrate(manifest, destination, *, database_only=False):
-    """Verify each remote part before installing any of the reconstructed files."""
+    """Restore into a private writer workspace or a reader's staging directory."""
     validate_manifest(manifest)
     destination.mkdir(parents=True, exist_ok=True)
     base = f"https://github.com/{manifest['repository']}/releases/download/{manifest['tag']}"
@@ -173,24 +209,25 @@ def reader_root(root):
     manifest_path = root / POINTER
     if not manifest_path.is_file() or os.environ.get("LEBANON_FUEL_LOCAL_STORAGE") == "1":
         return root
-    manifest = json.loads(manifest_path.read_text())
+    content = manifest_path.read_bytes()
+    manifest = json.loads(content)
     validate_manifest(manifest)
     cache = root / "data/cache/published-storage"
-    cache.mkdir(parents=True, exist_ok=True)
-    target = cache / digest(manifest_path)
-    with (cache / "download.lock").open("w") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
-        if not all((target / name).is_file() for name in DATABASES):
-            with tempfile.TemporaryDirectory(dir=cache) as directory:
-                stage = Path(directory) / "snapshot"
-                hydrate(manifest, stage, database_only=True)
-                stage.replace(target)
-            cutoff = time.time() - 48 * 3600
-            for generation in cache.iterdir():
-                if (generation != target and re.fullmatch(r"[0-9a-f]{64}", generation.name)
-                        and generation.is_dir() and generation.stat().st_mtime < cutoff):
-                    shutil.rmtree(generation, ignore_errors=True)
-    return target
+    from hashlib import sha256
+    identity = sha256(content).hexdigest()
+
+    def ready(path):
+        try:
+            receipt = json.loads((path / DATABASE_RECEIPT).read_bytes())
+            return receipt == [identity, fingerprints(path, DATABASES)]
+        except (OSError, ValueError):
+            return False
+
+    def build(stage):
+        hydrate(manifest, stage, database_only=True)
+        write_json(stage / DATABASE_RECEIPT, [identity, fingerprints(stage, DATABASES)])
+
+    return install_generation(cache, identity, ready, build)
 
 
 def publication_allowed(collection_outcome, audit_outcome):

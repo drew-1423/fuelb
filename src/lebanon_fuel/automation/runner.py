@@ -1,6 +1,5 @@
 """One complete, bounded refresh cycle. No model fitting or automatic approval."""
 from contextlib import closing
-import math
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 import json
@@ -29,25 +28,29 @@ from .state import Journal, atomic_write, now, refresh_lock, write_json
 
 def widget_snapshot(check):
     """Only price, forecast and issuance timestamp; same anchor required."""
+    def price(value):
+        return type(value) in (int, float) and 0.5 < value < 2**53
+
     anchor = check.get("anchor") or {}
     current = anchor.get("price_lbp_20l")
-    valid = isinstance(current, (int, float)) and not isinstance(current, bool) and math.isfinite(current) and current > 0
+    valid = price(current)
     predicted = None
-    if valid and check.get("forecasting_enabled") is not False and check.get("status") != "abstain":
+    if valid and check.get("forecasting_enabled") is True and check.get("status") == "issued":
         for row in check.get("forecasts") or []:
             value = row.get("predicted_price")
-            if (row.get("horizon") == "decision_1" and row.get("status") == "issued" and row.get("tier") in (1, 2, 3, 4)
-                    and row.get("base_price") == current and isinstance(value, (int, float))
-                    and not isinstance(value, bool) and math.isfinite(value) and value > 0):
+            tier = row.get("tier")
+            if (row.get("horizon") == "decision_1" and row.get("status") == "issued"
+                    and type(tier) is int and tier in (1, 2)
+                    and row.get("base_price") == current and price(value)):
                 predicted = round(value)
                 break
     origin = check.get("origin")
     try:
         stamp = datetime.fromisoformat(origin.replace("Z", "+00:00"))
-        timestamp = round(stamp.timestamp()) if stamp.tzinfo else 0
+        timestamp = max(0, round(stamp.timestamp())) if stamp.utcoffset() is not None else 0
     except (AttributeError, TypeError, ValueError, OverflowError):
         timestamp = 0
-    return [round(current) if valid else None, predicted, timestamp]
+    return [round(current) if valid else None, predicted if timestamp else None, timestamp]
 
 
 def execute(root, source, cfg):

@@ -305,7 +305,7 @@ def test_revised_outcomes_update_metrics_without_rewriting_predictions(tmp_path)
 
 
 def test_widget_snapshot_compact_and_consistent():
-    check = dict(origin="2026-11-22T12:38:23+00:00",
+    check = dict(origin="2026-11-22T12:38:23+00:00", forecasting_enabled=True, status="issued",
                  anchor=dict(price_lbp_20l=2291000),
                  forecasts=[
                      dict(horizon="decision_2", status="issued", base_price=2291000, predicted_price=1),
@@ -324,3 +324,32 @@ def test_widget_snapshot_compact_and_consistent():
     assert runner.widget_snapshot(check)[0] is None
     check["origin"] = "bad"
     assert runner.widget_snapshot(check)[2] == 0
+
+
+@pytest.mark.parametrize(("tier", "allowed"), [(1,True),(2,True),(3,False),(4,False),(True,False),(None,False)])
+def test_widget_projection_only_issues_eligible_point_tiers(tier, allowed):
+    check = dict(origin="2026-11-22T12:38:23+00:00", status="issued", forecasting_enabled=True,
+                 anchor={"price_lbp_20l": 2158000},
+                 forecasts=[dict(horizon="decision_1", status="issued", tier=tier,
+                                 base_price=2158000, predicted_price=2110705.66)])
+    assert runner.widget_snapshot(check) == [2158000, 2110706 if allowed else None, 1795351103]
+    check.pop("forecasting_enabled")
+    assert runner.widget_snapshot(check)[1] is None
+
+
+def test_ledger_readonly_integrity_does_not_initialize_or_mutate(tmp_path):
+    import sqlite3
+    from contextlib import closing
+    from lebanon_fuel.automation.maintenance import digest
+    path = tmp_path / "missing" / "ledger.sqlite"
+    with pytest.raises(sqlite3.OperationalError):
+        ForecastLedger(path, readonly=True)
+    assert not path.parent.exists()
+    with closing(ForecastLedger(path)):
+        pass
+    before = digest(path)
+    with closing(ForecastLedger(path, readonly=True)) as ledger:
+        assert ledger.integrity()["hash_chain_valid"]
+        with pytest.raises(sqlite3.OperationalError, match="readonly"):
+            ledger.model("disallowed", {})
+    assert digest(path) == before

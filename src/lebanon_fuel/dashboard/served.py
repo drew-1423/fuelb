@@ -18,42 +18,45 @@ from . import data
 LOGGER = logging.getLogger(__name__)
 
 
-@st.cache_data(ttl=120, show_spinner=False)
-def latest_publication():
-    try:
-        return cloud.canonical_publication()
-    except (OSError, ValueError, KeyError, TypeError):
-        LOGGER.warning("Could not check the canonical publication", exc_info=True)
-        return None
+SNAPSHOT_ERRORS = (OSError, ValueError, KeyError, IndexError, TypeError, RuntimeError,
+                   sqlite3.Error, tarfile.TarError)
 
 
 @st.cache_resource
 def workers():
-    return ThreadPoolExecutor(max_workers=1, thread_name_prefix="fuel-publication"), Lock(), {}
+    return ThreadPoolExecutor(max_workers=2, thread_name_prefix="fuel-publication"), Lock(), {}
+
+
+def background_job(key, function, *args, success_ttl=0, failure_ttl=5):
+    executor, lock, jobs = workers()
+    with lock:
+        now = time.monotonic()
+        for identity, (future, expires) in list(jobs.items()):
+            if expires and now >= expires[0]:
+                jobs.pop(identity)
+        if key not in jobs:
+            expires = []
+            future = executor.submit(function, *args)
+            future.add_done_callback(lambda done: expires.append(
+                time.monotonic() + (failure_ttl if done.exception() else success_ttl)
+            ))
+            jobs[key] = future, expires
+        return jobs[key][0]
 
 
 def restore_job(root, record):
-    executor, lock, jobs = workers()
-    key = (root, record["identity"])
-    with lock:
-        now = time.monotonic()
-        for identity, (future, started) in list(jobs.items()):
-            if future.done() and now - started >= 120:
-                jobs.pop(identity)
-        if key not in jobs:
-            jobs[key] = executor.submit(cloud.restore, root, record), now
-        return jobs[key][0]
+    return background_job((root, record["identity"]), cloud.restore, root, record)
 
 
 def report_path(root, relative):
     relative = Path(relative)
     loaded = st.session_state.get("_report_snapshot_root")
-    if loaded and relative in cloud.REPORTS:
+    if loaded and relative in (*cloud.REPORTS, *cloud.OPTIONAL_REPORTS):
         return Path(loaded) / relative
     return root / relative
 
 
-def public_status(record, canonical, state):
+def public_status(record, canonical, state, *, summary=False):
     tag = escape(record["tag"] if record else "")
     identity = escape(record["identity"] if record else "")
     latest = escape(canonical["tag"] if canonical else "")
@@ -61,13 +64,14 @@ def public_status(record, canonical, state):
     st.html(f'<span id="fuel-publication" data-served-release="{tag}" data-snapshot-id="{identity}" '
             f'data-latest-release="{latest}" data-served-at="{loaded_at}" data-publication-state="{escape(state)}"></span>')
     if record:
-        st.caption(f"Loaded snapshot · {record['tag']} · {data.beirut_time(record['created_at'])}")
+        label = "Bundled summary" if summary else "Loaded snapshot"
+        st.caption(f"{label} · {record['tag']} · {data.beirut_time(record['created_at'])}")
     if canonical:
-        st.caption(f"Latest verified publication · {data.beirut_time(canonical['created_at'])}")
+        st.caption(f"Latest publication manifest · {data.beirut_time(canonical['created_at'])}")
     if state == "behind":
         hours = (datetime.fromisoformat(canonical["created_at"]) -
                  datetime.fromisoformat(record["created_at"])).total_seconds() / 3600
-        st.warning(f"An earlier snapshot is loaded. The latest verified publication is {hours:.1f} hours newer.")
+        st.warning(f"An earlier snapshot is loaded. The latest publication manifest is {hours:.1f} hours newer.")
         st.link_button("Open latest public price summary", cloud.PUBLIC_SUMMARY)
     elif state == "unverified":
         st.caption("Could not check the latest publication. The loaded snapshot keeps its original dates.")
@@ -85,80 +89,94 @@ def public_status(record, canonical, state):
 
 
 @st.fragment(run_every=2)
-def _wait_for_database(root, record):
-    if restore_job(root, record).done():
+def _wait_for_snapshot(pending):
+    if pending.done():
         st.rerun(scope="app")
-    st.info("Verifying and loading the published price database. This can take a moment after startup.")
+    st.info("Checking the published price snapshot. This can take a moment after startup.")
 
 
 def _summary(root, local, canonical, failed):
     st.title("Lebanon gasoline 95")
     st.caption("Published summary · LBP per 20 L · Beirut time")
+    verified = None
     if local:
         try:
-            price, _, issued = cloud.verified_widget(root / cloud.publication.WIDGET, local)
+            price, issued, anchor = cloud.verified_anchor(root, local)
+            verified = local
             if price is not None:
                 st.metric("Recorded price in this publication", f"{price:,} LBP")
+                st.caption(f"Observation date {anchor.get('source_date') or 'unavailable'} · "
+                           + data.STATUS.get(anchor.get('verification_status'), 'Source status unavailable'))
             if issued:
-                st.caption("Summary issued · " + data.beirut_time(datetime.fromtimestamp(issued, timezone.utc)))
-            st.caption("Summary publication · " + data.beirut_time(local["created_at"]))
-        except (OSError, KeyError, ValueError):
+                st.caption("Forecast check issued · " + data.beirut_time(datetime.fromtimestamp(issued, timezone.utc)))
+        except SNAPSHOT_ERRORS:
             LOGGER.warning("Bundled summary could not be verified", exc_info=True)
-    public_status(None, canonical, "unavailable" if failed else "hydrating")
+    public_status(verified, canonical, "unavailable" if failed else "hydrating", summary=True)
     st.link_button("Open public price summary", cloud.PUBLIC_SUMMARY)
 
 
+def _read_pending(future):
+    if not future.done():
+        return None, False
+    try:
+        return future.result(), False
+    except SNAPSHOT_ERRORS:
+        LOGGER.warning("Publication discovery or restoration failed", exc_info=True)
+        return None, True
+
+
 def select_snapshot(root):
-    """Choose one complete generation. Never mix report and database generations."""
+    """Choose one complete generation and keep verified data available during retries."""
     st.session_state["_report_snapshot_root"] = None
-    pointer = root / cloud.publication.POINTER
-    if (data.refresh_writer(root) != "github_actions" or not pointer.is_file()
+    if (data.refresh_writer(root) != "github_actions"
             or os.environ.get("LEBANON_FUEL_LOCAL_STORAGE") == "1"):
         return root
     try:
         local = cloud.repository_publication(root)
-    except (OSError, ValueError, KeyError, TypeError):
+    except SNAPSHOT_ERRORS:
         local = None
-    canonical = latest_publication()
-    if canonical and local and datetime.fromisoformat(canonical["created_at"]) < datetime.fromisoformat(local["created_at"]):
-        # An upstream cache may serve an older pointer. Do not roll back.
+    lookup = background_job("canonical", cloud.canonical_publication, success_ttl=120)
+    canonical, _ = _read_pending(lookup)
+    before = datetime.now(timezone.utc)
+    if canonical and (datetime.fromisoformat(canonical["created_at"]) > before
+                      or (local and datetime.fromisoformat(canonical["created_at"]) <
+                          datetime.fromisoformat(local["created_at"]))):
         canonical = None
+    cached = cloud.previous_snapshot(root, before=before.isoformat())
     preferred = canonical or local
-    cached = cloud.previous_snapshot(root, before=datetime.now(timezone.utc).isoformat())
-    if (cached and (not preferred or datetime.fromisoformat(cached[1]['created_at']) >
-                    datetime.fromisoformat(preferred['created_at']))):
-        preferred, canonical = cached[1], None
-    if not preferred:
-        _summary(root, local, canonical, True)
-        st.error("No verified snapshot is available.")
-        return None
-    future = restore_job(root, preferred)
+    same_publication = bool(cached and preferred and cached[1]["identity"] == preferred["identity"])
+    canonical_cache = bool(same_publication and canonical and cached[1]["revision"] == canonical["revision"])
+    if cached and (not preferred or canonical_cache or (same_publication and canonical is None)
+                   or datetime.fromisoformat(cached[1]["created_at"]) >
+                   datetime.fromisoformat(preferred["created_at"])):
+        path, record = cached
+        st.session_state["_report_snapshot_root"] = path
+        public_status(record, canonical if canonical_cache else None, "current" if canonical_cache else "unverified")
+        if not lookup.done():
+            _wait_for_snapshot(lookup)
+        return path
     failed = False
-    if future.done():
-        try:
-            path = future.result()
-        except (OSError, ValueError, KeyError, TypeError, RuntimeError, sqlite3.Error, tarfile.TarError):
-            LOGGER.warning("Snapshot restoration failed", exc_info=True)
-            failed = True
-        else:
+    restoring = None
+    if lookup.done() and preferred:
+        restoring = restore_job(root, preferred)
+        path, failed = _read_pending(restoring)
+        if path and cloud.ready(path, preferred["identity"], revision=preferred["revision"]):
             st.session_state["_report_snapshot_root"] = path
             public_status(preferred, canonical, "current" if canonical else "unverified")
             return path
-    fallback = cloud.previous_snapshot(root, before=preferred["created_at"])
-    if fallback:
-        path, record = fallback
+    if cached:
+        path, record = cached
         st.session_state["_report_snapshot_root"] = path
-        if canonical and record["tag"] != canonical["tag"]:
-            state = "behind_failed" if failed else "behind"
+        if canonical and not same_publication:
+            public_status(record, canonical, "behind_failed" if failed else "behind")
         else:
-            state = "failed" if failed else "unverified"
-        public_status(record, canonical, state)
-        if not future.done():
-            _wait_for_database(root, preferred)
-        return path
-    _summary(root, local, canonical, failed)
-    if failed:
-        st.error("The full snapshot could not be loaded. Reload to retry or open the public price summary.")
+            public_status(record, None, "failed" if failed else "unverified")
     else:
-        _wait_for_database(root, preferred)
-    return None
+        _summary(root, local, canonical, failed or (lookup.done() and not preferred))
+    if not lookup.done():
+        _wait_for_snapshot(lookup)
+    elif restoring and not failed:
+        _wait_for_snapshot(restoring)
+    elif not cached:
+        st.error("The full snapshot is unavailable. Reload to retry or open the public price summary.")
+    return cached[0] if cached else None

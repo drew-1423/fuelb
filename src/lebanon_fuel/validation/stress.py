@@ -8,7 +8,7 @@ import pandas as pd
 from lebanon_fuel.market.store import MarketStore
 from lebanon_fuel.forecasting.data import MarketFeatures,BEIRUT
 from lebanon_fuel.forecasting.live import captured_vintage
-from lebanon_fuel.forecasting.pipeline import load_bundle,dump,digest
+from lebanon_fuel.forecasting.pipeline import load_frozen_bundle,dump,digest
 from .metrics import score
 from .policy import RISK_FLAGS, gate
 from .ledger import ForecastLedger,now
@@ -35,7 +35,7 @@ def run(root):
     snapshots=pd.read_csv(root/'data/exports/forecasting/origin_features.csv');sensitivity=[]
     for regime in ['pre_crisis','recent_pre_fiscal']:
         for horizon in protocol['selection_horizons']:
-            bundle=load_bundle(root/'data/models/part5'/regime/horizon)
+            bundle=load_frozen_bundle(root,root/'data/models/part5'/regime/horizon)
             original=snapshots[(snapshots.regime==regime)&(pd.to_datetime(snapshots.origin,utc=True)==pd.Timestamp(bundle['fit_cutoff']))].copy();original['horizon']=horizon
             at=datetime.fromisoformat(original.origin.iloc[0])
             for shock in protocol['stress']['synthetic_shocks']+[None]:

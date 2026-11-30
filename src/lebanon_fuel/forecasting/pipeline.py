@@ -3,6 +3,7 @@ from datetime import datetime,timezone,timedelta
 from hashlib import sha256
 from importlib.metadata import version
 from pathlib import Path
+from io import BytesIO
 import json
 import joblib
 import numpy as np
@@ -201,19 +202,34 @@ def save_bundle(path,bundle):
     metadata['direction_metadata']=bundle['direction'].metadata
     metadata['files']={name:digest(path/name) for name in ['bundle.joblib']+native}
     dump(path/'manifest.json',metadata)
+    return metadata['files']['bundle.joblib']
 
 
-def load_bundle(path):
-    """Only load trusted locally generated artifacts. Hashes detect accidental changes, not malicious pickle files."""
-    path=Path(path);meta=json.loads((path/'manifest.json').read_text())
-    if digest(path/'bundle.joblib')!=meta['files']['bundle.joblib']:raise ValueError('Model artifact digest mismatch')
-    return joblib.load(path/'bundle.joblib')
+def load_bundle(path, *, expected_sha256):
+    """Verify independently trusted bytes before passing them to joblib."""
+    path = Path(path)
+    meta = json.loads((path / 'manifest.json').read_text())
+    payload = (path / 'bundle.joblib').read_bytes()
+    if sha256(payload).hexdigest() != expected_sha256 or meta['files']['bundle.joblib'] != expected_sha256:
+        raise ValueError('Model artifact digest mismatch')
+    return joblib.load(BytesIO(payload))
+
+
+def load_frozen_bundle(root, path):
+    """Use the Git-tracked allowlist, independent of files beside the bundle."""
+    root, path = Path(root).resolve(), Path(path).resolve()
+    name = (path / 'bundle.joblib').relative_to(root).as_posix()
+    pins = json.loads((root / 'config/model_artifact_hashes.json').read_text())
+    expected = pins.get(name)
+    if not expected:
+        raise ValueError(f'No trusted model artifact hash for {name}')
+    return load_bundle(path, expected_sha256=expected)
 
 
 def preview(root,regime,horizon):
     """Regenerate a historical preview at the saved fit cutoff; never silently forecast today."""
     root=Path(root);path=root/'data/models/part5'/regime/horizon
-    bundle=load_bundle(path)
+    bundle=load_frozen_bundle(root,path)
     if 'historical_preview' in bundle:
         return dict(status='saved_historical_oof_not_final_fit_or_current_forecast',regime=regime,horizon=horizon,
                     fit_cutoff=bundle['fit_cutoff'],forecasts=bundle['historical_preview'],gates=bundle['gates'],production_approved=False)
@@ -305,8 +321,8 @@ def run(root):
                 live_prediction_status='No current feature snapshot supplied to this development-only stage',
                 B_official_structural=official_structural_forecast(None,float(train.base_price_lbp_20l.iloc[-1])),production_approved=False)
             directory=root/'data/models/part5'/regime['id']/horizon
-            save_bundle(directory,bundle)
-            loaded=load_bundle(directory)
+            expected=save_bundle(directory,bundle)
+            loaded=load_bundle(directory,expected_sha256=expected)
             # Serialization smoke checks on training inputs are explicitly not accuracy tests.
             for family,model in models.items():
                 tail=train.tail(1).copy()

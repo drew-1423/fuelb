@@ -27,10 +27,10 @@ def test_cached_file_version_tracks_nanosecond_mtime(tmp_path):
     assert data.file_version(path)!=before
 
 
-def test_readonly_data_and_corroborated_anchor():
-    settings = data.config(ROOT)
-    db, _ = data.database_paths(ROOT, settings)
-    result = data.market_and_prices(ROOT, db)
+def test_readonly_data_and_corroborated_anchor(dashboard_root):
+    settings = data.config(dashboard_root)
+    db, _ = data.database_paths(dashboard_root, settings)
+    result = data.market_and_prices(dashboard_root, db)
     latest, previous = data.anchors(result["prices"])
     assert latest["verification_status"] in data.VERIFIED | {data.PROVISIONAL_PRICE}
     assert latest["source_date"] > previous["source_date"]
@@ -109,23 +109,23 @@ def test_scenario_uses_structural_engine_and_explicit_tax_base():
     assert template["benchmark"]["low"]
 
 
-def test_dashboard_views_and_interactions(monkeypatch):
+def test_dashboard_views_and_interactions(monkeypatch, dashboard_root):
     pytest.importorskip("streamlit")
     pytest.importorskip("plotly")
     from streamlit.testing.v1 import AppTest
 
-    monkeypatch.setenv("LEBANON_FUEL_ROOT", str(ROOT))
+    monkeypatch.setenv("LEBANON_FUEL_ROOT", str(dashboard_root))
     monkeypatch.setenv("LEBANON_FUEL_ADMIN_PASSCODE", "test-owner-passcode")
     monkeypatch.setenv("LEBANON_FUEL_ACTIONS_TOKEN", "test-token")
     app = AppTest.from_file(str(APP), default_timeout=20).run()
     assert not app.exception
     assert app.metric[0].label == "Current recorded price"
-    settings = data.config(ROOT)
-    db, ledger = data.database_paths(ROOT, settings)
-    latest_record = data.market_and_prices(ROOT, db)['prices'][-1]
+    settings = data.config(dashboard_root)
+    db, ledger = data.database_paths(dashboard_root, settings)
+    latest_record = data.market_and_prices(dashboard_root, db)['prices'][-1]
     saved = data.live_ledger_rows(ledger)
     expected = data.live_forecasts(saved[saved.horizon.eq('decision_1')], settings,
-                                   data.read_json(ROOT/settings['validation']['decision_file']),
+                                   data.read_json(dashboard_root/settings['validation']['decision_file']),
                                    'decision_1', latest_record)
     if expected.empty:
         assert any('No current absolute-price forecast' in warning.value for warning in app.warning)
@@ -188,16 +188,21 @@ def test_dashboard_views_and_interactions(monkeypatch):
     next(b for b in app.button if b.label == "Calculate scenario").click().run()
     assert not app.exception
     assert any("Hypothetical price" in m.label for m in app.metric)
+    app.slider(key='scenario_fx').set_value(100000)
+    next(b for b in app.button if b.label == "Calculate scenario").click().run()
+    assert any("scenario rate (100,000 LBP/USD)" in c.value and "reference rate (89,500 LBP/USD)" in c.value
+               for c in app.caption)
+    assert all("0E-" not in str(table.value) for table in app.dataframe)
     next(r for r in app.radio if r.label == "Refined gasoline input").set_value("Brent plus assumed product spread").run()
     next(b for b in app.button if b.label == "Calculate scenario").click().run()
     assert not app.exception
     assert any("Effective scenario product quote" in c.value for c in app.caption)
 
 
-def test_public_dashboard_hides_legacy_uncertainty_without_live_evidence(monkeypatch):
+def test_public_dashboard_hides_legacy_uncertainty_without_live_evidence(monkeypatch, dashboard_root):
     from streamlit.testing.v1 import AppTest
 
-    monkeypatch.setenv("LEBANON_FUEL_ROOT", str(ROOT))
+    monkeypatch.setenv("LEBANON_FUEL_ROOT", str(dashboard_root))
     anchor = dict(revision_id=7, source_date=datetime.now(data.BEIRUT).date().isoformat(),
                   verification_status='archive_corroborated', price_lbp_20l=2445000,
                   official_effective_date=None)
@@ -380,10 +385,10 @@ def test_analyst_brief_reports_all_origin_and_common_origin_metrics():
     assert 'Tier 1. Sparse holdout' in report['Risks and uncertainty']
 
 
-def test_public_passcode_gate_blocks_unauthenticated_refresh(monkeypatch):
+def test_public_passcode_gate_blocks_unauthenticated_refresh(monkeypatch, dashboard_root):
     from streamlit.testing.v1 import AppTest
 
-    monkeypatch.setenv("LEBANON_FUEL_ROOT", str(ROOT))
+    monkeypatch.setenv("LEBANON_FUEL_ROOT", str(dashboard_root))
     monkeypatch.setenv("LEBANON_FUEL_ADMIN_PASSCODE", "secret-owner-code")
     monkeypatch.setenv("LEBANON_FUEL_ACTIONS_TOKEN", "test-token")
     app = AppTest.from_file(str(APP), default_timeout=20).run()
@@ -394,10 +399,10 @@ def test_public_passcode_gate_blocks_unauthenticated_refresh(monkeypatch):
     assert any("Unlocked · live refresh enabled" in c.value for c in app.sidebar.caption)
 
 
-def test_cloud_without_token_offers_github_refresh(monkeypatch):
+def test_cloud_without_token_offers_github_refresh(monkeypatch, dashboard_root):
     from streamlit.testing.v1 import AppTest
 
-    monkeypatch.setenv("LEBANON_FUEL_ROOT", str(ROOT))
+    monkeypatch.setenv("LEBANON_FUEL_ROOT", str(dashboard_root))
     monkeypatch.setenv("LEBANON_FUEL_ADMIN_PASSCODE", "unused-passcode")
     monkeypatch.setenv("LEBANON_FUEL_WRITER", "github_actions")
     monkeypatch.delenv("LEBANON_FUEL_ACTIONS_TOKEN", raising=False)
@@ -411,9 +416,13 @@ def test_cloud_without_token_offers_github_refresh(monkeypatch):
     ('', '', False), ('', 'anything', False),
     ('owner-secret', '', False), ('owner-secret', 'wrong', False),
     ('owner-secret', 'owner-secret', True),
+    ('ثقة', 'ثقة', True),
+    ('ثقة', 'ثقه', False),
+    ('owner-secret', None, False),
 ])
 def test_refresh_authorization_fails_closed_before_starting_workers(expected, entered, authorized):
     import ast
+    from hmac import compare_digest
     from types import SimpleNamespace
 
     tree = ast.parse(APP.read_text())
@@ -422,7 +431,7 @@ def test_refresh_authorization_fails_closed_before_starting_workers(expected, en
         if isinstance(node, ast.FunctionDef) and node.name in names], type_ignores=[])
     def unexpected_manager_access():
         pytest.fail('An unauthorized refresh reached the worker manager')
-    namespace = {'_configured_passcode': lambda: expected,
+    namespace = {'_configured_passcode': lambda: expected, 'compare_digest': compare_digest,
                  'st': SimpleNamespace(session_state={'admin_passcode_entered': entered}),
                  '_refresh_manager': unexpected_manager_access}
     exec(compile(functions, str(APP), 'exec'), namespace)
@@ -620,6 +629,7 @@ def test_fuel_page_reviews_have_all_eight_lightweight_portraits():
     assert '“' not in html and '”' not in html
     assert 'fuel-review-date' not in html
     assert all(name in html for name in page_reviews.NAMES)
-    assert "8/8 reviews rated 5 stars" in html
+    assert "Fictional testimonials written for humor" in html
+    assert "Real 100% feedback" not in html
     assert "Fuel community" not in html
     assert 'dir="auto"' in html

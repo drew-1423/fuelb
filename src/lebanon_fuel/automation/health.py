@@ -47,8 +47,11 @@ def contract(*, at, required, optional, anchor, forecast, calibration, integrity
 
 
 def _read(root,path):
-    try:return json.loads((root/path).read_text())
-    except (OSError,ValueError):return {}
+    try:
+        value=json.loads((root/path).read_text())
+    except (OSError,ValueError):
+        return {}
+    return value if isinstance(value,dict) else {}
 
 
 def build(root,snap,forecast=None,refresh=None,*,reports_root=None):

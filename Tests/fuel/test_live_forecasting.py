@@ -8,6 +8,8 @@ import shutil
 
 import numpy as np
 import pandas as pd
+from zoneinfo import ZoneInfo
+
 import pytest
 from sklearn.linear_model import Ridge
 
@@ -26,9 +28,9 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 @pytest.fixture
-def context(tmp_path):
+def context(tmp_path, request):
     shutil.copytree(ROOT/'config', tmp_path/'config')
-    at = datetime.now(timezone.utc)-timedelta(seconds=1)
+    at = getattr(request, "param", None) or datetime.now(timezone.utc)-timedelta(seconds=1)
     records = [dict(source_date=(at-timedelta(days=13-3*i)).date().isoformat(), price_lbp_20l=1000000+i*10000,
                     revision_id=i+1, verification_status='archive_corroborated',
                     version_known_at=(at-timedelta(hours=1)).isoformat()) for i in range(5)]
@@ -212,10 +214,11 @@ def test_tier_two_accepts_eia_spot_lag_of_eight_to_fourteen_days(context):
     assert all(8<=row['age_calendar_days']<=14 for row in result['lagged_market_inputs'])
 
 
+@pytest.mark.parametrize("context", [datetime(2026, 11, 29, 22, 30, tzinfo=timezone.utc)], indirect=True)
 def test_spot_inputs_older_than_fourteen_days_fall_back_consistently(context):
     candidate(context)
     root,cfg,policy,decision,records,histories,at=context
-    today=at.astimezone(BEIRUT).date()
+    today=at.astimezone(ZoneInfo("America/New_York")).date()
     for rows in histories.values():
         for i,row in enumerate(rows):
             row['observation_date']=(today-timedelta(days=44-i)).isoformat()
@@ -233,7 +236,7 @@ def test_tier_two_uses_supported_current_ovx_regime_calibration(context):
     row=candidate(context)
     root, cfg, policy, decision, records, histories, at=context
     path=root/row['path']
-    bundle=load_bundle(path)
+    bundle=load_bundle(path, expected_sha256=row['artifact_sha256'])
     residuals=[-25000.,-10000.,0.,10000.,25000.]*6
     bundle['calibrations_by_ovx_regime']={'C_ridge':{'Stress':dict(n=30,radius=20000.,residuals=residuals,
         maximum_label_end=(at-timedelta(days=2)).isoformat(),status='horizon_conditioned_past_oof_conformal_research',
@@ -404,11 +407,12 @@ def test_bad_revision_clock_cannot_use_good_retrieval_clock(context):
     assert issued(context)['status'] == 'issued'
 
 
+@pytest.mark.parametrize("context", [datetime(2026, 11, 29, 22, 30, tzinfo=timezone.utc)], indirect=True)
 def test_dynamic_validity_keeps_2026_models_and_routes_eighth_day_spot_to_tier_two(context):
     candidate(context)
     assert issued(context)['tier']==2
     at=context[-1]
-    context[5]['nyh_gasoline'][-1]['observation_date']=(at.astimezone(BEIRUT).date()-timedelta(days=8)).isoformat()
+    context[5]['nyh_gasoline'][-1]['observation_date']=(at.astimezone(ZoneInfo("America/New_York")).date()-timedelta(days=8)).isoformat()
     result=issued(context)
     assert result['tier']==2
     assert any(row['series']=='nyh_gasoline' and row['age_calendar_days']==8
@@ -416,12 +420,12 @@ def test_dynamic_validity_keeps_2026_models_and_routes_eighth_day_spot_to_tier_t
     assert result['market_input_mode']=='strict_captured_vintage'
 
 
-def test_driver_components_reconcile_to_real_bundles():
-    from lebanon_fuel.forecasting.pipeline import load_bundle
+def test_driver_components_reconcile_to_real_bundles(frozen_design):
+    from lebanon_fuel.forecasting.pipeline import load_frozen_bundle
     directory=ROOT/'data/models/part5/stabilized_fx_2023_2026/decision_1'
     if not directory.exists():pytest.skip('Trained models unavailable')
-    bundle=load_bundle(directory)
-    frame=pd.read_csv(ROOT/'data/exports/forecasting/development_design.csv')
+    bundle=load_frozen_bundle(ROOT, directory)
+    frame=pd.read_csv(frozen_design)
     frame=frame[frame.regime.eq('stabilized_fx_2023_2026')&frame.horizon.eq('decision_1')].dropna(subset=['x_structural_delta_lbp_20l','x_domestic_change_lag1']).tail(1)
     for family in ['B_structural_proxy','C_ridge','E_lightgbm','F_catboost','G_hybrid','H_ensemble']:
         result=live.driver_contributions(bundle,family,frame)

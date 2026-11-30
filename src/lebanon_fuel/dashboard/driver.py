@@ -52,7 +52,7 @@ def health_strip(health,row):
                             else 'Strict audit passed' if state['status'] == 'ok' else 'Strict audit needs review')
             release_detail = {'ok':'release verified','warning':'release binding limited',
                               'unknown':'release unverified','failed':'release verification failed'}[release]
-            detail = f'{audit_detail} · {release_detail}'
+            detail = f'{audit_detail} · {release_detail} · software and artifact integrity'
         parts.append(f'<div class="trust-item {status}"><strong>{title}</strong><span>{label}</span><small>{escape(detail)}</small></div>')
     st.markdown('<section class="trust-strip" aria-label="Forecast trust indicators">'+''.join(parts)+'</section>',unsafe_allow_html=True)
     if checks['operational_integrity']['status']=='failed':
@@ -92,6 +92,12 @@ def share(current,row,settings):
         st.link_button('Open exact saved forecast',ux.permalink(row['record_hash']))
 
 
+def change_metric(forecast):
+    change, base = forecast['predicted_change'], forecast['base_price']
+    return dict(delta=f'{change:+,.0f} LBP ({change / base:+.2%})',
+                delta_color='normal' if change else 'off')
+
+
 def price_panels(current, reason, prices, forecast, *, forecasting_enabled):
     with st.container(key='driver_prices'):
         recorded, estimate = st.columns([1, 1])
@@ -104,7 +110,7 @@ def price_panels(current, reason, prices, forecast, *, forecasting_enabled):
                 if current['verification_status'] == data.PROVISIONAL_PRICE:
                     sources = {item['id'] for item in current.get('corroborating_sources', [])}
                     partner = 'TotalEnergies' if 'totalenergies' in sources else 'Taqtek' if 'taqtek' in sources else 'another source'
-                    st.caption(f'IPT + {partner} · {observation}')
+                    st.caption(f'Provisional · IPT + {partner} · {observation}')
                 else:
                     status = data.STATUS.get(current['verification_status'], 'Evidence under review')
                     st.caption(f'{status} · {observation}')
@@ -140,8 +146,7 @@ def price_panels(current, reason, prices, forecast, *, forecasting_enabled):
                 price = forecast['predicted_price']
                 base = forecast['base_price']
                 change = forecast['predicted_change']
-                st.metric('Predicted price', f'{price:,.0f} LBP', delta=f'{change:+,.0f} LBP ({change / base:+.2%})',
-                          delta_color='normal' if change else 'off')
+                st.metric('Predicted price', f'{price:,.0f} LBP', **change_metric(forecast))
                 money(price)
                 label = 'Validated estimate' if tier == 1 else 'Research estimate'
                 st.caption(f'{label} · {view["schedule"]}')
@@ -282,13 +287,12 @@ def forecast_page(root,ledger_path,record_hash,settings,show_chart):
     st.link_button('Return to Price Overview','?view=driver')
 
 
-def alert_center(root,snap,row,settings):
+def alert_center(root,snap,row,ledger_path):
     st.title('Alert center')
     st.caption('In-app only · no messages are sent · acknowledgements last for this browser session')
     threshold=st.number_input('Alert when estimated change reaches · LBP / 20 L',min_value=1000,max_value=1000000,value=int(st.session_state.get('_alert_threshold',30000)),step=1000,key='alert_threshold',on_change=lambda:st.session_state.update(_alert_threshold=st.session_state.alert_threshold))
     if row is None:
         try:
-            _,ledger_path=data.database_paths(root,settings)
             saved=data.live_ledger_rows(ledger_path)
             saved=saved.loc[saved.horizon.eq('decision_1') & saved.family.eq('G_hybrid')]
             row=saved.iloc[-1] if len(saved) else None

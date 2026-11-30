@@ -2,7 +2,6 @@
 from contextlib import closing
 from datetime import date, datetime, timedelta, timezone
 from collections import Counter
-from hashlib import sha256
 import json
 import math
 import sqlite3
@@ -155,9 +154,7 @@ def quantitative(root, candidate, frame, anchor, market, at, maximum_market_age_
     if expiry and at.astimezone(BEIRUT).date().isoformat() > expiry:
         raise ValueError('Saved quantitative model has an explicit legacy expiry')
     path = root/candidate['path']
-    if sha256((path/'bundle.joblib').read_bytes()).hexdigest() != candidate['artifact_sha256']:
-        raise ValueError('Quantitative artifact checksum mismatch')
-    bundle = load_bundle(path)
+    bundle = load_bundle(path, expected_sha256=candidate['artifact_sha256'])
     if pd.Timestamp(bundle['fit_cutoff']) >= pd.Timestamp(at):
         raise ValueError('Model was fitted after the forecast origin')
     lagged_inputs=[]
