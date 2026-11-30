@@ -1,6 +1,5 @@
 """One complete, bounded refresh cycle. No model fitting or automatic approval."""
 from contextlib import closing
-import math
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 import json
@@ -23,31 +22,35 @@ from lebanon_fuel.storage.baseline import BASELINE_CONFIG
 from lebanon_fuel.validation.decision_tracking import protocol_start, settle_supplier_updates
 from lebanon_fuel.validation.settlement import settle
 from . import forecast, maintenance, monitoring
-from .schedule import DOMESTIC_SOURCES, SOURCES, due, settings
+from .schedule import DOMESTIC_SOURCES, OPTIONAL_SOURCES, SOURCES, due, ovx_collection_allowed, settings
 from .state import Journal, atomic_write, now, refresh_lock, write_json
 
 
 def widget_snapshot(check):
     """Only price, forecast and issuance timestamp; same anchor required."""
+    def price(value):
+        return type(value) in (int, float) and 0.5 < value < 2**53
+
     anchor = check.get("anchor") or {}
     current = anchor.get("price_lbp_20l")
-    valid = isinstance(current, (int, float)) and not isinstance(current, bool) and math.isfinite(current) and current > 0
+    valid = price(current)
     predicted = None
-    if valid:
+    if valid and check.get("forecasting_enabled") is True and check.get("status") == "issued":
         for row in check.get("forecasts") or []:
             value = row.get("predicted_price")
+            tier = row.get("tier")
             if (row.get("horizon") == "decision_1" and row.get("status") == "issued"
-                    and row.get("base_price") == current and isinstance(value, (int, float))
-                    and not isinstance(value, bool) and math.isfinite(value) and value > 0):
+                    and type(tier) is int and tier in (1, 2)
+                    and row.get("base_price") == current and price(value)):
                 predicted = round(value)
                 break
     origin = check.get("origin")
     try:
         stamp = datetime.fromisoformat(origin.replace("Z", "+00:00"))
-        timestamp = round(stamp.timestamp()) if stamp.tzinfo else 0
+        timestamp = max(0, round(stamp.timestamp())) if stamp.utcoffset() is not None else 0
     except (AttributeError, TypeError, ValueError, OverflowError):
         timestamp = 0
-    return [round(current) if valid else None, predicted, timestamp]
+    return [round(current) if valid else None, predicted if timestamp else None, timestamp]
 
 
 def execute(root, source, cfg):
@@ -81,8 +84,14 @@ def cooldown(source, journal, cfg, at):
     return None
 
 
+def collection_source_id(source):
+    if source == "fred":
+        return "market_fred_ovx"
+    return source if source in DOMESTIC_SOURCES else "market_" + source
+
+
 def access_cooldown(store, source, started, cfg):
-    source_id = source if source in DOMESTIC_SOURCES else "market_" + source
+    source_id = collection_source_id(source)
     rows = store.db.execute("SELECT http_status,retrieved_at,metadata_json FROM captures WHERE source_id=? AND retrieved_at>=? AND http_status IN (401,403,406,429)",
                             (source_id, started)).fetchall()
     deadlines = []
@@ -124,12 +133,12 @@ def analyst_report(root, monitor, cfg):
     with closing(Store(root, cfg["storage"]["database"], readonly=True)) as source:
         records = source.ledger()
         latest, previous = anchors(records)
-    best = pd.read_csv(root / "reports/model_validation/descriptive_best_models.csv")
     decision = json.loads((root / cfg["validation"]["decision_file"]).read_text())
     rows = pd.concat([ledger_rows(root / cfg['validation']['forecast_ledger'], 'decision_1', mode)
                       for mode in ('prospective', 'prospective_research')], ignore_index=True)
     current = live_forecasts(rows, cfg, decision, 'decision_1', records[-1] if records else None)
-    sections = analyst.brief(latest, previous, monitor["market"], best, decision, current.iloc[0] if not current.empty else None)
+    sections = analyst.brief(latest, previous, monitor["market"], decision,
+                             current.iloc[0] if not current.empty else None, root=root)
     return "# Lebanon gasoline 95 analyst report\n\nGenerated " + monitor["generated_at"] + "\n\n" + "\n\n".join(
         f"## {heading}\n\n{body}" for heading, body in sections.items()) + "\n\n## Operating alerts\n\n" + "\n".join(
         "- " + item["message"] for item in monitor["alerts"]) + "\n"
@@ -177,6 +186,10 @@ def run(root, *, scheduled=False, sources=None, offline=False, collector=execute
         if initial["status"] == "success":
             if not offline:
                 for source in requested:
+                    if source == "fred" and not ovx_collection_allowed():
+                        result["source_results"][source] = dict(
+                            status="skipped", reason="ovx_redistribution_permission_unrecorded")
+                        continue
                     pause = cooldown(source, journal, ops, now())
                     if pause:
                         result["source_results"][source] = dict(status="skipped", reason=pause)
@@ -189,7 +202,7 @@ def run(root, *, scheduled=False, sources=None, offline=False, collector=execute
                         outcome = dict(status="failed", stderr=f"{type(exc).__name__}: {exc}")
                     with closing(Store(root, cfg["storage"]["database"])) as source_store:
                         outcome["retry_not_before"] = access_cooldown(source_store, source, started, ops)
-                        source_id = source if source in DOMESTIC_SOURCES else "market_" + source
+                        source_id = collection_source_id(source)
                         # A terminated collector can leave an unclosed run. Preserve its failure.
                         interrupted = source_store.db.execute("SELECT id FROM collection_runs WHERE source_id=? AND status='running'", (source_id,)).fetchall()
                         for row in interrupted:
@@ -252,7 +265,9 @@ def run(root, *, scheduled=False, sources=None, offline=False, collector=execute
                 copied = step("backup", lambda: maintenance.backup(root, cfg))
                 if copied["status"] == "success":
                     journal.append(run_id, "backup", "complete", copied["result"])
-        failed = any(s["status"] == "failed" for s in result["steps"]) or any(s["status"] == "failed" for s in result["source_results"].values())
+        failed = any(s["status"] == "failed" for s in result["steps"]) or any(
+            outcome["status"] == "failed" and (sources is not None or source not in OPTIONAL_SOURCES)
+            for source, outcome in result["source_results"].items())
         result.update(finished_at=now().isoformat(), status="degraded" if failed else "completed",
                       production_forecast_status="withheld_pending_validation")
         issued = next((s['result'] for s in result['steps'] if s['name']=='refresh_forecast_decision' and s['status']=='success'), {})

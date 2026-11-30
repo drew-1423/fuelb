@@ -7,6 +7,7 @@ import sys
 import tomllib
 
 from lebanon_fuel.features.market import snapshot
+from lebanon_fuel.automation.schedule import ovx_collection_allowed
 from .catalog import SERIES
 from .collectors import (collect, collect_options_chain, collect_fred_ovx,
                          collect_ovx_csv_input, ENERGY_OPTIONS, manual_import, parse_capture)
@@ -38,11 +39,17 @@ def main(argv=None):
                 print(json.dumps(result, indent=2))
                 return int(result['status'] != 'ok')
             if args.source == 'fred':
+                if not ovx_collection_allowed():
+                    print(json.dumps({"status": "error", "error": "OVX redistribution permission is unrecorded"}))
+                    return 2
                 result = collect_fred_ovx(store)
                 print(json.dumps(result, indent=2))
                 return int(result['status'] != 'ok')
             failures=[]
-            for source in (['eia','ec','fed'] if args.source=='all' else [args.source]):
+            default_sources = ['eia', 'ec', 'fed']
+            if ovx_collection_allowed():
+                default_sources.append('fred')
+            for source in (default_sources if args.source=='all' else [args.source]):
                 try:
                     results = collect(store,'market_'+source)
                     print(json.dumps(results),flush=True)

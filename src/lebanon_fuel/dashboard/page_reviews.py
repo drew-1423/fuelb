@@ -1,4 +1,4 @@
-"""Lightweight customer review section for the Fuel Prices overview."""
+"""Lightweight fictional review section for the Fuel Prices overview."""
 from base64 import b64encode
 from functools import lru_cache
 from html import escape
@@ -35,7 +35,7 @@ def markup():
         )
     return (
         '<section class="fuel-reviews" aria-labelledby="fuel-reviews-title">'
-        '<div class="fuel-reviews-heading"><h2 id="fuel-reviews-title">Reviews</h2>'
-        f'<p>Real 100% feedback · {len(QUOTES)}/{len(QUOTES)} reviews rated 5 stars</p></div>'
+        '<div class="fuel-reviews-heading"><h2 id="fuel-reviews-title">Satirical reviews</h2>'
+        '<p>Fictional testimonials written for humor.</p></div>'
         '<ul class="fuel-reviews-grid" role="list">' + "".join(items) + "</ul></section>"
     )

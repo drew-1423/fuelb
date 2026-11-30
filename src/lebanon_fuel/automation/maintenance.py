@@ -69,7 +69,7 @@ def audit(root, cfg):
     for path, checksum in model_files.items():
         if digest(path) != checksum:
             raise ValueError(f"Saved model checksum mismatch: {path}")
-    with closing(ForecastLedger(ledger_path)) as ledger:
+    with closing(ForecastLedger(ledger_path, readonly=True)) as ledger:
         integrity = ledger.integrity()
         snapshots = 0
         for identity, payload in ledger.db.execute("SELECT id,payload_json FROM snapshots"):

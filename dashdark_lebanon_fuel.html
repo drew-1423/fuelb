@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Levant Energy X — Lebanon Gasoline 95 Intelligence Dashboard</title>
+  <title>FuelB static design prototype</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -244,6 +244,11 @@
   </style>
 </head>
 <body class="min-h-screen flex flex-col lg:flex-row selection:bg-neonMagenta selection:text-white">
+  <aside role="note" style="position:fixed;top:0;left:0;right:0;z-index:10000;background:#342712;color:white;padding:10px;text-align:center;font:600 14px system-ui">
+    Static design prototype. Prices, charts, and simulations use sample values.
+    <a href="https://fuelb95.streamlit.app/" style="color:#fff;text-decoration:underline">Open the FuelB dashboard</a>
+  </aside>
+  <div style="height:44px;flex-shrink:0" aria-hidden="true"></div>
 
   <!-- LEFT SIDEBAR (Desktop 264px, compact mobile header on <1024px since primary nav sits in sticky bottom bar) -->
   <aside class="w-full lg:w-[264px] lg:min-h-screen bg-canvas border-b lg:border-b-0 lg:border-r border-borderHairline flex flex-col justify-between shrink-0 select-none">
@@ -287,7 +292,7 @@
         <div class="space-y-2 pl-2">
           <button onclick="switchPage('overview')" id="nav-overview" class="nav-item active w-full text-left px-4 py-2.5 rounded-r-lg text-[13px] text-white flex items-center justify-between">
             <span>Pump Price &amp; Reports</span>
-            <span class="text-[10px] px-1.5 py-0.5 rounded bg-neonMagenta/20 text-neonMagenta font-semibold">LIVE</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded bg-neonMagenta/20 text-neonMagenta font-semibold">DEMO</span>
           </button>
           <button onclick="switchPage('analytics')" id="nav-analytics" class="nav-item w-full text-left px-4 py-2.5 rounded-r-lg text-[13px] text-textSecondary flex items-center justify-between">
             <span>Cost &amp; Model Analytics</span>
@@ -332,7 +337,7 @@
           <h1 id="pageHeading" class="text-xl sm:text-[26px] font-bold tracking-tight text-white">Lebanon Fuel Monitor</h1>
           <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emeraldText/15 text-emeraldText border border-emeraldText/30">
             <span class="w-1.5 h-1.5 rounded-full bg-emeraldText animate-pulse"></span>
-            Beirut Live Monitor
+            Beirut Prototype Monitor
           </span>
         </div>
         <p id="pageSubheading" class="text-[13px] text-textSecondary mt-1">

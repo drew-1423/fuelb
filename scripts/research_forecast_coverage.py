@@ -255,7 +255,7 @@ def compare_hybrid(root, rows, training_cases, predictions, selected):
     artifact_sha = digest(folder / "bundle.joblib")
     if artifact_sha != candidate["artifact_sha256"]:
         raise ValueError("Live Hybrid bundle hash mismatch")
-    bundle = load_bundle(folder)
+    bundle = load_bundle(folder, expected_sha256=candidate['artifact_sha256'])
     config = json.loads((root / "config/forecasting_research.json").read_text())
     config["target_statuses"] = sorted(RESEARCH_MATCH)
     # Preserve the existing model's feature definition and historical dataset

@@ -38,3 +38,4 @@ lebanon_fuel = ["storage/*.sql", "market/*.sql", "dashboard/*.css", "dashboard/*
 testpaths = ["Tests/fuel"]
 pythonpath = ["src"]
 addopts = "-ra"
+markers = ["published_snapshot: requires restored checksum-pinned database or original PDF evidence"]

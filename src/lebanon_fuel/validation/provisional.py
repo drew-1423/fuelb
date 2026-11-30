@@ -1,9 +1,9 @@
 """Conservative, explicitly conditional supplier targets; no official timing claims."""
 from bisect import bisect_right
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, datetime, timezone
 import json
 
-from lebanon_fuel.domain import BEIRUT, PROVISIONAL_PRICE, VERIFIED, supplier_agreement
+from lebanon_fuel.domain import BEIRUT, PROVISIONAL_PRICE, VERIFIED, supplier_agreement, beirut_calendar_after
 from .decision_events import stamp
 
 MAX_GAP_DAYS = 7
@@ -24,7 +24,7 @@ def proof(source, record):
     return [selected['ipt'], selected[partner]] if 'ipt' in selected and partner in selected else None
 
 
-def select_target(forecast, records, days, source):
+def select_target(forecast, records, days, source, *, as_of=None):
     spec = json.loads(forecast['target_json'])
     base_day = spec.get('base_source_date')
     base = records.get(base_day)
@@ -43,10 +43,13 @@ def select_target(forecast, records, days, source):
         end = first + number - 1
         witness = end
     else:
-        endpoint = stamp(spec['endpoint']) if spec.get('endpoint') else stamp(forecast['origin']).astimezone(BEIRUT) + timedelta(days=number)
+        endpoint = stamp(spec['endpoint']) if spec.get('endpoint') else beirut_calendar_after(stamp(forecast['origin']), number)
+        if not _cutoff_matches(spec, endpoint):
+            return 'invalid_endpoint', None, None
         if endpoint <= issued:
             return 'invalid_endpoint', None, None
-        if endpoint >= datetime.now(timezone.utc):
+        assessment = as_of if as_of is not None else datetime.now(timezone.utc)
+        if endpoint >= assessment:
             return 'not_matured', None, None
         end = bisect_right(days, endpoint.astimezone(BEIRUT).date().isoformat()) - 1
         witness = end + 1
@@ -90,6 +93,20 @@ def select_target(forecast, records, days, source):
     return 'candidate', target, payload
 
 
+def _cutoff_matches(spec, endpoint):
+    from .live_score import VERSION
+
+    marker = spec.get('score_protocol', {})
+    if marker.get('version') != VERSION:
+        return True
+    if not spec.get('endpoint') or not marker.get('observation_cutoff'):
+        return False
+    try:
+        return stamp(marker['observation_cutoff']) == endpoint
+    except (TypeError, ValueError):
+        return False
+
+
 def validate(forecast, outcome):
     """Defend the ledger boundary independently of the matcher's implementation."""
     payload = json.loads(outcome['payload_json'])
@@ -128,8 +145,8 @@ def validate(forecast, outcome):
         endpoint = stamp(spec.get('endpoint') or payload['endpoint'])
         # Endpoint belongs to the recorded forecast origin, not the seconds-later
         # ledger insertion. Keep the stricter issuance clock for label eligibility.
-        expected = stamp(forecast['origin']).astimezone(BEIRUT) + timedelta(days=int(count))
-        if endpoint != expected or stamp(payload['endpoint']) != endpoint:
+        expected = beirut_calendar_after(stamp(forecast['origin']), int(count))
+        if endpoint != expected or stamp(payload['endpoint']) != endpoint or not _cutoff_matches(spec, endpoint):
             raise ValueError('Calendar endpoint does not match forecast horizon')
         if day != endpoint.astimezone(BEIRUT).date().isoformat() or any(stamp(s['first_retrieved_at']) > endpoint for s in payload['sources']):
             raise ValueError('Calendar endpoint was not observed before its cutoff')

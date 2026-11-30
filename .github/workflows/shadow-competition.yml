@@ -51,6 +51,7 @@ jobs:
         run: |
           python -m pytest test_competition.py -q
           python cloud.py --verify-seed
+          PYTHONPATH=../../src python -m pytest test_prospective.py -q
 
   issue:
     if: >-
@@ -82,7 +83,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           REVIEW_CASE: ${{ inputs.review_case || '' }}
-          PYTHONPATH: runtime/src
+          PYTHONPATH: ../../src
           OMP_NUM_THREADS: '1'
         run: |
           set -euo pipefail

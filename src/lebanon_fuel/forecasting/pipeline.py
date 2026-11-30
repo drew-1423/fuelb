@@ -3,6 +3,7 @@ from datetime import datetime,timezone,timedelta
 from hashlib import sha256
 from importlib.metadata import version
 from pathlib import Path
+from io import BytesIO
 import json
 import joblib
 import numpy as np
@@ -37,10 +38,27 @@ def fit_set(train,config):
     return models,gates
 
 
-def forecast(models,ensemble,direction,calibrations,origins,config):
+def forecast(models,ensemble,direction,calibrations,origins,config, *, ensemble_attempts=None):
     point={name:model.predict(origins) for name,model in models.items()}
     if ensemble['weights'] and all(m in point for m in ensemble['weights']):
         point['H_ensemble']=sum(point[m]*w for m,w in ensemble['weights'].items())
+    if ensemble_attempts is not None:
+        values = point.get('H_ensemble')
+        missing = sorted(set(ensemble['weights']) - set(models))
+        for index, (_, origin) in enumerate(origins.iterrows()):
+            issued = (values is not None and np.isfinite(values[index])
+                      and origin.base_price_lbp_20l + values[index] >= 0)
+            reason = None
+            if not issued:
+                if not ensemble['weights']:
+                    reason = 'ensemble_weights_unavailable'
+                elif missing:
+                    reason = 'missing_constituents'
+                else:
+                    reason = 'nonfinite_constituent_or_invalid_price'
+            ensemble_attempts.append(dict(origin=origin.origin, horizon=origin.horizon, regime=origin.regime,
+                family='H_ensemble', evidence='chronological_development', status='issued' if issued else 'abstained',
+                reason=reason, missing_constituents=','.join(missing)))
     results=[]
     for family,predictions in point.items():
         q=models[family].quantiles(origins) if family in models else None
@@ -184,19 +202,34 @@ def save_bundle(path,bundle):
     metadata['direction_metadata']=bundle['direction'].metadata
     metadata['files']={name:digest(path/name) for name in ['bundle.joblib']+native}
     dump(path/'manifest.json',metadata)
+    return metadata['files']['bundle.joblib']
 
 
-def load_bundle(path):
-    """Only load trusted locally generated artifacts. Hashes detect accidental changes, not malicious pickle files."""
-    path=Path(path);meta=json.loads((path/'manifest.json').read_text())
-    if digest(path/'bundle.joblib')!=meta['files']['bundle.joblib']:raise ValueError('Model artifact digest mismatch')
-    return joblib.load(path/'bundle.joblib')
+def load_bundle(path, *, expected_sha256):
+    """Verify independently trusted bytes before passing them to joblib."""
+    path = Path(path)
+    meta = json.loads((path / 'manifest.json').read_text())
+    payload = (path / 'bundle.joblib').read_bytes()
+    if sha256(payload).hexdigest() != expected_sha256 or meta['files']['bundle.joblib'] != expected_sha256:
+        raise ValueError('Model artifact digest mismatch')
+    return joblib.load(BytesIO(payload))
+
+
+def load_frozen_bundle(root, path):
+    """Use the Git-tracked allowlist, independent of files beside the bundle."""
+    root, path = Path(root).resolve(), Path(path).resolve()
+    name = (path / 'bundle.joblib').relative_to(root).as_posix()
+    pins = json.loads((root / 'config/model_artifact_hashes.json').read_text())
+    expected = pins.get(name)
+    if not expected:
+        raise ValueError(f'No trusted model artifact hash for {name}')
+    return load_bundle(path, expected_sha256=expected)
 
 
 def preview(root,regime,horizon):
     """Regenerate a historical preview at the saved fit cutoff; never silently forecast today."""
     root=Path(root);path=root/'data/models/part5'/regime/horizon
-    bundle=load_bundle(path)
+    bundle=load_frozen_bundle(root,path)
     if 'historical_preview' in bundle:
         return dict(status='saved_historical_oof_not_final_fit_or_current_forecast',regime=regime,horizon=horizon,
                     fit_cutoff=bundle['fit_cutoff'],forecasts=bundle['historical_preview'],gates=bundle['gates'],production_approved=False)
@@ -240,7 +273,7 @@ def run(root):
     # This user-authorized protocol supersedes the original Part 5 freeze, which is preserved.
     dump(report/'part2_protocol_freeze.json',freeze)
     dump(report/'training_inputs.json',freeze)
-    all_oof=[];foldlog=[];all_preliminary=[];availability=[]
+    all_oof=[];foldlog=[];all_preliminary=[];availability=[];ensemble_attempts=[]
     for regime in config['regimes']:
         for horizon in horizon_ids(config):
             print(f"Training {regime['id']} {horizon}",flush=True)
@@ -258,7 +291,7 @@ def run(root):
                 history=pd.concat(past,ignore_index=True) if past else pd.DataFrame()
                 previous=past_predictions(history,cutoff)
                 ensemble=fit_ensemble(previous,set(models),config);direction=fit_direction(train)
-                predictions=forecast(models,ensemble,direction,{},test,config)
+                predictions=forecast(models,ensemble,direction,{},test,config,ensemble_attempts=ensemble_attempts)
                 predictions=walk_calibration(predictions,history,config)
                 predictions['fold']=fold;predictions['fit_cutoff']=cutoff.isoformat();predictions['maximum_training_label_end']=train.label_end.max()
                 past.append(predictions);all_oof.append(predictions)
@@ -288,8 +321,8 @@ def run(root):
                 live_prediction_status='No current feature snapshot supplied to this development-only stage',
                 B_official_structural=official_structural_forecast(None,float(train.base_price_lbp_20l.iloc[-1])),production_approved=False)
             directory=root/'data/models/part5'/regime['id']/horizon
-            save_bundle(directory,bundle)
-            loaded=load_bundle(directory)
+            expected=save_bundle(directory,bundle)
+            loaded=load_bundle(directory,expected_sha256=expected)
             # Serialization smoke checks on training inputs are explicitly not accuracy tests.
             for family,model in models.items():
                 tail=train.tail(1).copy()
@@ -297,7 +330,7 @@ def run(root):
                     index=model.extra['index_column'];tail[index]=model.extra['last_index']+1
                 np.testing.assert_allclose(model.predict(tail),loaded['models'][family].predict(tail),equal_nan=True)
             for family in config['families']+['B_official_structural']:
-                present=family in models or (family=='H_ensemble' and bool(ensemble['weights']))
+                present=family in models or (family=='H_ensemble' and bool(ensemble['weights']) and set(ensemble['weights']) <= set(models))
                 availability.append(dict(regime=regime['id'],horizon=horizon,family=family,
                     status='saved_and_reload_verified' if present else 'abstained',
                     reason=gates.get(family,'Missing complete dated official parameters' if family=='B_official_structural' else ''),
@@ -308,6 +341,14 @@ def run(root):
     comparisons(oof).to_csv(report/'baseline_comparisons.csv',index=False)
     pd.concat(all_preliminary,ignore_index=True).to_csv(report/'historical_preliminary_forecasts.csv',index=False)
     pd.DataFrame(availability).to_csv(report/'model_availability.csv',index=False)
+    attempts = pd.DataFrame(ensemble_attempts, columns=('origin','horizon','regime','family','evidence','status','reason','missing_constituents'))
+    attempts.to_csv(report/'ensemble_issuance_attempts.csv',index=False)
+    issuance = attempts.assign(issued=attempts.status.eq('issued')).groupby(
+        ['regime','horizon','family','evidence']).agg(attempted=('origin','size'), issued=('issued','sum'),
+        first_origin=('origin','min'), last_origin=('origin','max')).reset_index()
+    issuance['abstentions'] = issuance.attempted - issuance.issued
+    issuance['coverage'] = issuance.issued / issuance.attempted
+    issuance.to_csv(report/'ensemble_issuance_coverage.csv',index=False)
     dump(report/'fold_log.json',foldlog)
     coverage=data.groupby(['regime','horizon']).agg(rows=('origin','size'),distinct_base_decisions=('base_revision_id','nunique'),first_origin=('origin','min'),last_origin=('origin','max'))
     coverage.to_csv(report/'target_coverage.csv')
