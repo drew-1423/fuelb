@@ -7,7 +7,7 @@ permissions:
 jobs:
   replay:
     if: github.head_ref == 'codex/fuelb-final-integration-audit'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     env:
       OMP_NUM_THREADS: "1"
       OPENBLAS_NUM_THREADS: "1"
