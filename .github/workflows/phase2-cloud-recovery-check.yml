@@ -1,0 +1,103 @@
+name: FuelB phase 2 recovery proof
+
+on:
+  push:
+    branches: [codex/phase2-cloud-recovery-check]
+    paths: [.github/workflows/phase2-cloud-recovery-check.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  archive-recovery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Verify immutable archived members and ledger in an isolated runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib, json, os, pathlib, shutil, sqlite3, subprocess, tarfile, tempfile
+          repo = "drew-1423/fuelb"
+          ids = ("46051273585", "46118485129", "46176312130", "46235063509", "46295824731", "46371186712")
+          capture_digests = {
+              "ministry_copy_a": "12b629160cb79062cbd84635136cd0bd297376936c1b080b80968c6ff427dd43",
+              "ministry_copy_b": "9f59129eaa93ba4fe82d5614a28b73a02ae271e5a1f30a1e5a9537c693fa0d39",
+              "ministry_other_1": "3ca4c3538244776abe4e2e647138605c3648254349ac1e595919e4226bff9d44",
+              "ministry_other_2": "6c4de8ed466ae64644fb97e6eb438e67f0dd2d55e44b5113c06ae81a172f1477",
+              "europe_workbook": "39a1250bd36a13e60deb5e8297e36cd85a5f28768bf6263104a54f016896a50d",
+              "official_excise": "d4ef5323188e6aaafaf6a9da1d4b84a089369e2c38d0cb52282e8dcb09b765d3",
+              "eia_fiscal": "46fe9eaca567a14a7f4db014d6046800b1cc4e4dc0b78f53b1e53bb2c53bada0",
+              "lebvote_fiscal": "66931524911e7570272c24b1b1c030bc46071818817d76b8995be73064b4297a",
+          }
+          ledger_names = ("forecasts", "snapshots", "models", "outcomes", "evaluations", "match_attempts")
+          recovered = {n: [] for n in capture_digests}
+          def digest(path):
+              with path.open("rb") as f:
+                  return hashlib.file_digest(f, "sha256").hexdigest()
+          def archive(parts, base, group):
+              specs = parts[group]
+              if len(specs) == 1:
+                  return base / specs[0]["name"]
+              merged = base / (group + ".gz")
+              with merged.open("wb") as dst:
+                  for spec in specs:
+                      with (base / spec["name"]).open("rb") as f:
+                          shutil.copyfileobj(f, dst)
+              return merged
+          for id in ids:
+              with tempfile.TemporaryDirectory() as scratch:
+                  tag = f"fuel-storage-{id}-1"
+                  root = pathlib.Path(scratch)
+                  args = ["gh", "release", "download", tag, "--repo", repo, "--dir", scratch]
+                  subprocess.run(args + ["--pattern", "manifest.json", "--pattern", "databases-*.part", "--pattern", "captures-*.part"], check=True)
+                  release = json.loads(subprocess.check_output(["gh", "api", f"repos/{repo}/releases/tags/{tag}"]))
+                  asset_digests = {x["name"]: x["digest"] for x in release["assets"]}
+                  for path in root.iterdir():
+                      assert asset_digests[path.name] == "sha256:" + digest(path), path.name
+                  manifest = json.loads((root/"manifest.json").read_bytes())
+                  assert manifest["tag"] == tag
+                  for group in ("captures", "databases"):
+                      for spec in manifest["assets"][group]:
+                          file = root / spec["name"]
+                          assert file.stat().st_size == spec["bytes"] and digest(file) == spec["sha256"], file.name
+                          assert asset_digests[file.name] == "sha256:" + spec["sha256"]
+                  with tarfile.open(archive(manifest["assets"],root,"captures"), "r|gz") as tf:
+                      count = 0
+                      for entry in tf:
+                          if not entry.isfile():
+                              continue
+                          count += 1
+                          with tf.extractfile(entry) as stream:
+                              sha = hashlib.file_digest(stream, "sha256").hexdigest()
+                          for name, wanted in capture_digests.items():
+                              if sha == wanted:
+                                  recovered[name].append([tag, entry.name])
+                      assert count == manifest["capture_count"], (tag, count)
+                  db_hashes = {}
+                  with tarfile.open(archive(manifest["assets"],root,"databases"),"r|gz") as tf:
+                      for entry in tf:
+                          if not entry.isfile():
+                              continue
+                          name = pathlib.PurePosixPath(entry.name).name
+                          assert name in manifest["databases"] and name not in db_hashes, name
+                          local = root / name
+                          with tf.extractfile(entry) as source, local.open("wb") as target:
+                              shutil.copyfileobj(source, target)
+                          sha = digest(local)
+                          assert local.stat().st_size == manifest["databases"][name]["bytes"]
+                          assert sha == manifest["databases"][name]["sha256"], name
+                          db_hashes[name] = sha
+                          if name == "forecast_ledger.sqlite":
+                              with sqlite3.connect(local.as_uri()+"?mode=ro&immutable=1",uri=True) as conn:
+                                  assert conn.execute("PRAGMA integrity_check").fetchone()==("ok",)
+                                  if id=="46371186712":
+                                      counts={n:conn.execute(f'SELECT COUNT(*) FROM "{n}"').fetchone()[0] for n in ledger_names}
+                                      print("DEPLOYED_LEDGER",json.dumps(counts,sort_keys=True),flush=True)
+                  assert set(db_hashes) == set(manifest["databases"])
+                  print("RELEASE_RECOVERED",tag,json.dumps(db_hashes,sort_keys=True),flush=True)
+          print("CAPTURE_RECOVERY",json.dumps(recovered,sort_keys=True),flush=True)
+          PY
