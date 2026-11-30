@@ -59,7 +59,9 @@ git diff --check
 - Published-fixture Python suite passed 464 tests in 71.56 seconds.
 - Offline Python suite passed 458 tests in 29.81 seconds. Six captured-evidence tests ran in the published-fixture suite.
 - Scriptable JavaScript suite passed all five tests. `pip check` and `git diff --check` passed.
-- GitHub Actions and a physical iPhone refresh are separate checks. The local test emulated the Scriptable runtime and the publication transport.
+- A fresh source-only checkout passed the same 458 offline tests in 27.63 seconds.
+- GitHub exposed an API compatibility issue in the first draft. Shadow verification uses a separately sealed runtime at `bbe98df146995b0315380289c81671460708ea61`. The verifier uses that runtime’s original ledger constructor on its private copy. Three competition tests, the sealed-seed integrity check, and three prospective tests passed with the pinned runtime and dependencies.
+- The widget tests emulated Scriptable. A physical iPhone refresh remains untested.
 
 ## Recovery and remaining limits
 
@@ -67,7 +69,7 @@ git diff --check
 - To retry after a dashboard cache failure, rerun the dashboard after the retry cooldown. It keeps a verified fallback generation with age and freshness disclosed. On first run or if no usable cache exists, it can show the verified bundled summary while it restores the database.
 - A warm restore reuses the installed database without network asset requests. Cold restores fetch more report files to avoid mixing dates. The measurements below represent local transport simulation using a real published database archive. They exclude live GitHub latency and manifest discovery.
 - Release and cache retention still need a separately approved policy. The widget stays within the legacy schema and refers users to the dashboard for source verification. The forecast skill and data-vintage limitations from PRs #44, #45, and #46 still apply.
-- Before merge, close this draft or switch the review checkout to the pinned PR #46 parent to roll back. If approved and deployed later, revert the PR 6 source commit on a new branch, rerun verification, and redeploy through the normal approved process. Keep all historical releases, attestations and ledger rows. Leave the canonical pointer in place unless a separate data incident requires a verified pointer rollback.
+- Before merge, close this draft or switch the review checkout to the pinned PR #46 parent to roll back. If approved and deployed later, revert the merged PR 6 change on a new branch, rerun verification, and redeploy through the normal approved process. Keep all historical releases, attestations and ledger rows. Leave the canonical pointer in place unless a separate data incident requires a verified pointer rollback.
 
 | Restore measurement | PR #46 | PR 6 |
 | --- | ---: | ---: |

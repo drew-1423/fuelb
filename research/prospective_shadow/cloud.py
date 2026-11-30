@@ -54,7 +54,8 @@ def restore(archive, expected_digest):
     if trial.digest(seal)!=SEAL_SHA:
         raise ValueError('Restored original experiment seal changed')
     spec=trial.manifest(verify_inputs=True)
-    with closing(ForecastLedger(trial.LEDGER, readonly=True)) as ledger:
+    # The sealed runtime uses its original ledger API on this private unpacked copy.
+    with closing(ForecastLedger(trial.LEDGER)) as ledger:
         if ledger.db.execute('PRAGMA quick_check').fetchone()[0]!='ok':
             raise ValueError('Competition database is corrupt')
         ledger.integrity()
