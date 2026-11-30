@@ -1,10 +1,10 @@
 # Lebanon gasoline 95 analyst report
 
-Generated 2026-11-30T07:08:20.625239+00:00
+Generated 2026-11-30T12:54:39.369216+00:00
 
 ## Executive summary
 
-The latest corroborated gasoline 95 record is **2,158,000 LBP / 20 L** on 2026-11-27 (🤝 matching dated price sources). It is -84,000 LBP versus the previous corroborated record on 2026-11-24. [Source record](https://www.iptgroup.com.lb/ipt/en/our-stations/fuel-prices)
+The latest corroborated gasoline 95 record is **2,158,000 LBP / 20 L** on 2026-11-27 (provisional · matching dated sources). It is -84,000 LBP versus the previous corroborated record on 2026-11-24. [Source record](https://www.iptgroup.com.lb/ipt/en/our-stations/fuel-prices)
 
 ## Expected price movement
 
@@ -24,7 +24,7 @@ The current pricing formula and regulatory regime remain unresolved in the proje
 
 ## Risks and uncertainty
 
-90% interval coverage does not meet 80%–98% on every evaluated prediction Fewer than 20 holdout origins; evidence too small for Tier 1 Official effective clocks and complete target sequence are uncertified. Sparse holdout outcomes, assumed historical availability and stale live inputs limit reliability.
+90% interval coverage does not meet 80%–98% on every evaluated prediction. Fewer than 20 holdout origins; evidence too small for Tier 1. Official effective clocks and complete target sequence are uncertified. Sparse holdout outcomes and assumed historical availability limit reliability.
 
 ## What could change the forecast
 
@@ -32,7 +32,7 @@ A verified official decision with timing, current tax and FX treatment, or a lic
 
 ## Historical model performance
 
-Selected G_hybrid measured MAE 366 LBP / 20 L, direction accuracy 100.0%, n=2 on common 2026 holdout origins.  Selection consumed this holdout; it is not an untouched final test. Market vintages remain revised.
+G_hybrid, next recorded update (decision_1). 2026 archive holdout used for model selection, with assumed availability. Across all scored origins from 2026-08-04 to 2026-11-07, MAE was 18,951 LBP / 20 L (n=4). On paired common origins from 2026-08-08 to 2026-11-07 (n=2 per method), MAE was G_hybrid 366 LBP / 20 L and Z_last_change 15,500 LBP / 20 L.
 
 ## Operating alerts
 

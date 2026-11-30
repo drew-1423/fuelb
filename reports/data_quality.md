@@ -1,13 +1,13 @@
 # Lebanese gasoline 95 data quality report
 
-As of 2026-11-30, Asia/Beirut. Generated 2026-11-30T07:07:40.721741+00:00. Counts are database queries over actual captures.
+As of 2026-11-30, Asia/Beirut. Generated 2026-11-30T12:53:54.274204+00:00. Counts are database queries over actual captures.
 
 | Completion measure | Observed result |
 | --- | --- |
 | Earliest archive-corroborated or document-verified date | 2010-10-27 |
 | Latest archive-corroborated or document-verified date | 2026-11-17 |
 | Original-document verified dates | 4; 2010-10-27 to 2025-05-29 |
-| Unique observed official archive IDs (year + number) | 668; incomplete archive, not the total historical decision count |
+| Unique observed official archive IDs (year + number) | 667; incomplete archive, not the total historical decision count |
 | Archive dates without ID | 274 |
 | Candidate ledger dates | 1376 |
 | Conflict dates, quarantined | 42 |
@@ -42,7 +42,7 @@ Latest successful IPT import parsed 1317 original rows. Semantic observations an
 
 169 unusually long observed intervals are listed in [gap_candidates.csv](gap_candidates.csv). The threshold is greater than max(5 days, 1.5 × that source/year median interval). These are investigation candidates, not fabricated missing decision dates. Cross-source absent dates are listed in [cross_source_missing_dates.csv](cross_source_missing_dates.csv). A source gap is not proof of a nonpublication.
 
-Observed frequency by year is in [frequency_by_year.csv](frequency_by_year.csv); the ledger is a decision-event series, not a generated daily panel. No forward fill or interpolation is applied. Regime labels are provisional research buckets, not verified tax/FX boundaries.
+Observed source-date frequency is in [frequency_by_year.csv](frequency_by_year.csv). The ledger retains candidate dates and supplementary quotes as evidence. Official decision counts require official identifiers and complete coverage. Regime labels are provisional research buckets.
 
 ## Conflicts and limitations
 
@@ -50,7 +50,7 @@ Status counts: `{"archive_corroborated": 810, "conflict": 42, "document_verified
 
 Unknown publication timestamps: 3213 observations. Unknown official effective dates: 3209. Original Excel/HTML dates have no invented midnight release timestamp. Retrieval is stored in UTC and rendered with Asia/Beirut rules.
 
-Changes in the export are relative to the previous eligible verified record, with its date and an explicit basis. They are not asserted to be changes from the immediately preceding official decision. Sparse verified history cannot establish that predecessor.
+The export records the change since the previous government-backed record and the change since the previous eligible recorded update in separate fields. The recorded-update comparison allows corroborated supplier prices and skips repeated supplementary quotes. An official predecessor requires a complete, verified decision sequence.
 
 Source/revision priority: original decision 1, ministry HTML 2, IPT 3, Taqtek 4, unverified manual 5. Priority never silently settles a contradiction. A reviewed resolution appends an audit event and a ledger version. Same-day multiple official decisions remain ambiguous without decision IDs/times; they are not guessed or collapsed into a verified event sequence.
 
