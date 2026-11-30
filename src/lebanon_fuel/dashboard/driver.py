@@ -30,6 +30,7 @@ def read_report(root,path):
 
 def health_strip(health,row):
     checks=health['checks']
+    release = checks['release_verification']['status']
     parts=[]
     for key,title in [('required_feeds','Market inputs'),('calibration','Prediction range'),('operational_integrity','System integrity')]:
         state=checks[key];status=state['status']
@@ -44,12 +45,20 @@ def health_strip(health,row):
             label = 'Available' if levels else 'Collecting outcomes' if row is not None else 'Awaiting forecast'
             detail = ' and '.join(levels) + ' prediction ranges' if levels else 'See validation details'
         elif key=='operational_integrity':
-            label = 'Passed' if status=='ok' else label
-            detail=f'{state["missing_files"]} original captures missing' if state.get('missing_files') else 'Strict audit '+('passed' if status=='ok' else 'needs review')
+            severity = {'ok': 0, 'warning': 1, 'unknown': 2, 'failed': 3}
+            status = max((status, release), key=severity.__getitem__)
+            label = {'ok':'Passed','warning':'Limited','failed':'Needs attention','unknown':'Not checked'}[status]
+            audit_detail = (f'{state["missing_files"]} original captures missing' if state.get('missing_files')
+                            else 'Strict audit passed' if state['status'] == 'ok' else 'Strict audit needs review')
+            release_detail = {'ok':'release verified','warning':'release binding limited',
+                              'unknown':'release unverified','failed':'release verification failed'}[release]
+            detail = f'{audit_detail} · {release_detail} · software and artifact integrity'
         parts.append(f'<div class="trust-item {status}"><strong>{title}</strong><span>{label}</span><small>{escape(detail)}</small></div>')
     st.markdown('<section class="trust-strip" aria-label="Forecast trust indicators">'+''.join(parts)+'</section>',unsafe_allow_html=True)
     if checks['operational_integrity']['status']=='failed':
         st.error('The latest evidence audit failed. Open Data Quality to see the checks that need attention.')
+    if release == 'failed':
+        st.error('Release verification failed. Open Data Quality for the verification result.')
 
 
 def range_status(row):
@@ -83,7 +92,13 @@ def share(current,row,settings):
         st.link_button('Open exact saved forecast',ux.permalink(row['record_hash']))
 
 
-def price_panels(current, reason, prices, forecast):
+def change_metric(forecast):
+    change, base = forecast['predicted_change'], forecast['base_price']
+    return dict(delta=f'{change:+,.0f} LBP ({change / base:+.2%})',
+                delta_color='normal' if change else 'off')
+
+
+def price_panels(current, reason, prices, forecast, *, forecasting_enabled):
     with st.container(key='driver_prices'):
         recorded, estimate = st.columns([1, 1])
         with recorded, st.container(key='recorded_quote'):
@@ -95,7 +110,7 @@ def price_panels(current, reason, prices, forecast):
                 if current['verification_status'] == data.PROVISIONAL_PRICE:
                     sources = {item['id'] for item in current.get('corroborating_sources', [])}
                     partner = 'TotalEnergies' if 'totalenergies' in sources else 'Taqtek' if 'taqtek' in sources else 'another source'
-                    st.caption(f'IPT + {partner} · {observation}')
+                    st.caption(f'Provisional · IPT + {partner} · {observation}')
                 else:
                     status = data.STATUS.get(current['verification_status'], 'Evidence under review')
                     st.caption(f'{status} · {observation}')
@@ -120,8 +135,9 @@ def price_panels(current, reason, prices, forecast):
                         st.link_button('View latest quoted source', latest['source_url'])
         with estimate, st.container(key='forecast_quote'):
             if forecast is None:
-                st.metric('Predicted price', 'Awaiting eligible inputs')
-                st.warning('No current absolute-price forecast is available. See Data Quality for the reason.')
+                st.metric('Predicted price', 'Awaiting eligible inputs' if forecasting_enabled else 'Forecasting disabled')
+                if forecasting_enabled:
+                    st.warning('No current absolute-price forecast is available. See Data Quality for the reason.')
                 st.link_button('Open Data Quality', '?view=quality')
             else:
                 spec = json.loads(forecast['target_json'])
@@ -130,8 +146,7 @@ def price_panels(current, reason, prices, forecast):
                 price = forecast['predicted_price']
                 base = forecast['base_price']
                 change = forecast['predicted_change']
-                st.metric('Predicted price', f'{price:,.0f} LBP', delta=f'{change:+,.0f} LBP ({change / base:+.2%})',
-                          delta_color='normal' if change else 'off')
+                st.metric('Predicted price', f'{price:,.0f} LBP', **change_metric(forecast))
                 money(price)
                 label = 'Validated estimate' if tier == 1 else 'Research estimate'
                 st.caption(f'{label} · {view["schedule"]}')
@@ -195,7 +210,8 @@ def overview(root, snap, settings, row, refresh_controls, open_workspace, price_
         with st.container(key='driver_actions'):
             st.button('Price trajectory', on_click=open_workspace, args=('trajectory',), key='overview_trajectory', type='primary')
             st.button('Predicted vs actual', on_click=open_workspace, args=('performance', 'actual'), key='overview_comparison')
-    price_panels(current, reason, snap['prices'], row)
+    price_panels(current, reason, snap['prices'], row,
+                 forecasting_enabled=settings.get('forecasting', {}).get('enabled') is True)
     st.caption(f'Approximate USD conversion uses {data.DISPLAY_FX:,.0f} LBP per USD.')
     with st.container(key='driver_workspace'):
         chart, utility = st.columns([2.2, 1])
@@ -271,13 +287,12 @@ def forecast_page(root,ledger_path,record_hash,settings,show_chart):
     st.link_button('Return to Price Overview','?view=driver')
 
 
-def alert_center(root,snap,row,settings):
+def alert_center(root,snap,row,ledger_path):
     st.title('Alert center')
     st.caption('In-app only · no messages are sent · acknowledgements last for this browser session')
     threshold=st.number_input('Alert when estimated change reaches · LBP / 20 L',min_value=1000,max_value=1000000,value=int(st.session_state.get('_alert_threshold',30000)),step=1000,key='alert_threshold',on_change=lambda:st.session_state.update(_alert_threshold=st.session_state.alert_threshold))
     if row is None:
         try:
-            _,ledger_path=data.database_paths(root,settings)
             saved=data.live_ledger_rows(ledger_path)
             saved=saved.loc[saved.horizon.eq('decision_1') & saved.family.eq('G_hybrid')]
             row=saved.iloc[-1] if len(saved) else None

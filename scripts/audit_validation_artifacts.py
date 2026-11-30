@@ -4,7 +4,7 @@ import sys,json
 import numpy as np
 import pandas as pd
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/'src'))
-from lebanon_fuel.forecasting.pipeline import digest,dump,load_bundle
+from lebanon_fuel.forecasting.pipeline import digest,dump,load_frozen_bundle
 from lebanon_fuel.forecasting.uncertainty import direction_class
 from lebanon_fuel.validation.backtest import load_holdout,walk_forward_bundle
 from lebanon_fuel.validation.ledger import ForecastLedger,now
@@ -32,7 +32,7 @@ def main():
     for horizon,sha in manifest['artifact_sha256'].items():
         path=ROOT/'data/models/part5'/protocol['regime']/horizon
         assert digest(path/'bundle.joblib')==sha
-        bundle=load_bundle(path)
+        bundle=load_frozen_bundle(ROOT,path)
         actual=pred[pred.horizon.eq(horizon)].sort_values(['origin','family']).reset_index(drop=True)
         fresh=walk_forward_bundle(bundle,design[design.horizon.eq(horizon)],dev[dev.horizon.eq(horizon)])
         assert len(actual)==len(fresh)
@@ -64,7 +64,7 @@ def main():
     for row in design.itertuples():
         assert raw[row.base_revision_id]['price_lbp_20l']==row.base_price_lbp_20l
         assert raw[row.target_revision_id]['price_lbp_20l']-row.base_price_lbp_20l==row.target_change_lbp_20l
-    ledger=ForecastLedger(ROOT/'data/forecast_ledger.sqlite');integrity=ledger.integrity();ledger.close()
+    ledger=ForecastLedger(ROOT/'data/forecast_ledger.sqlite', readonly=True);integrity=ledger.integrity();ledger.close()
     assert integrity['hash_chain_valid']
     result=dict(checked_at=now(),status='passed_integrity_and_replay_checks_not_production_approval',
                 prediction_rows=len(pred),saved_prediction_replays=replayed,metric_groups=len(metrics),**integrity)

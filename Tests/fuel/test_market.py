@@ -218,7 +218,8 @@ def test_research_comparison_uses_same_trailing_return_and_labels(market):
     for day,price in [('2025-02-01',1000000),('2025-02-08',1010000)]:
         for source in ['ipt','ministry']:
             cap=market.capture(source,'https://example.org',f'{day}:{price}'.encode(),'text/plain',retrieved_at='2026-11-10T12:00:00+00:00')
-            market.ingest(cap,[Observation(source,day,price,'https://example.org',{'test_fixture':True},'1')])
+            raw = {'cells': ['01 شباط 2025']} if source == 'ministry' else {'test_fixture': True}
+            market.ingest(cap,[Observation(source,day,price,'https://example.org',raw,'1')])
     market.reconcile()
     for i in range(30):
         day=date(2025,1,1)+timedelta(days=i)
@@ -267,6 +268,10 @@ def test_known_later_publication_overrides_close_assumption(market):
     add(market,publication_timestamp='2025-01-02T10:00:00+00:00')
     assert market.history('brent_spot','2025-01-02T00:00:00+00:00','as_of_close')==[]
     assert len(market.history('brent_spot','2025-01-02T10:00:00+00:00','as_of_close'))==1
+    add(market, day='2025-01-03', seen='2025-02-01T10:00:00+00:00',
+        publication_timestamp='2025-02-01T09:00:00+00:00')
+    assert all(r['observation_date'] != '2025-01-03'
+               for r in market.history('brent_spot', '2025-02-01T08:59:59+00:00', 'research'))
 
 
 def yahoo_fixture(symbol='RB=F',currency='USD',instrument='FUTURE'):
@@ -376,7 +381,8 @@ def test_build_keeps_evaluation_labels_out_of_development(market):
                       ('2026-05-29',1030000),('2026-06-02',1040000),('2026-06-05',1050000),('2026-06-09',1060000)]:
         for source in ['ministry','ipt']:
             cap=market.capture(source,'https://example.org',f'{source}:{day}'.encode(),'text/plain',retrieved_at='2026-11-10T12:00:00+00:00')
-            market.ingest(cap,[Observation(source,day,value,'https://example.org',{'fixture':True},'1')])
+            raw = {'cells': ['18 أيار 2026']} if source == 'ministry' else {'fixture': True}
+            market.ingest(cap,[Observation(source,day,value,'https://example.org',raw,'1')])
     market.reconcile()
     cfg=research_config();cfg['regimes']=[dict(id='stabilized_fx_2023_2026',start='2026-05-01',development_end='2026-05-31',evaluation_start='2026-06-01',evaluation_end='2026-06-09')]
     development,_=build(market.root,cfg)

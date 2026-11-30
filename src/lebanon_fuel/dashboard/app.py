@@ -1,10 +1,11 @@
 """Local Streamlit terminal. Launch from the project root."""
 from datetime import date, datetime, timezone
-from decimal import DecimalException
+from decimal import Decimal, DecimalException
 from pathlib import Path
 from html import escape
 from base64 import b64encode
 import json
+from hmac import compare_digest
 import logging
 import os
 import sqlite3
@@ -14,12 +15,14 @@ import uuid
 import pandas as pd
 import streamlit as st
 
+from lebanon_fuel.validation.live_score import update_records
 from lebanon_fuel.dashboard import analyst, backtesting, charts, data, decisions, driver, experience
 from lebanon_fuel.dashboard import page_reviews, review, served
 from lebanon_fuel.dashboard.scenarios import simulate, macro_preset, MACRO_PRESETS, anchored_simulate, economic_breakdown
 from lebanon_fuel.storage.database import sqlite_connection
 from lebanon_fuel.domain import BEIRUT, PROVISIONAL_PRICE, current_price_history
 from lebanon_fuel.market.catalog import MISSING, SERIES
+from lebanon_fuel.validation import evidence as forecast_evidence
 
 ROOT = Path(os.environ.get("LEBANON_FUEL_ROOT", Path.cwd())).resolve()
 REPORTS = ROOT / "reports/model_validation"
@@ -177,6 +180,8 @@ def active(horizon):
 
 
 def current_forecasts(path, settings, decision, latest_record):
+    if settings.get("forecasting", {}).get("enabled") is not True:
+        return pd.DataFrame(columns=["horizon"])
     at = datetime.now(timezone.utc)
     try:
         batch = data.live_ledger_rows(path, at=at)
@@ -234,6 +239,8 @@ def unavailable_forecast():
 
 
 def forecast_unavailable_reason():
+    if st.session_state._settings.get("forecasting", {}).get("enabled") is not True:
+        return 'forecasting is disabled by project configuration'
     source_gate = ('The latest price lacks official corroboration or has conflicting values. '
                    'Verify its original ministry decision.')
     plain_gate = ('The newest price needs a matching ministry or independent station record; '
@@ -270,7 +277,8 @@ def _refresh_authorized():
     expected = _configured_passcode()
     if not expected:
         return False
-    return st.session_state.get("admin_passcode_entered", "") == expected
+    entered = st.session_state.get("admin_passcode_entered", "")
+    return isinstance(entered, str) and compare_digest(entered.encode("utf-8"), expected.encode("utf-8"))
 
 
 @st.cache_resource
@@ -465,7 +473,7 @@ def price_view(snap):
         forecast = production.iloc[0]
         tier = json.loads(forecast.target_json).get('tier')
         st.metric('Estimated future price · LBP / 20 L', amount(forecast.predicted_price),
-                  delta=f'{forecast.predicted_change:+,.0f} LBP', delta_color='off')
+                  **driver.change_metric(forecast))
         st.caption('Validated estimate' if tier == 1 else 'Research estimate · Production approval pending')
     replay = pd.DataFrame()
     if include_replay:
@@ -614,7 +622,7 @@ def volatility_view(snap):
         row_two = st.columns(3)
         if pd.notna(change):
             direction = 'spiked' if change > 0 else 'cooled' if change < 0 else 'was unchanged'
-            change_text = f"{change:+.2f} vol points · volatility {direction}"
+            change_text = f"{change:+.2f} vol points"
         else:
             change_text = 'Insufficient recent closes'
         row_two[0].metric(
@@ -623,6 +631,8 @@ def volatility_view(snap):
             border=True,
             help="Change in OVX over the last 5 market days (1 trading week). A sharp positive jump means traders are suddenly pricing in larger oil swings.",
         )
+        if pd.notna(change):
+            row_two[0].caption(f'Volatility {direction}.')
         row_two[1].metric(
             '252-close percentile',
             f"{percentile:.1f}%" if pd.notna(percentile) else 'Insufficient history',
@@ -645,7 +655,7 @@ def volatility_view(snap):
         show_chart(charts.ovx_history_chart(history))
     st.caption("OVX measures expected volatility inferred from USO options. It is a broad crude-oil risk proxy; it does not measure Lebanese gasoline-price volatility or determine the direction of gasoline prices.")
     st.subheader('Options chain snapshot')
-    options_path = ROOT / 'data/exports/options_chain_latest.json'
+    options_path = served.report_path(ROOT, 'data/exports/options_chain_latest.json')
     try:
         options = json_file(str(options_path), data.file_version(options_path))
     except (OSError, ValueError, TypeError):
@@ -690,24 +700,30 @@ def volatility_view(snap):
 def model_view():
     title("Model performance", "Hybrid forecasts scored against recorded prices")
     st.subheader('Retrospective Hybrid research')
-    measured=driver.read_report(ROOT,'reports/trust_phase1/evaluation.json')
-    metric=next((r for r in measured.get('shared_origin_comparisons',[]) if r['family']=='G_hybrid'),None)
-    if metric:
-        a,b,c=st.columns(3)
-        a.metric('Research average error',f"{metric['mae_lbp']:,.0f} LBP / 20 L")
-        b.metric('Independent target dates',str(metric['n']))
-        c.metric('Direction calls right',f"{metric['direction_hits']} of {metric['direction_n']}")
-        st.caption('Evaluation dates · '+' to '.join(measured['dates'])+'. Previously examined conditional archive research; independence here means distinct target dates, not proven statistically independent errors.')
-        st.caption(f"RMSE {metric['rmse_lbp']:,.0f} LBP / 20 L · bias {metric['bias_lbp']:+,.0f} LBP. Reference-method comparisons remain in the governance release report, not a consumer model selector.")
-        with st.expander('Historical range coverage by horizon'):
-            rows=[]
-            for horizon,result in measured.get('historical_saved_holdout_by_horizon',{}).items():
-                for level,interval in result['intervals'].items():
-                    rows.append({'Horizon':horizon,'Nominal research range':level+'%','Measured cases':interval.get('interval_n',0),
-                        'Coverage':f"{interval['interval_coverage']:.1%}" if interval.get('interval_coverage') is not None else 'Not measurable',
-                        'Average width · LBP':interval.get('interval_mean_width_lbp')})
-            st.dataframe(rows,hide_index=True,width='stretch')
-            st.caption('Saved research intervals; these measurements do not release live bands. Small samples and weak coverage remain visible.')
+    try:
+        scores, dates = forecast_evidence.retrospective_comparison(ROOT)
+    except (OSError, ValueError):
+        scores, dates = [], None
+    if scores:
+        st.caption(f"{forecast_evidence.ARCHIVE_CLASS} · decision_1 · target dates {dates[0]} to {dates[1]}. "
+                   "The methods share the same cases. Direction treats changes within ±3,000 LBP as flat. "
+                   "The archive has revised data and a previously examined evaluation period.")
+        st.dataframe([{"Model": FAMILIES[score["family"]], "Cases": score["n"],
+                       "MAE · LBP / 20 L": round(score["mae"]), "RMSE · LBP / 20 L": round(score["rmse"]),
+                       "Direction calls right": f'{score["direction_hits"]} of {score["n"]}'}
+                      for score in scores], hide_index=True, width='stretch')
+    else:
+        st.caption("The retrospective comparison is unavailable.")
+    with st.expander('Historical range coverage by horizon'):
+        st.caption(forecast_evidence.HOLDOUT_CLASS + ". These saved interval results are historical calibration evidence.")
+        try:
+            ranges = forecast_evidence.historical_ranges(ROOT)
+        except (OSError, ValueError):
+            ranges = []
+        if ranges:
+            st.dataframe(ranges, hide_index=True, width='stretch')
+        else:
+            st.caption("No saved ranges are available.")
     st.subheader('Prospective outcomes · saved before the result')
     decisions.performance(ROOT, st.session_state._ledger_path)
     with st.expander('Forecast availability and abstentions'):
@@ -716,16 +732,9 @@ def model_view():
         st.caption('Denominator: complete recorded eight-horizon issuance attempts since the sealed prospective cutoff, not uptime or independent pricing decisions. Hybrid estimates plus abstentions may not sum to the denominator when older archived attempts used another method. No alternate active model is offered.')
     st.divider()
     st.subheader("Hybrid historical backtest")
-    archive = ROOT / "reports/research/expanded_coverage/dashboard_predictions.csv"
-    saved = table_file(archive if archive.is_file() else REPORTS / "research_walk_forward_predictions.csv")
-    if not saved.empty:
-        rows = saved.loc[saved["family"].eq("G_hybrid") & saved["horizon"].eq("decision_1")]
-        if not rows.empty:
-            actual = rows["endpoint_price_lbp_20l"]
-            error = (rows["predicted_endpoint_price_lbp_20l"] - actual).abs()
-            st.caption(f"{rows['target_source_date'].nunique()} historical target dates. "
-                       f"Average miss {error.mean():,.0f} LBP / 20 L — not an accuracy percentage.")
-    st.caption("Retrospective research uses previously examined archive periods; it is not an untouched holdout. Live scores above use predictions saved before outcomes arrived. Software test passes do not establish forecasting accuracy.")
+    st.caption("Development out-of-fold scores compare models on the development period. The later archive holdout informed model selection. "
+               "Prospective scores use estimates saved before outcomes arrived and distinguish official and supplier evidence. "
+               "Software tests check code behavior.")
     st.button("Open the backtest chart", on_click=st.session_state.update, args=({"quant_detail": "Backtesting"},))
 
 
@@ -774,7 +783,10 @@ def scenario_view(snap):
         charge = c.number_input("Government charge · LBP / 20 L", min_value=0, value=300000, step=10000,key="scenario_charge")
         taxable = st.checkbox("Apply VAT to the government charge", value=True,key="scenario_taxable")
         calculate = st.form_submit_button("Calculate scenario", type="primary")
-    st.caption(f"Product and Brent starting values use stored proxy observations where available. Other import costs are held at {template['other_import_usd_kl']['value']} USD/kL.")
+    product_date = product_history[-1]['observation_date'] if product_history else 'illustrative template'
+    brent_date = brent_history[-1]['observation_date'] if brent_history else 'illustrative fallback'
+    st.caption(f"Starting quote dates · gasoline proxy {product_date} · Brent {brent_date}. "
+               f"Other import costs are fixed at {template['other_import_usd_kl']['value']} USD/kL.")
     if calculate:
         try:
             scenario_inputs = dict(product=product,fx=fx,freight=freight,vat_percent=vat,charge=charge,
@@ -800,14 +812,20 @@ def scenario_view(snap):
         st.metric("Hypothetical price · LBP / 20 L", amount(float(result["price_lbp_20l"])), border=True)
         if brent is not None:
             st.caption(f"Effective scenario product quote · {brent + spread:,.2f} USD/bbl")
+        endpoint = Decimal(result["price_lbp_20l"])
+        st.caption(f"USD per 20 L · ${endpoint / Decimal(str(fx)):,.2f} at the scenario rate ({fx:,.0f} LBP/USD) "
+                   f"· ${endpoint / Decimal(str(data.DISPLAY_FX)):,.2f} at the reference rate ({data.DISPLAY_FX:,.0f} LBP/USD).")
         if anchored:
-            st.caption(f"Observed anchor: {anchored['baseline_price_lbp_20l']} LBP / 20 L · structural scenario change: {float(anchored['change_lbp_20l']):+,.0f} LBP. Display equivalent at unchanged 89,500 LBP/USD: ${float(anchored['price_usd_20l']):,.2f}.")
+            st.caption(f"Observed anchor: {Decimal(anchored['baseline_price_lbp_20l']):,.0f} LBP / 20 L · "
+                       f"structural scenario change: {Decimal(anchored['change_lbp_20l']):+,.0f} LBP.")
             rows=anchored['components']
             st.caption(anchored['assumptions'])
         else:
             rows=economic_breakdown(result,fx)
             st.caption('Illustrative unanchored May 2025 cost reconstruction; does not reproduce the current official tariff.')
-        st.dataframe(pd.DataFrame(rows).rename(columns={'component':'Component','lbp_20l':'LBP / 20 L','basis':'Evidence / assumption'}),hide_index=True)
+        formatted = pd.DataFrame(rows)
+        formatted['lbp_20l'] = formatted['lbp_20l'].map(lambda value: f'{Decimal(value) + Decimal(0):,.2f}')
+        st.dataframe(formatted.rename(columns={'component':'Component','lbp_20l':'LBP / 20 L','basis':'Evidence / assumption'}),hide_index=True)
         st.caption('Distribution margins are not separately documented in this scaffold. No unexplained residual is labelled as an official duty or margin. No probability or confidence interval applies.')
 
 
@@ -866,7 +884,8 @@ def quality_view(snap):
         operations = data.read_json(served.report_path(ROOT, "reports/operations/latest_run.json"))
         st.caption(f"Latest cycle · {data.beirut_time(operations['finished_at'])} · {operations['status']}")
         monitored = data.read_json(served.report_path(ROOT, "reports/operations/monitoring.json"))
-        st.caption(f"Verified prospective outcomes · {monitored['performance']['evaluated_forecasts']}")
+        st.caption(f"Certified prospective forecast rows · {monitored['performance']['evaluated_forecasts']} "
+                   "· repeated issuances can share one outcome. See Model performance for distinct settlements by cohort.")
         with st.expander("Operating alerts and review triggers"):
             for warning in monitored["alerts"]:
                 st.write(warning["message"])
@@ -926,7 +945,7 @@ def quality_view(snap):
                               ("market_reported_missing.csv", "Source-reported missing market data"),
                               ("market_suspicious_changes.csv", "Large market moves flagged for review")]:
             st.markdown(f"**{heading}**")
-            result = table_file(ROOT / "reports" / name)
+            result = table_file(served.report_path(ROOT, Path("reports") / name))
             if not result.empty:
                 st.dataframe(result.tail(200), hide_index=True)
 
@@ -966,7 +985,7 @@ def main():
                 driver.forecast_page(ROOT,st.session_state._ledger_path,st.query_params['forecast'],st.session_state._settings,show_chart)
                 return
             snap = snapshot(ROOT, db_path, data.file_version(db_path))
-        price_history = current_price_history(snap['prices'])
+        price_history = update_records(current_price_history(snap['prices']))
         latest_record = price_history[-1] if price_history else None
     except (OSError, ValueError, KeyError, sqlite3.Error, pd.errors.DatabaseError):
         logging.getLogger(__name__).exception("Published market and price snapshot could not be opened")
@@ -974,7 +993,7 @@ def main():
         st.link_button("Open public price summary", "https://drew-1423.github.io/fuelb/")
         return
     try:
-        st.session_state._decision = data.read_json(ROOT / st.session_state._settings["validation"]["decision_file"])
+        st.session_state._decision = data.read_json(served.report_path(ROOT, st.session_state._settings["validation"]["decision_file"]))
     except (OSError, ValueError):
         st.session_state._decision = {}
         st.warning("The validation decision file is unavailable. Production-approved forecasts are withheld.")
@@ -1033,8 +1052,8 @@ def main():
         result = active("decision_1")
         current = st.session_state._decision.get("selection", {}).get("decision_1", {})
         hybrid_decision = st.session_state._decision if current.get("family") == "G_hybrid" else {}
-        sections = analyst.brief(latest, previous, snap["market"], pd.DataFrame(),
-                                 hybrid_decision, result.iloc[0] if not result.empty else None)
+        sections = analyst.brief(latest, previous, snap["market"], hybrid_decision,
+                                 result.iloc[0] if not result.empty else None, root=ROOT)
         for heading, content in sections.items():
             st.subheader(heading)
             st.write(content)
@@ -1058,7 +1077,7 @@ def main():
         decisions.timeline(snap["prices"], ROOT, st.session_state._ledger_path)
     elif view == "Alerts":
         result=active('decision_1')
-        driver.alert_center(ROOT,snap,result.iloc[0] if not result.empty else None,st.session_state._settings)
+        driver.alert_center(ROOT,snap,result.iloc[0] if not result.empty else None,st.session_state._ledger_path)
     elif view == "Scenario simulator":
         for key,value in st.session_state.get('_scenario_inputs',{}).items():
             if key not in st.session_state: st.session_state[key]=value

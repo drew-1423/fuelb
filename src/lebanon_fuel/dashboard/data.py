@@ -28,7 +28,7 @@ DISPLAY_FX = 89500.0
 STATUS = {"document_verified": "🏛️ Official Ministry Decree",
           "archive_corroborated": "📜 Government Archive",
           "government_archive": "📜 Government Archive · uncorroborated",
-          PROVISIONAL_PRICE: "🤝 Matching dated price sources",
+          PROVISIONAL_PRICE: "Provisional · matching dated sources",
           "supplier_observed": "🔍 Single Station Quote",
           "conflict": "Conflicting sources"}
 
@@ -115,8 +115,8 @@ def volatility_summary(history):
                 regime_basis=features['ovx_regime_basis'])
 
 
-def market_and_prices(root, db_path):
-    now = datetime.now(timezone.utc)
+def market_and_prices(root, db_path, *, at=None):
+    now = at if at is not None else datetime.now(timezone.utc)
     with closing(MarketStore(root, db_path, readonly=True)) as store:
         store.db.execute("BEGIN")
         prices = store.ledger()
@@ -277,7 +277,7 @@ def approved_forecasts(rows, settings, decision, horizon, *, at=None):
 
 def live_forecasts(rows, settings, decision, horizon, latest_record, *, at=None):
     """Apply per-horizon eligibility checks to the batch from live_ledger_rows."""
-    if rows.empty or latest_record is None:
+    if rows.empty or latest_record is None or settings.get('forecasting', {}).get('enabled') is not True:
         return rows.iloc[:0]
     if 'horizon' in rows:
         rows = rows[rows.horizon.eq(horizon)]

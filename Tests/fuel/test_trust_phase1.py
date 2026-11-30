@@ -179,6 +179,43 @@ def test_release_checks_current_code_and_original_frozen_bytes_separately(tmp_pa
         release.verify_frozen(tmp_path,'reports/forecasting/run_manifest.json')
 
 
+@pytest.mark.parametrize('tampered,reason', [
+    ('src/view.py', 'runtime_source_digest_mismatch'),
+    ('data/models/model.bin', 'release_verification_failed'),
+])
+def test_integrity_badge_uses_full_release_verification(tmp_path, monkeypatch, tampered, reason):
+    from lebanon_fuel.automation.health import build
+    from lebanon_fuel.dashboard import driver
+
+    monkeypatch.setenv('GITHUB_SHA', 'a' * 40)
+    for name in ('requirements.txt', 'pyproject.toml', 'src/view.py', 'data/models/model.bin'):
+        path = tmp_path / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text('original')
+    releases = tmp_path / 'reports/releases'
+    releases.mkdir(parents=True)
+    (releases / 'frozen_references.json').write_text('{}')
+    attestation = release.create(tmp_path)
+    operations = tmp_path / 'reports/operations'
+    operations.mkdir()
+    (operations / 'latest_run.json').write_text(json.dumps({
+        'steps': [{'name': 'integrity_and_financial_arithmetic', 'status': 'success'}]}))
+    assert build(tmp_path, {})['checks']['release_verification']['status'] == 'ok'
+
+    (tmp_path / tampered).write_text('mismatch')
+    health = build(tmp_path, {})
+    assert health['overall'] == 'failed'
+    assert health['checks']['operational_integrity']['status'] == 'ok'
+    assert health['checks']['release_verification']['reasons'] == [reason]
+    assert json.loads((releases / 'current.json').read_text()) == attestation
+    markup, errors = [], []
+    monkeypatch.setattr(driver.st, 'markdown', lambda html, **kwargs: markup.append(html))
+    monkeypatch.setattr(driver.st, 'error', errors.append)
+    driver.health_strip(health, None)
+    assert '<strong>System integrity</strong><span>Needs attention</span>' in markup[0]
+    assert 'release verification failed' in markup[0] and errors
+
+
 def test_cloud_dashboard_never_starts_an_ephemeral_local_writer(tmp_path,monkeypatch):
     from lebanon_fuel.dashboard.data import refresh_source
     (tmp_path/'config').mkdir();(tmp_path/'config/project.toml').write_text('[deployment]\ndashboard_writer="github_actions"\n')

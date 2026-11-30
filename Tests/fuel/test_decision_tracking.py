@@ -152,6 +152,10 @@ def test_fixed_protocol_selects_before_matching_and_does_not_replace_first_issua
         assert score["counts"]["matched"] == 1
         assert score["comparisons"][0]["mae"] == 10000
         assert score["comparisons"][1]["mae"] == 30000
+        for comparison in score["comparisons"]:
+            assert comparison['horizon'] == 'decision_1'
+            assert comparison['evidence'] == 'provisional_match'
+            assert comparison['first_target'] == comparison['last_target'] == '2026-02-04'
         db.commit()
         assert report(db, policy, now)["entries"][0]["reason"] == "no_match_attempt"
     ledger_path = tmp_path / "ledger.sqlite"

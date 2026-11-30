@@ -18,41 +18,14 @@
         "brent_spot"
       ],
       "development_mae": 10658.632699043672,
-      "performance": {
-        "regime": "stabilized_fx_2023_2026",
-        "horizon": "decision_1",
-        "family": "G_hybrid",
-        "n": 2,
-        "unique_base_decisions": 2,
-        "first_origin": "2026-08-08T00:00:00+00:00",
-        "last_origin": "2026-11-07T01:00:00+00:00",
-        "mae": 366.16826975414097,
-        "rmse": 369.3414638815938,
-        "bias": -366.16826975414097,
-        "base_balanced_mae": 366.16826975414097,
-        "direction_accuracy": 1.0,
-        "exact_sign_direction_accuracy": 1.0,
-        "no_change_target_fraction": 0.0,
-        "interval_n": 2,
-        "interval_coverage": 1.0,
-        "interval_mean_width": 103208.20388777462,
-        "interval_80_n": 2,
-        "interval_80_coverage": 1.0,
-        "interval_80_mean_width": 24590.47747677584,
-        "probability_n": 2,
-        "probability_calibration_ready_n": 2,
-        "brier_multiclass": 0.06295556617616575,
-        "shared_direction_brier": 0.06295556617616575,
-        "shared_direction_log_loss": 0.18702280202192034,
-        "deadband_lbp": 3000.0,
-        "zero_width_interval_n": 0,
-        "change_mae_lbp": 366.16826975414097,
-        "price_mae_lbp": 366.16826975414097,
-        "change_rmse_lbp": 369.3414638815938,
-        "distinct_base_decisions": 2,
-        "interval_width_lbp": 103208.20388777462
-      },
-      "selection_basis": "holdout_common_origins"
+      "selection_basis": "manual_research_pin",
+      "development_evidence": {
+        "classification": "development_out_of_fold_latest_vintage_research",
+        "n": 69,
+        "first_origin": "2024-08-24T00:00:00+00:00",
+        "last_origin": "2025-12-19T01:00:00+00:00",
+        "source": "reports/forecasting/development_predictions.csv"
+      }
     },
     {
       "horizon": "decision_2",
@@ -67,9 +40,15 @@
         "nyh_gasoline",
         "brent_spot"
       ],
-      "development_mae": 0.0,
-      "performance": null,
-      "selection_basis": "holdout_common_origins"
+      "development_mae": 22570.272938106435,
+      "selection_basis": "manual_research_pin",
+      "development_evidence": {
+        "classification": "development_out_of_fold_latest_vintage_research",
+        "n": 57,
+        "first_origin": "2024-08-24T00:00:00+00:00",
+        "last_origin": "2025-12-06T01:00:00+00:00",
+        "source": "reports/forecasting/development_predictions.csv"
+      }
     },
     {
       "horizon": "decision_4",
@@ -84,9 +63,15 @@
         "nyh_gasoline",
         "brent_spot"
       ],
-      "development_mae": 0.0,
-      "performance": null,
-      "selection_basis": "development_only_no_holdout_targets"
+      "development_mae": 57053.69496562156,
+      "selection_basis": "manual_research_pin",
+      "development_evidence": {
+        "classification": "development_out_of_fold_latest_vintage_research",
+        "n": 40,
+        "first_origin": "2024-09-11T00:00:00+00:00",
+        "last_origin": "2025-11-29T01:00:00+00:00",
+        "source": "reports/forecasting/development_predictions.csv"
+      }
     },
     {
       "horizon": "day_1",
@@ -101,9 +86,15 @@
         "nyh_gasoline",
         "brent_spot"
       ],
-      "development_mae": 0.0,
-      "performance": null,
-      "selection_basis": "holdout_common_origins"
+      "development_mae": 4156.549633512611,
+      "selection_basis": "manual_research_pin",
+      "development_evidence": {
+        "classification": "development_out_of_fold_latest_vintage_research",
+        "n": 248,
+        "first_origin": "2024-08-24T00:00:00+00:00",
+        "last_origin": "2025-12-21T01:00:00+00:00",
+        "source": "reports/forecasting/development_predictions.csv"
+      }
     },
     {
       "horizon": "day_3",
@@ -118,9 +109,15 @@
         "nyh_gasoline",
         "brent_spot"
       ],
-      "development_mae": 0.0,
-      "performance": null,
-      "selection_basis": "holdout_common_origins"
+      "development_mae": 10032.619380271612,
+      "selection_basis": "manual_research_pin",
+      "development_evidence": {
+        "classification": "development_out_of_fold_latest_vintage_research",
+        "n": 224,
+        "first_origin": "2024-08-24T00:00:00+00:00",
+        "last_origin": "2025-12-19T01:00:00+00:00",
+        "source": "reports/forecasting/development_predictions.csv"
+      }
     },
     {
       "horizon": "day_7",
@@ -135,42 +132,15 @@
         "nyh_gasoline",
         "brent_spot"
       ],
-      "development_mae": 21763.870268917908,
-      "performance": {
-        "regime": "stabilized_fx_2023_2026",
-        "horizon": "day_7",
-        "family": "G_hybrid",
-        "n": 1,
-        "unique_base_decisions": 1,
-        "first_origin": "2026-08-04T00:00:00+00:00",
-        "last_origin": "2026-08-04T00:00:00+00:00",
-        "mae": 1354.2343498426526,
-        "rmse": 1354.2343498426526,
-        "bias": -1354.2343498426526,
-        "base_balanced_mae": 1354.2343498426526,
-        "direction_accuracy": 1.0,
-        "exact_sign_direction_accuracy": 1.0,
-        "no_change_target_fraction": 0.0,
-        "interval_n": 1,
-        "interval_coverage": 1.0,
-        "interval_mean_width": 74586.46774302132,
-        "interval_80_n": 1,
-        "interval_80_coverage": 1.0,
-        "interval_80_mean_width": 52847.17092348727,
-        "probability_n": 1,
-        "probability_calibration_ready_n": 1,
-        "brier_multiclass": 0.15437691080841437,
-        "shared_direction_brier": 0.15437691080841437,
-        "shared_direction_log_loss": 0.38153993189174196,
-        "deadband_lbp": 3000.0,
-        "zero_width_interval_n": 0,
-        "change_mae_lbp": 1354.2343498426526,
-        "price_mae_lbp": 1354.2343498426526,
-        "change_rmse_lbp": 1354.2343498426526,
-        "distinct_base_decisions": 1,
-        "interval_width_lbp": 74586.46774302132
-      },
-      "selection_basis": "holdout_common_origins"
+      "development_mae": 21763.87026891791,
+      "selection_basis": "manual_research_pin",
+      "development_evidence": {
+        "classification": "development_out_of_fold_latest_vintage_research",
+        "n": 182,
+        "first_origin": "2024-08-24T00:00:00+00:00",
+        "last_origin": "2025-12-05T01:00:00+00:00",
+        "source": "reports/forecasting/development_predictions.csv"
+      }
     },
     {
       "horizon": "day_14",
@@ -185,9 +155,15 @@
         "nyh_gasoline",
         "brent_spot"
       ],
-      "development_mae": 0.0,
-      "performance": null,
-      "selection_basis": "development_only_no_holdout_targets"
+      "development_mae": 57949.06256912687,
+      "selection_basis": "manual_research_pin",
+      "development_evidence": {
+        "classification": "development_out_of_fold_latest_vintage_research",
+        "n": 133,
+        "first_origin": "2024-09-11T00:00:00+00:00",
+        "last_origin": "2025-11-28T01:00:00+00:00",
+        "source": "reports/forecasting/development_predictions.csv"
+      }
     },
     {
       "horizon": "day_30",
@@ -202,13 +178,20 @@
         "nyh_gasoline",
         "brent_spot"
       ],
-      "development_mae": 0.0,
-      "performance": null,
-      "selection_basis": "development_only_no_holdout_targets"
+      "development_mae": 110907.4605285904,
+      "selection_basis": "manual_research_pin",
+      "development_evidence": {
+        "classification": "development_out_of_fold_latest_vintage_research",
+        "n": 72,
+        "first_origin": "2025-03-27T01:00:00+00:00",
+        "last_origin": "2025-08-27T00:00:00+00:00",
+        "source": "reports/forecasting/development_predictions.csv"
+      }
     }
   ],
   "structural_requests": {},
   "uncertainty_policy": "Model-specific matured residuals; missing calibration stays unavailable",
   "schedule_policy": "Empirical weekdays, date estimates only; holidays and extraordinary updates unknown",
-  "pinned_family": "G_hybrid"
+  "pinned_family": "G_hybrid",
+  "selection_rationale": "Keep one fixed Hybrid artifact per horizon for consistent prospective research tracking. The manual pin does not follow the historical winner ranking and conveys no production approval."
 }

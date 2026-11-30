@@ -6,7 +6,7 @@ import shutil
 import numpy as np
 import pandas as pd
 from lebanon_fuel.forecasting.models import weights
-from lebanon_fuel.forecasting.pipeline import load_bundle, dump, digest, metrics
+from lebanon_fuel.forecasting.pipeline import load_frozen_bundle, dump, digest, metrics
 from lebanon_fuel.forecasting.uncertainty import (past_predictions, calibrate,
     available_ovx_regime_calibrations, direction_class)
 from .backtest import load_holdout, walk_forward_bundle
@@ -144,7 +144,7 @@ def run(root):
     dump(archive/'protocol_before_evaluation.json',manifest)
     predictions=[];coverage=[];selection={};candidates=[];comparisons=[];bins=[]
     for horizon in protocol['horizons']:
-        bundle=load_bundle(paths[horizon]);targets=design[design.horizon.eq(horizon)].copy()
+        bundle=load_frozen_bundle(root,paths[horizon]);targets=design[design.horizon.eq(horizon)].copy()
         previous=development[development.horizon.eq(horizon)].copy()
         pred=walk_forward_bundle(bundle, targets, previous)
         families=list(bundle['models'])+['H_ensemble']
@@ -219,7 +219,7 @@ def run(root):
     settings=settings.replace('production_approved = true','production_approved = false')
     if decision['production_approved']:settings=settings.replace('production_approved = false','production_approved = true')
     project.write_text(settings)
-    ledger=ForecastLedger(root/'data/forecast_ledger.sqlite')
+    ledger=ForecastLedger(root/'data/forecast_ledger.sqlite', readonly=True)
     integrity=ledger.integrity();ledger.close();dump(folder/'ledger_integrity.json',integrity)
     completion=dict(run_id=run_id,completed_at=now(),prediction_rows=len(allpred),
         distinct_origin_horizon_cases=len(allpred.drop_duplicates(['horizon','origin'])),

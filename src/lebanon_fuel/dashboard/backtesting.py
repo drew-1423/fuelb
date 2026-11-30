@@ -64,7 +64,9 @@ def render(rows, families, regimes, show_chart, *, research_note=None, only_fami
         st.metric("Average percentage error", f"{percentage_error:.2%}", border=True,
                   help="Average of each absolute miss divided by its observed price. Lower is better.")
         st.metric("Paired forecasts", f"{len(paired):,}", border=True)
-    st.caption(f"{paired['target_date'].nunique():,} target dates. Metrics apply to the selected model, horizon and period.")
+    first, last = (paired["target_date"].min().date(), paired["target_date"].max().date())
+    st.caption(f"Targets {first} to {last} · {paired['target_date'].nunique():,} distinct dates. "
+               "Each statistic uses the displayed model and horizon.")
     show_chart(comparison_chart(paired))
     st.caption("Each pair uses the same target date. Multiple forecasts can share a date. "
                "Calendar horizons use the saved endpoint; decision horizons use the matched archive date.")

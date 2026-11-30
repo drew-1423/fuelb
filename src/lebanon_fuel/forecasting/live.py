@@ -2,20 +2,21 @@
 from contextlib import closing
 from datetime import date, datetime, timedelta, timezone
 from collections import Counter
-from hashlib import sha256
 import json
 import math
 import sqlite3
+from zoneinfo import ZoneInfo
 
 import numpy as np
 import pandas as pd
 
-from lebanon_fuel.domain import BEIRUT, VERIFIED, PROVISIONAL_PRICE, current_price_history, supplier_agreement
+from lebanon_fuel.domain import BEIRUT, VERIFIED, PROVISIONAL_PRICE, current_price_history, supplier_agreement, utc_timestamp
 from lebanon_fuel.market.catalog import SERIES
 from lebanon_fuel.market.store import MarketStore, close_availability
 from lebanon_fuel.structural.engine import price
-from lebanon_fuel.validation.policy import gate
+from lebanon_fuel.validation.policy import RISK_FLAGS, gate
 from lebanon_fuel.validation.live_score import update_records
+from lebanon_fuel import domain
 from .data import MarketFeatures, features_at
 from .pipeline import load_bundle
 from .uncertainty import residual_probabilities
@@ -53,6 +54,12 @@ def current_context(root, settings, at):
     return records, histories
 
 
+def record_known_at(record):
+    """Prefer the exact revision clock. Fall back only when that clock is absent."""
+    value = record.get('version_known_at')
+    return datetime.fromisoformat(domain.utc_timestamp(record.get('retrieved_at') if value is None else value))
+
+
 def anchor_check(records, at, maximum_age, *, allow_provisional=False):
     if not records:
         return None, 'No Lebanese price observations. Collect IPT and the official ministry archive.'
@@ -67,11 +74,20 @@ def anchor_check(records, at, maximum_age, *, allow_provisional=False):
         sources = {row['id'] for row in latest.get('corroborating_sources', [])}
         if not supplier_agreement(sources):
             return None, 'The provisional price needs matching IPT and a second dated source.'
-    age = (at.astimezone(BEIRUT).date() - date.fromisoformat(latest['source_date'])).days
+    try:
+        source_day = date.fromisoformat(latest['source_date'])
+    except (KeyError, TypeError, ValueError):
+        return None, 'The latest eligible price has no valid source date.'
+    if at.utcoffset() is None:
+        return None, 'Forecast origin needs an explicit timezone offset.'
+    age = (at.astimezone(BEIRUT).date() - source_day).days
     if age < 0 or age > maximum_age:
         return None, 'The latest eligible price is stale or future-dated. Collect a current price and reconcile it with an independent source.'
-    known = latest.get('version_known_at') or latest.get('retrieved_at')
-    if not known or datetime.fromisoformat(known) >= at:
+    try:
+        known = record_known_at(latest)
+    except ValueError:
+        return None, 'The latest price has no valid, timezone-aware knowledge timestamp.'
+    if known >= at:
         return None, 'The verified price was unavailable at the forecast origin. Refresh after reconciliation.'
     return latest, None
 
@@ -94,16 +110,20 @@ def strict_feature_frame(root, records, histories, at, horizon):
     for sid in config['series']:
         rows = []
         for row in histories.get(sid, []):
-            # Only vintages captured before NOW may enter a live forecast. Within
-            # that vintage, historical window endpoints use observation closes.
-            if pd.Timestamp(row['available_at']) >= pd.Timestamp(at):
+            # Enforce the actual issuance cutoff before using the frozen model's
+            # assumed historical windows. Neither window certifies original vintages.
+            try:
+                captured = datetime.fromisoformat(domain.utc_timestamp(row['available_at']))
+                if row.get('retrieved_at') is not None:
+                    captured = max(captured, datetime.fromisoformat(domain.utc_timestamp(row['retrieved_at'])))
+                window_at = datetime.fromisoformat(close_availability(row['observation_date'], SERIES[sid]))
+                if row.get('publication_timestamp') is not None:
+                    window_at = max(window_at, datetime.fromisoformat(domain.utc_timestamp(row['publication_timestamp'])))
+            except (KeyError, TypeError, ValueError):
                 continue
-            window_at = datetime.fromisoformat(close_availability(row['observation_date'], SERIES[sid]))
-            if row.get('publication_timestamp'):
-                window_at = max(window_at, datetime.fromisoformat(row['publication_timestamp']))
-            if window_at >= at:
+            if max(captured, window_at) >= at:
                 continue
-            rows.append(dict(row, captured_available_at=row['available_at'], available_at=window_at.isoformat(),
+            rows.append(dict(row, captured_available_at=captured.isoformat(), available_at=window_at.isoformat(),
                              availability_basis='historical_close_window_in_vintage_captured_before_live_origin'))
         market.histories[sid] = sorted(rows, key=lambda r: r['observation_date'])
     market.timestamps = {sid: np.array([datetime.fromisoformat(r['available_at']).timestamp() for r in history])
@@ -134,19 +154,18 @@ def quantitative(root, candidate, frame, anchor, market, at, maximum_market_age_
     if expiry and at.astimezone(BEIRUT).date().isoformat() > expiry:
         raise ValueError('Saved quantitative model has an explicit legacy expiry')
     path = root/candidate['path']
-    if sha256((path/'bundle.joblib').read_bytes()).hexdigest() != candidate['artifact_sha256']:
-        raise ValueError('Quantitative artifact checksum mismatch')
-    bundle = load_bundle(path)
+    bundle = load_bundle(path, expected_sha256=candidate['artifact_sha256'])
     if pd.Timestamp(bundle['fit_cutoff']) >= pd.Timestamp(at):
         raise ValueError('Model was fitted after the forecast origin')
     lagged_inputs=[]
     for sid in candidate['required_market']:
         row = market.get(sid)
-        age=(at.astimezone(BEIRUT).date()-date.fromisoformat(row['observation_date'])).days if row else None
+        age=(at.astimezone(ZoneInfo(SERIES[sid].timezone)).date()-date.fromisoformat(row['observation_date'])).days if row else None
         lagged_spot=(allow_lagged_spot and sid in {'nyh_gasoline','brent_spot'}
                      and row is not None and maximum_market_age_days < age <= lagged_spot_maximum_age_days)
         maximum_age=lagged_spot_maximum_age_days if lagged_spot else maximum_market_age_days
-        if not row or age is None or not 0 <= age <= maximum_age or pd.Timestamp(row['available_at']) >= pd.Timestamp(at):
+        if (not row or age is None or not 0 <= age <= maximum_age
+                or datetime.fromisoformat(domain.utc_timestamp(row['available_at'])) >= at):
             raise ValueError(f'Missing or stale required commodity input (maximum {maximum_age} days): '+sid)
         if lagged_spot:
             lagged_inputs.append(dict(series=sid,observation_date=row['observation_date'],age_calendar_days=age,
@@ -220,9 +239,18 @@ def estimate_next_decision_date(records, origin_beirut):
     """
     if origin_beirut.tzinfo is None:raise ValueError('Schedule origin must be timezone-aware')
     local = origin_beirut.astimezone(BEIRUT)
-    dates = sorted({date.fromisoformat(r['source_date']) for r in records
-        if r['verification_status'] in VERIFIED and date.fromisoformat(r['source_date']) <= local.date()
-        and (not r.get('version_known_at') or pd.Timestamp(r['version_known_at']) < pd.Timestamp(local))})[-21:]
+    known_dates = set()
+    for row in records:
+        if row['verification_status'] not in VERIFIED:
+            continue
+        try:
+            day = date.fromisoformat(row['source_date'])
+            known = record_known_at(row)
+        except (KeyError, TypeError, ValueError):
+            continue
+        if day <= local.date() and known < local:
+            known_dates.add(day)
+    dates = sorted(known_dates)[-21:]
     intervals = [(b-a).days for a,b in zip(dates,dates[1:])]
     frequencies = Counter(d.weekday() for d in dates)
     supported = len(dates)>=3 and frequencies[1]>0 and frequencies[4]>0 and (frequencies[1]+frequencies[4])/len(dates)>=.5
@@ -279,17 +307,57 @@ def baseline(records, anchor, horizon):
     return 0.0, 'A_no_change', 'Persistence of the latest verified price. Central assumption of no net change through the target horizon.'
 
 
+def captured_vintage(row, at):
+    """Certify the observed edition at issuance using capture lineage and clocks."""
+    if (row.get('availability_basis') != 'captured_vintage_at_cutoff' or row.get('valid') != 1
+            or not row.get('id') or not row.get('capture_id')):
+        return False
+    try:
+        available, retrieved, sighting = (
+            datetime.fromisoformat(utc_timestamp(row[key]))
+            for key in ('available_at', 'retrieved_at', 'captured_available_at')
+        )
+    except (AttributeError, KeyError, TypeError, ValueError):
+        return False
+    return max(retrieved, sighting) == available < at
+
+
+def production_context(anchor, candidate, config, at):
+    """Take live risk evidence from the reviewed anchor for the exact artifact."""
+    review = anchor.get('production_eligibility') or {}
+    risk_flags = {}
+    if isinstance(review, dict) and review.get('artifact_sha256') == candidate['artifact_sha256']:
+        try:
+            reviewed = datetime.fromisoformat(utc_timestamp(review['assessed_at']))
+            expires = datetime.fromisoformat(utc_timestamp(review['valid_through']))
+            known = datetime.fromisoformat(utc_timestamp(anchor['version_known_at']))
+            if known <= reviewed < at <= expires:
+                risk_flags = {key: review.get(key) for key in RISK_FLAGS}
+        except (AttributeError, KeyError, TypeError, ValueError):
+            pass
+    return dict(risk_flags, regime=anchor.get('regime') if anchor.get('regime_status') == 'verified' else None,
+                maximum_market_age_days=config.get('market_maximum_age_days', 7))
+
+
 def generate(root, settings, config, decision, records, histories, at, *, research_sensitivity=False):
     records = current_price_history(records)
     anchor, problem = anchor_check(records, at, config['anchor_maximum_age_days'], allow_provisional=True)
+    enabled = settings.get('forecasting', {}).get('enabled') is True
+    if not enabled:
+        problem = 'Forecasting is disabled by project configuration.'
     provisional = bool(anchor and anchor['verification_status'] == PROVISIONAL_PRICE)
-    market = {sid: dict(history[-1], vintage_certified=True) for sid, history in histories.items() if history}
+    market = {sid: dict(history[-1], vintage_certified=captured_vintage(history[-1], at))
+              for sid, history in histories.items() if history}
     results = []
     pinned = config.get('pinned_family')
-    schedule = estimate_next_decision_date(records, at)
+    valid_origin = at.utcoffset() is not None
+    if not valid_origin:
+        problem = 'Forecast origin needs an explicit timezone offset.'
+    schedule = (estimate_next_decision_date(records, at) if valid_origin else
+                dict(dates={}, schedule_basis='Forecast origin unavailable', estimated=True))
     for horizon in HORIZONS:
         kind, steps = horizon.split('_')
-        endpoint = (at.astimezone(BEIRUT)+timedelta(days=int(steps))).isoformat() if kind=='day' else None
+        endpoint = domain.beirut_calendar_after(at, int(steps)).isoformat() if kind == 'day' and valid_origin else None
         output = dict(horizon=horizon, origin=at.isoformat(), endpoint=endpoint,
                       target_label=f'Price after {steps} recorded update(s)' if kind=='decision' else f'Prevailing price in {steps} calendar days',
                       decision_date=schedule['dates'].get(horizon), scheduled_effective=schedule['dates'].get(horizon),
@@ -306,13 +374,14 @@ def generate(root, settings, config, decision, records, histories, at, *, resear
         missing = ['Exact publication/effective clocks and complete official decision sequence are unresolved.',
                    'Current tax/FX formula and licensed Mediterranean gasoline assessment are unavailable.']
         candidates = sorted((c for c in config['quantitative_candidates'] if c['horizon']==horizon
-                             and (not pinned or c['family']==pinned)), key=lambda c:c['development_mae'])
+                             and (not pinned or c['family']==pinned)),
+                            key=lambda c: c['development_mae'] if c.get('development_mae') is not None else math.inf)
         frame = None
         for tier in (1, 2):
             errors = []
             if tier == 1 and provisional:
                 errors.append('Provisional price anchors support research estimates only')
-            elif tier==1 and not (settings['forecasting']['enabled'] and settings['validation']['production_approved'] and decision.get('production_approved')):
+            elif tier==1 and not (settings['validation'].get('production_approved') is True and decision.get('production_approved') is True):
                 errors.append('No approved production model in the validation decision')
             else:
                 for candidate in candidates:
@@ -325,13 +394,17 @@ def generate(root, settings, config, decision, records, histories, at, *, resear
                             spec = decision['selection'][horizon]
                             if not spec.get('review_evidence') or not decision.get('decided_at') or pd.Timestamp(decision['decided_at']) >= pd.Timestamp(at):
                                 raise ValueError('Artifact-specific dated review evidence is missing')
-                            if spec.get('artifact_sha256') != candidate['artifact_sha256']:
+                            if (spec.get('artifact_sha256') != candidate['artifact_sha256']
+                                    or spec.get('family') != candidate['family']):
                                 raise ValueError('Approved artifact does not match saved model')
+                            review_context = production_context(anchor, candidate, config, at)
+                            review_context['complete_decision_coverage'] = spec.get('complete_decision_coverage')
                             production_gate = gate(at.isoformat(), dict(official_verified=anchor['verification_status']=='document_verified',
                                 known_at=anchor.get('version_known_at'), effective_at=anchor.get('effective_timestamp')),
-                                market, dict(approved=True,supported_regimes=[candidate['regime']],required_market=candidate['required_market']),
-                                dict(regime=candidate['regime'],complete_decision_coverage=spec.get('complete_decision_coverage',False),
-                                     maximum_market_age_days=config.get('market_maximum_age_days',7)))
+                                market, dict(approved=True,supported_regimes=spec.get('supported_regimes'),
+                                             required_market=candidate['required_market'],
+                                             intervals_validated=spec.get('intervals_validated'),
+                                             probabilities_validated=spec.get('probabilities_validated')), review_context)
                             if production_gate['status'] != 'eligible':
                                 raise ValueError(', '.join(production_gate['reasons']))
                         change, bundle, lagged_inputs = quantitative(
@@ -340,7 +413,7 @@ def generate(root, settings, config, decision, records, histories, at, *, resear
                             lagged_spot_maximum_age_days=config.get('tier2_lagged_spot_maximum_age_days',14))
                         selected = dict(tier=tier, methodology=candidate['family'], family=candidate['family'],
                                       model_version=candidate['model_version'], artifact_sha256=candidate['artifact_sha256'],
-                                      predicted_change=change, performance=candidate['performance'],
+                                      predicted_change=change, performance=candidate.get('performance'),
                                       market_input_mode='strict_captured_vintage',lagged_market_inputs=lagged_inputs)
                         spec = decision.get('selection',{}).get(horizon,{})
                         # The selection calibration is tied to this exact model artifact.
@@ -356,10 +429,13 @@ def generate(root, settings, config, decision, records, histories, at, *, resear
                         maximum = calibration.get('maximum_label_end')
                         if maximum and pd.Timestamp(maximum)>=pd.Timestamp(at):
                             raise ValueError('Calibration contains outcomes unavailable at forecast origin')
+                        publish_interval = tier == 1 and production_gate['intervals_allowed']
+                        publish_probabilities = tier == 1 and production_gate['probabilities_allowed']
                         radius = calibration.get('radius')
                         if radius is not None:
                             radius = float(radius)
                             if not math.isfinite(radius) or radius < 5000:raise ValueError('Invalid conformal interval radius')
+                        if publish_interval and radius is not None:
                             selected.update(interval=[change-radius,change+radius],interval_nominal=.9,
                                 uncertainty='90% nominal horizon-conditioned conformal interval; empirical coverage is sample dependent')
                             residuals=np.asarray(calibration.get('residuals',[]),float)
@@ -369,20 +445,28 @@ def generate(root, settings, config, decision, records, histories, at, *, resear
                                 q90=float(calibration.get('residual_quantile_90',np.quantile(residuals,.90,method='higher')))
                                 selected['interval_80']=[change+min(q10,-floor),change+max(q90,floor)]
                                 selected['interval_80_nominal']=.8
-                        else:
+                        elif publish_interval:
                             selected['uncertainty']='Insufficient matured residuals for a finite calibrated 90% interval'
-                        probabilities=residual_probabilities([change],calibration)[0]
-                        if np.isfinite(probabilities).all():selected['probabilities']=[float(p) for p in probabilities]
-                        selected.update(calibration_n=calibration.get('n',0),
-                            calibration_maximum_label_end=maximum,probability_deadband_lbp=3000,
-                            probability_order=['decrease','no_change','increase'],
-                            probability_status=calibration.get('status','unavailable'),
-                            ovx_regime=current_regime,
-                            ovx_regime_conditioning=calibration.get('ovx_regime_conditioning','pooled_calibration'),
-                            calibration_ovx_regime=calibration.get('requested_ovx_regime'),
-                            driver_contributions=driver_contributions(bundle,candidate['family'],frame))
-                        if tier==1 and (radius is None or selected.get('probabilities') is None):
+                        else:
+                            selected['uncertainty']='No authorized live prediction interval is available.'
+                        if publish_probabilities:
+                            probabilities = residual_probabilities([change], calibration)[0]
+                            if np.isfinite(probabilities).all():
+                                selected.update(probabilities=[float(p) for p in probabilities],
+                                                probability_deadband_lbp=3000,
+                                                probability_order=['decrease','no_change','increase'])
+                        if (publish_interval and radius is None) or (publish_probabilities and 'probabilities' not in selected):
                             raise ValueError('Approved uncertainty evidence is incomplete')
+                        if tier == 1:
+                            selected['uncertainty_authorization'] = dict(intervals=publish_interval, probabilities=publish_probabilities)
+                        selected.update(historical_calibration=dict(
+                            evidence='historical model calibration; separate from public live calibration',
+                            n=calibration.get('n',0), maximum_label_end=maximum,
+                            probability_status=calibration.get('status','unavailable'),
+                            ovx_regime_conditioning=calibration.get('ovx_regime_conditioning','pooled_calibration'),
+                            requested_ovx_regime=calibration.get('requested_ovx_regime')),
+                            ovx_regime=current_regime,
+                            driver_contributions=driver_contributions(bundle,candidate['family'],frame))
                         if research_sensitivity and candidate['family'] == 'G_hybrid':
                             # Research challenger using the same bundle and available inputs.
                             # Zero the single lag feature, keeping other lag variables intact.
@@ -426,6 +510,8 @@ def generate(root, settings, config, decision, records, histories, at, *, resear
                       validation_status='production_validated' if output['tier']==1 else 'unapproved_research',
                       critical_missing_inputs=[] if output['tier']==1 else missing,
                       future_market_assumption='Future commodity prices are unknown. No numerical market path is supplied. Policy and commodity shocks may change the result.')
+        if output['tier'] in (1, 2):
+            output['market_window_availability'] = 'assumed_close_windows_within_issuance_capture_cutoff'
         if output['tier'] == 4:
             output['interval']=output['probabilities']=None
             if provisional:
@@ -445,4 +531,5 @@ def generate(root, settings, config, decision, records, histories, at, *, resear
     primary = results[0]
     reasons = [problem] if problem else primary['critical_missing_inputs'] if pinned and primary['status'] != 'issued' else []
     return dict(origin=at.isoformat(), anchor=anchor, forecasts=results, available_market_inputs=market,
+                forecasting_enabled=enabled,
                 status='issued' if any(row['status'] == 'issued' for row in results) else 'abstain', reasons=reasons)

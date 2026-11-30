@@ -131,16 +131,16 @@ def test_an_eighty_percent_only_release_is_not_reported_as_no_range():
     assert 'No released prediction range' not in text
 
 
-def test_forecast_link_is_exact_and_accessible_without_current_feeds(monkeypatch):
+def test_forecast_link_is_exact_and_accessible_without_current_feeds(monkeypatch, dashboard_root):
     from streamlit.testing.v1 import AppTest
-    settings=data.config(ROOT);_,path=data.database_paths(ROOT,settings)
+    settings=data.config(dashboard_root);_,path=data.database_paths(dashboard_root,settings)
     with sqlite3.connect(path) as db:
         h=db.execute("SELECT f.record_hash FROM forecasts f JOIN models m ON m.id=f.model_version WHERE f.status='issued' AND f.mode='prospective_research' AND json_extract(m.metadata_json,'$.family')='G_hybrid' ORDER BY f.id DESC LIMIT 1").fetchone()[0]
     before=ux.saved_forecast(path,h)
     assert before and before['record_hash']==h and 'inputs' in before['snapshot']
     assert ux.saved_forecast(path,'0'*64) is None
     with pytest.raises(ValueError):ux.saved_forecast(path,"' OR 1=1")
-    monkeypatch.setenv('LEBANON_FUEL_ROOT',str(ROOT))
+    monkeypatch.setenv('LEBANON_FUEL_ROOT',str(dashboard_root))
     monkeypatch.setattr(data,'market_and_prices',lambda *a:pytest.fail('Immutable forecast page accessed live feeds'))
     app=AppTest.from_file(str(APP),default_timeout=20);app.query_params['forecast']=h;app.run()
     assert not app.exception
@@ -150,9 +150,9 @@ def test_forecast_link_is_exact_and_accessible_without_current_feeds(monkeypatch
     assert ux.saved_forecast(path,h)['predicted_price']==before['predicted_price']
 
 
-def test_routes_preserve_tank_and_alert_inputs_and_acknowledge_once(monkeypatch):
+def test_routes_preserve_tank_and_alert_inputs_and_acknowledge_once(monkeypatch, dashboard_root):
     from streamlit.testing.v1 import AppTest
-    monkeypatch.setenv('LEBANON_FUEL_ROOT',str(ROOT))
+    monkeypatch.setenv('LEBANON_FUEL_ROOT',str(dashboard_root))
     app=AppTest.from_file(str(APP),default_timeout=20);app.query_params['view']='alerts';app.run()
     assert not app.exception and app.radio(key='view').value=='Alerts'
     app.number_input(key='alert_threshold').set_value(10000).run()
@@ -176,9 +176,9 @@ def test_routes_preserve_tank_and_alert_inputs_and_acknowledge_once(monkeypatch)
     assert not app.exception
 
 
-def test_submitted_scenario_survives_multiple_perspective_switches(monkeypatch):
+def test_submitted_scenario_survives_multiple_perspective_switches(monkeypatch, dashboard_root):
     from streamlit.testing.v1 import AppTest
-    monkeypatch.setenv('LEBANON_FUEL_ROOT',str(ROOT))
+    monkeypatch.setenv('LEBANON_FUEL_ROOT',str(dashboard_root))
     app=AppTest.from_file(str(APP),default_timeout=20);app.query_params['view']='calculator';app.run()
     app.number_input(key='scenario_freight').set_value(35)
     next(b for b in app.button if b.label=='Calculate scenario').click().run()
@@ -190,11 +190,11 @@ def test_submitted_scenario_survives_multiple_perspective_switches(monkeypatch):
     assert not app.exception and app.number_input(key='scenario_freight').value==35
 
 
-def test_market_intelligence_forecast_review_shows_pending_state_and_download(monkeypatch):
+def test_market_intelligence_forecast_review_shows_pending_state_and_download(monkeypatch, dashboard_root):
     from streamlit.testing.v1 import AppTest
     from lebanon_fuel.dashboard import review
 
-    monkeypatch.setenv("LEBANON_FUEL_ROOT", str(ROOT))
+    monkeypatch.setenv("LEBANON_FUEL_ROOT", str(dashboard_root))
     monkeypatch.setattr(review, "_journal", lambda *args: dict(
         current_matches=0, counts={"pending": 1}, review_checkpoint=30,
         selections=[dict(forecast_id=123, forecast=2300000, expected_date="2026-12-01", status="pending")],

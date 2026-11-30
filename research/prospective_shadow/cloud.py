@@ -54,6 +54,7 @@ def restore(archive, expected_digest):
     if trial.digest(seal)!=SEAL_SHA:
         raise ValueError('Restored original experiment seal changed')
     spec=trial.manifest(verify_inputs=True)
+    # The sealed runtime uses its original ledger API on this private unpacked copy.
     with closing(ForecastLedger(trial.LEDGER)) as ledger:
         if ledger.db.execute('PRAGMA quick_check').fetchone()[0]!='ok':
             raise ValueError('Competition database is corrupt')
@@ -117,23 +118,38 @@ def run(args):
                 raise ValueError('Unexpected or older public fuel snapshot')
             if market['tag']==current['tag'] and market!=current:
                 raise ValueError('Public market manifest changed under an existing tag')
-            run_id=spec['experiment_id']+'-'+market['tag']
+            from prospective import FAMILIES, VERSION, issue as issue_versioned
+
+            run_id=f'{VERSION}:{market["tag"]}'
             count=ledger.db.execute('SELECT COUNT(*) FROM forecasts WHERE run_id=?',(run_id,)).fetchone()[0]
             if not count:
                 hydrate(market,trial.RUNTIME,database_only=True)
-                issue=trial.issue(spec,market,ledger)
+                issue=issue_versioned(spec,market,ledger)
                 write_json(trial.STATE/'storage.json',market)
                 write_json(trial.STATE/'latest-issue.json',issue)
-            elif count != len(trial.FAMILIES):
-                raise ValueError('Partial triplet')
-        report=trial.scorecard(ledger,spec)
+            elif count != len(FAMILIES):
+                raise ValueError('Partial versioned batch')
+        try:
+            report = trial.scorecard(ledger,spec)
+        except ValueError as error:
+            if args.verify_seed or str(error) != 'Conflicting editions of an official decision require independent review before scoring':
+                raise
+            report = trial.read(trial.STATE/'scorecard.json')
+            report['historical_status'] = 'held_pending_review_of_conflicting_official_editions'
+        if not args.verify_seed:
+            from prospective import scorecard
+
+            report['prospective'] = scorecard(ledger)
+            report['integrity'] = ledger.integrity()
         write_json(trial.STATE/'scorecard.json',report)
     changed=args.previous is None or trial.digest(trial.LEDGER)!=args.previous_db
     if changed and not args.verify_seed:
         pack(args.output)
     print(json.dumps(dict(publish=changed and not args.verify_seed,experiment_id=spec['experiment_id'],
-        forecasts=report['integrity']['forecasts'],certified_decisions=report['regimes']['overall']['certified_distinct'],
-        review_status=report['review_status'],ledger_sha256=trial.digest(trial.LEDGER)),indent=2))
+        forecasts=report['integrity']['forecasts'],
+        certified_decisions=report.get('prospective',{}).get('certified_distinct',report['regimes']['overall']['certified_distinct']),
+        review_status=report.get('prospective',{}).get('review_status',report['review_status']),
+        ledger_sha256=trial.digest(trial.LEDGER)),indent=2))
 
 
 def main():

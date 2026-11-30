@@ -1,9 +1,11 @@
 """Deterministic commentary grounded in the current database and validation tables."""
 from .data import STATUS, forecast_view
+from .experience import released_bounds
 from lebanon_fuel.market.catalog import SERIES
+from lebanon_fuel.validation.evidence import HOLDOUT_CLASS, HYBRID, next_decision_holdout
 
 
-def brief(latest, previous, market, best, decision, forecast=None):
+def brief(latest, previous, market, decision, forecast=None, *, root):
     executive = "A corroborated gasoline price is unavailable."
     if latest:
         executive = (f"The latest corroborated gasoline 95 record is **{latest['price_lbp_20l']:,} LBP / 20 L** "
@@ -23,25 +25,27 @@ def brief(latest, previous, market, best, decision, forecast=None):
         else:
             conditions.append(f"{name} has no fresh stored observation.")
     selected=decision.get('selection',{}).get('decision_1',{})
-    measured=selected.get('performance')
-    all_measured=selected.get('all_origin_performance')
-    if measured:
-        distinct = measured.get('distinct_base_decisions') or measured.get('unique_base_decisions')
-        distinct_note = f" ({distinct} distinct base decisions)" if distinct is not None and distinct != measured.get('n') else ""
-        if all_measured and (all_measured.get('n') != measured.get('n') or all_measured.get('mae') != measured.get('mae')):
-            performance = (
-                f"Selected {selected.get('family')} measured all-origin MAE {all_measured['mae']:,.0f} LBP / 20 L, "
-                f"direction accuracy {all_measured['direction_accuracy']:.1%}, n={all_measured['n']} "
-                f"(common-origin MAE {measured['mae']:,.0f} LBP / 20 L, n={measured['n']}{distinct_note}) on 2026 holdout origins. "
-            )
-        else:
-            performance = (
-                f"Selected {selected.get('family')} measured MAE {measured['mae']:,.0f} LBP / 20 L, "
-                f"direction accuracy {measured['direction_accuracy']:.1%}, n={measured['n']}{distinct_note} on common 2026 holdout origins. "
-            )
+    family = HYBRID
+    if forecast is not None:
+        family = forecast_view(forecast)['spec'].get('family') or HYBRID
+    performance = f"{family}, next recorded update (decision_1). {HOLDOUT_CLASS}."
+    try:
+        all_origins, paired = next_decision_holdout(root, family)
+    except (OSError, ValueError):
+        all_origins, paired = None, {}
+    if all_origins:
+        sample = all_origins
+        performance += (f" Across all scored origins from {sample['first_origin']} to {sample['last_origin']}, "
+                        f"MAE was {sample['mae']:,.0f} LBP / 20 L (n={sample['n']}).")
     else:
-        performance = 'No current-horizon holdout performance established. '
-    reasons=selected.get('reasons',[])
+        performance += " No scored all-origin result is available."
+    if paired:
+        sample = paired[family]
+        comparison = " and ".join(f"{name} {metric['mae']:,.0f} LBP / 20 L" for name, metric in paired.items())
+        performance += (f" On paired common origins from {sample['first_origin']} to {sample['last_origin']} "
+                        f"(n={sample['n']} per method), MAE was {comparison}.")
+    reasons = [reason.rstrip('.') + '.' for reason in selected.get('reasons', [])]
+    reasons.append("Sparse holdout outcomes and assumed historical availability limit reliability.")
     movement='No current estimate tied to the verified price. Refresh the forecast ledger.'
     drivers='No saved contribution breakdown. Commodity context does not establish a causal price forecast.'
     if forecast is not None:
@@ -49,11 +53,16 @@ def brief(latest, previous, market, best, decision, forecast=None):
         movement=(f"{forecast.get('forecast_label','Saved estimate')}: {forecast['predicted_price']:,.0f} LBP / 20 L, "
                   f"{forecast['predicted_change']:+,.0f} LBP ({forecast['predicted_change']/forecast['base_price']:+.2%}). "
                   f"Estimated announcement: {view['schedule']}. ")
-        if view['bounds']:movement+=f"90% pointwise interval: {view['bounds'][0]:,.0f}–{view['bounds'][1]:,.0f} LBP / 20 L. "
+        bounds = released_bounds(forecast, 90)
+        if bounds:movement+=f"90% pointwise interval: {bounds[0]:,.0f}–{bounds[1]:,.0f} LBP / 20 L. "
         else:movement+='A calibrated 90% interval is not supported for this issuance. '
-        if view['probabilities']:
+        if (view['spec'].get('tier') == 1 and view['spec'].get('uncertainty_authorization', {}).get('probabilities') is True
+                and view['probabilities']):
             down,flat,up=view['probabilities'];movement+=f"Increase {up:.1%}, decrease {down:.1%}, no change within ±3,000 LBP {flat:.1%}."
         else:movement+='Directional probabilities are awaiting calibrated live evidence.'
+        lagged = view['spec'].get('lagged_market_inputs', [])
+        if lagged:
+            reasons.append("This issuance used delayed market observations: " + ", ".join(row['series'] for row in lagged) + ".")
         if view['drivers']:drivers='; '.join(f"{r['Driver']}: {r['LBP / 20 L']:+,.0f} LBP" for r in view['drivers'])+'. Statistical attribution, not causation.'
     return {
         "Executive summary": executive,
@@ -61,7 +70,7 @@ def brief(latest, previous, market, best, decision, forecast=None):
         "Primary market drivers": drivers+' '+' '.join(conditions),
         "Commodity market conditions": " ".join(conditions),
         "Domestic regulatory factors": "The current pricing formula and regulatory regime remain unresolved in the project evidence. The simulator uses a May 2025 cost scaffold and explicit tax and government-charge assumptions.",
-        "Risks and uncertainty": (" ".join(reasons) + ". " if reasons else "") + "Sparse holdout outcomes, assumed historical availability and stale live inputs limit reliability.",
+        "Risks and uncertainty": " ".join(reasons),
         "What could change the forecast": "A verified official decision with timing, current tax and FX treatment, or a licensed Mediterranean product series would improve the information set. An approved model would also require a fresh holdout and acceptable calibration.",
-        "Historical model performance": performance + " Selection consumed this holdout; it is not an untouched final test. Market vintages remain revised.",
+        "Historical model performance": performance,
     }

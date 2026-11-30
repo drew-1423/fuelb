@@ -22,8 +22,13 @@ def hashed(value):return sha256(canonical(value).encode()).hexdigest()
 
 
 class ForecastLedger:
-    def __init__(self,path):
-        self.path=Path(path);self.path.parent.mkdir(parents=True,exist_ok=True)
+    def __init__(self,path, *, readonly=False):
+        self.path=Path(path)
+        if readonly:
+            self.db=sqlite3.connect(self.path.resolve().as_uri()+'?mode=ro', uri=True, timeout=30)
+            self.db.row_factory=sqlite3.Row
+            return
+        self.path.parent.mkdir(parents=True,exist_ok=True)
         self.db=sqlite3.connect(self.path, timeout=30);self.db.row_factory=sqlite3.Row
         self.db.executescript('''PRAGMA foreign_keys=ON;
         CREATE TABLE IF NOT EXISTS snapshots(id TEXT PRIMARY KEY,created_at TEXT NOT NULL,origin TEXT NOT NULL,mode TEXT NOT NULL,payload_json TEXT NOT NULL);
@@ -157,7 +162,7 @@ class ForecastLedger:
             cursor=self.db.execute(f"INSERT INTO forecasts({','.join(row)}) VALUES ({','.join(['?']*len(row))})",tuple(row.values()))
         return cursor.lastrowid
 
-    def issue_batch(self, items, max_origin_age_seconds=300):
+    def issue_batch(self, items, max_origin_age_seconds=300, *, once_per_run=False):
         """Atomically register models, snapshots, and all forecasts in one transaction."""
         if not items:
             return []
@@ -202,6 +207,19 @@ class ForecastLedger:
 
         with self.db:
             self.db.execute('BEGIN IMMEDIATE')
+            if once_per_run:
+                runs = {row['run_id'] for _, _, row in prepared}
+                identities = [(row['model_version'], row['horizon']) for _, _, row in prepared]
+                if len(runs) != 1 or len(set(identities)) != len(identities):
+                    raise ValueError('One immutable batch requires a single run and distinct model targets')
+                existing = self.db.execute(
+                    'SELECT * FROM forecasts WHERE run_id=? ORDER BY id', (next(iter(runs)),)
+                ).fetchall()
+                if existing:
+                    by_identity = {(r['model_version'], r['horizon']): r for r in existing}
+                    if len(existing) != len(identities) or set(by_identity) != set(identities):
+                        raise ValueError('Incomplete or conflicting immutable run')
+                    return [(by_identity[key]['id'], by_identity[key]['snapshot_id']) for key in identities]
             previous_row = self.db.execute('SELECT record_hash FROM forecasts ORDER BY id DESC LIMIT 1').fetchone()
             previous_hash = previous_row[0] if previous_row else None
             out = []
@@ -274,9 +292,17 @@ class ForecastLedger:
         a reviewed attestation, not inferred from observed gaps or a calendar.
         """
         f=self.db.execute('SELECT * FROM forecasts WHERE id=?',(forecast_id,)).fetchone()
+        from .live_score import VERSION
+
         status='awaiting_verified_complete_coverage';chosen=None
-        if f and f['status']=='issued' and coverage.get('certified') is True and coverage.get('evidence_url') and coverage.get('from') and coverage.get('through'):
-            start=utc_timestamp(coverage['from']);through=utc_timestamp(coverage['through']);spec=json.loads(f['target_json'])
+        spec = json.loads(f['target_json']) if f else {}
+        abstained = (f and f['status']=='abstained' and f['base_price'] is not None
+                     and spec.get('score_protocol', {}).get('version') == VERSION)
+        details = dict(coverage)
+        if abstained:
+            details['channel'] = 'official_outcome_for_abstention'
+        if f and (f['status']=='issued' or abstained) and coverage.get('certified') is True and coverage.get('evidence_url') and coverage.get('from') and coverage.get('through'):
+            start=utc_timestamp(coverage['from']);through=utc_timestamp(coverage['through'])
             if pd_time(through)>pd_time(now()):raise ValueError('Complete-coverage attestation cannot extend into the future')
             if pd_time(start)<=pd_time(f['origin'])<pd_time(through):
                 lower = pd_time(f['origin'])
@@ -284,22 +310,35 @@ class ForecastLedger:
                 chosen, status = select_event(rows, spec, lower, pd_time(through))
                 if chosen is not None:
                     publication, _ = event_clocks(chosen)
-                    if (spec['kind'] == 'decision' and f['mode'].startswith('prospective')
+                    versioned = spec.get('score_protocol', {}).get('version') == VERSION
+                    if versioned and len({row['price'] for row in rows
+                            if row['verification_status']=='document_verified' and row['decision_key']==chosen['decision_key']}) > 1:
+                        status = 'conflicting_official_editions'
+                    elif (spec['kind'] == 'decision' and f['mode'].startswith('prospective')
                             and not publication.after(pd_time(f['created_at']))):
                         status = 'target_publication_not_proven_after_creation'
                     elif (spec['kind'] == 'calendar' and publication.by(lower)
                             and chosen['price'] != f['base_price']):
                         status = 'base_anchor_disagrees_requires_review'
-                    elif 'base_decision_key' in spec:
+                    elif 'base_decision_key' in spec or abstained:
                         anchor, _ = select_event(rows, {'kind': 'calendar', 'endpoint': f['origin']}, lower, lower)
-                        if (anchor is None or anchor['decision_key'] != spec['base_decision_key']
-                                or anchor['price'] != f['base_price']):
+                        if anchor is None or anchor['price'] != f['base_price'] or (
+                                'base_decision_key' in spec and anchor['decision_key'] != spec['base_decision_key']) or (
+                                abstained and json.loads(anchor['payload_json']).get('source_date') != spec.get('base_source_date')):
                             status = 'base_anchor_disagrees_requires_review'
+                    if status == 'matched_verified_outcome':
+                        if abstained:
+                            details['outcome_id'] = chosen['id']
                         else:
                             self._score(forecast_id, chosen['id'], 'official_match')
-                    else:
-                        self._score(forecast_id, chosen['id'], 'official_match')
-        with self.db:self.db.execute('INSERT INTO match_attempts(created_at,forecast_id,status,details_json) VALUES (?,?,?,?)',(now(),forecast_id,status,canonical(coverage)))
+        payload = canonical(details)
+        if abstained:
+            previous = self.db.execute("""SELECT status, details_json FROM match_attempts WHERE forecast_id=?
+                AND json_extract(details_json,'$.channel')='official_outcome_for_abstention' ORDER BY id DESC LIMIT 1""",
+                (forecast_id,)).fetchone()
+            if previous and tuple(previous) == (status, payload):
+                return status
+        with self.db:self.db.execute('INSERT INTO match_attempts(created_at,forecast_id,status,details_json) VALUES (?,?,?,?)',(now(),forecast_id,status,payload))
         return status
 
     def integrity(self):

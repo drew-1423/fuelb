@@ -7,9 +7,10 @@ import numpy as np
 import pandas as pd
 from lebanon_fuel.market.store import MarketStore
 from lebanon_fuel.forecasting.data import MarketFeatures,BEIRUT
-from lebanon_fuel.forecasting.pipeline import load_bundle,dump,digest
+from lebanon_fuel.forecasting.live import captured_vintage
+from lebanon_fuel.forecasting.pipeline import load_frozen_bundle,dump,digest
 from .metrics import score
-from .policy import gate
+from .policy import RISK_FLAGS, gate
 from .ledger import ForecastLedger,now
 
 
@@ -34,7 +35,7 @@ def run(root):
     snapshots=pd.read_csv(root/'data/exports/forecasting/origin_features.csv');sensitivity=[]
     for regime in ['pre_crisis','recent_pre_fiscal']:
         for horizon in protocol['selection_horizons']:
-            bundle=load_bundle(root/'data/models/part5'/regime/horizon)
+            bundle=load_frozen_bundle(root,root/'data/models/part5'/regime/horizon)
             original=snapshots[(snapshots.regime==regime)&(pd.to_datetime(snapshots.origin,utc=True)==pd.Timestamp(bundle['fit_cutoff']))].copy();original['horizon']=horizon
             at=datetime.fromisoformat(original.origin.iloc[0])
             for shock in protocol['stress']['synthetic_shocks']+[None]:
@@ -64,7 +65,8 @@ def run(root):
     anchor={'official_verified':True,'known_at':before,'effective_at':before}
     current_market={'brent_spot':{'value':100,'available_at':before,'observation_date':(at-timedelta(days=1)).date().isoformat(),'vintage_certified':True}}
     model={'approved':True,'supported_regimes':['fixture'],'required_market':['brent_spot'],'intervals_validated':False,'probabilities_validated':False}
-    context={'regime':'fixture','complete_decision_coverage':True,'maximum_market_age_days':21};controls=[]
+    context={'regime':'fixture','complete_decision_coverage':True,'maximum_market_age_days':21,
+             **dict.fromkeys(RISK_FLAGS, False)};controls=[]
     for scenario in ['control','missing_market','stale_market','future_input','fx_disruption','tax_change','government_intervention','input_out_of_support','wrong_regime','unverified_anchor']:
         a=deepcopy(anchor);m=deepcopy(current_market);c=deepcopy(context)
         if scenario=='missing_market':m={}
@@ -81,10 +83,10 @@ def run(root):
     latest=max((r for r in records if r['price_lbp_20l'] is not None),key=lambda r:r['source_date'])
     real_market={}
     for sid in ['brent_spot','nyh_gasoline']:
-        h=store.history(sid,origin,'strict')
+        h=store.history(sid,origin,'captured')
         if h:
             r=h[-1];real_market[sid]={k:r[k] for k in ['id','capture_id','value','unit','observation_date','available_at','source_url']}
-            real_market[sid]['vintage_certified']=True  # Actual captured edition is known now; no historical-original claim.
+            real_market[sid]['vintage_certified']=captured_vintage(r, at)
     store.close()
     real_anchor=dict(price=latest['price_lbp_20l'],source_date=latest['source_date'],revision_id=latest['revision_id'],
         official_verified=latest['verification_status']=='document_verified',known_at=latest['retrieved_at'],effective_at=None)
