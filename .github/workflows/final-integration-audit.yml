@@ -1,0 +1,36 @@
+name: FuelB isolated integration audit
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  replay:
+    if: github.head_ref == 'codex/fuelb-final-integration-audit'
+    runs-on: ubuntu-latest
+    env:
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: bb29746b02291a8cf2cc345eb9758dc0bcc4b488
+          path: audit-main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.12'
+      - name: Install isolated runner dependencies
+        run: python -m pip install -r requirements.txt 'pytest>=8,<10'
+      - name: Run offline Python and widget suites
+        env:
+          PYTHONPATH: src
+        run: |
+          python -m pytest -q -m 'not published_snapshot' Tests/fuel research/prospective_shadow/test_competition.py research/prospective_shadow/test_prospective.py
+          node --test Tests/widget/FuelB95.test.cjs
+      - name: Replay frozen models and verify ledger continuity
+        run: |
+          python scripts/final_integration_audit.py verify audit-main
