@@ -8,7 +8,7 @@ import re
 from bs4 import BeautifulSoup
 from openpyxl import load_workbook
 
-from lebanon_fuel.domain import Observation, UNIT
+from lebanon_fuel.domain import Observation, UNIT, ministry_columns
 
 IPT_URL="https://www.iptgroup.com.lb/ipt/en/our-stations/fuel-prices"
 MINISTRY_URL="https://energyandwater.gov.lb/ar/prices"
@@ -108,22 +108,25 @@ def arabic_date(text):
 def parse_ministry(html, source_url=MINISTRY_URL):
     doc=soup(html)
     table=doc.select_one('table')
-    if not table or not all(x in table.get_text() for x in ('95','98','20')) and not (table and 'أوكتان' in table.get_text()):
+    if not table:
         raise ValueError("Ministry table schema missing")
     headers=[th.get_text(' ',strip=True) for th in table.select('thead th')]
-    if not headers or not any('95' in h for h in headers):
-        raise ValueError("Ministry 95-octane header absent")
-    price_col=next(i for i,h in enumerate(headers) if '95' in h)
+    date_col, decision_col, price_col = ministry_columns(headers)
     for i,tr in enumerate(table.select('tbody tr'),1):
         cells=tr.find_all('td',recursive=False)
-        if len(cells)!=len(headers):
-            raise ValueError("Ministry table column alignment changed")
         text=[c.get_text(' ',strip=True) for c in cells]
         links=[urljoin(source_url,a['href']) for a in tr.select('a[href]')]
+        raw = {'cells':text,'headers':headers,'links':links,'html':str(tr)}
+        if (len(cells) != len(headers) or any(cell.get('colspan', '1') != '1' or cell.get('rowspan', '1') != '1'
+                                                for cell in cells)):
+            yield Observation('ministry', None, None, source_url, raw, str(i),
+                              date_role='decision_date', issues=['invalid_ministry_cells'])
+            continue
         issues=[]
-        try: day=arabic_date(text[0])
+        try: day=arabic_date(text[date_col])
         except ValueError: day=None;issues.append('source_date_invalid')
-        yield Observation('ministry',day,text[price_col],source_url,{'cells':text,'headers':headers,'links':links,'html':str(tr)},str(i),date_role='decision_date',decision_number=text[1] or None,issues=issues)
+        yield Observation('ministry',day,text[price_col],source_url,raw,str(i),
+                          date_role='decision_date',decision_number=text[decision_col] or None,issues=issues)
 
 
 def collect_ministry(client, start, end):

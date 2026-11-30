@@ -11,7 +11,7 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'src'))
 from lebanon_fuel.storage.baseline import historical_database
 from lebanon_fuel.automation.release import verify_frozen
-from lebanon_fuel.forecasting.pipeline import load_bundle,preview
+from lebanon_fuel.forecasting.pipeline import load_frozen_bundle,preview
 
 
 def digest(path):return sha256(Path(path).read_bytes()).hexdigest()
@@ -69,7 +69,7 @@ def run():
     for path in sorted((root/'data/models/part5'/manifest['effective_config']['regimes'][0]['id']).glob('*/manifest.json')):
         meta=json.loads(path.read_text())
         for name,h in meta['files'].items():assert digest(path.parent/name)==h
-        bundle=load_bundle(path.parent);cut=pd.Timestamp(bundle['fit_cutoff'])
+        bundle=load_frozen_bundle(root,path.parent);cut=pd.Timestamp(bundle['fit_cutoff'])
         assert pd.Timestamp(bundle['training_maximum_label_end'])<cut
         ensemble=bundle['ensemble'];assert abs(sum(ensemble['weights'].values())-1)<1e-10
         if ensemble.get('maximum_label_end'):assert pd.Timestamp(ensemble['maximum_label_end'])<cut

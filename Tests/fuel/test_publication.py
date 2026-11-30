@@ -1,4 +1,5 @@
 from contextlib import closing
+from datetime import datetime, timezone
 import json
 import shutil
 import sqlite3
@@ -69,7 +70,10 @@ def test_oversized_refresh_roundtrip_and_git_guard(tmp_path, monkeypatch):
 def test_publication_requires_widget_from_same_successful_run(tmp_path):
     operations = tmp_path / "reports/operations"
     operations.mkdir(parents=True)
-    check = {"anchor": {"price_lbp_20l": 2291000}, "origin": "2026-11-23T12:00:00Z"}
+    config = tmp_path / "config"
+    config.mkdir()
+    (config / "project.toml").write_text("[forecasting]\nenabled = true\n")
+    check = {"forecasting_enabled": True, "anchor": {"price_lbp_20l": 2291000}, "origin": "2026-11-23T12:00:00Z"}
     (operations / "current_forecast_check.json").write_text(json.dumps(check))
     (operations / "latest_run.json").write_text(json.dumps({"steps": [
         {"name": "refresh_forecast_decision", "status": "success", "result": check},
@@ -80,6 +84,34 @@ def test_publication_requires_widget_from_same_successful_run(tmp_path):
     with pytest.raises(ValueError, match="do not match"):
         publish.check_refresh_output(tmp_path)
 
+
+def test_disabled_publication_requires_a_complete_point_free_batch(tmp_path):
+    operations = tmp_path / "reports/operations"
+    operations.mkdir(parents=True)
+    config = tmp_path / "config"
+    config.mkdir()
+    (config / "project.toml").write_text("[forecasting]\nenabled = false\n")
+    check = dict(forecasting_enabled=False, status="abstain", origin="2026-11-23T12:00:00Z",
+                 anchor={"price_lbp_20l": 2291000},
+                 forecasts=[dict(horizon=h, status="abstain", predicted_price=None) for h in publish.HORIZONS])
+
+    def write():
+        (operations / "current_forecast_check.json").write_text(json.dumps(check))
+        (operations / "latest_run.json").write_text(json.dumps({"steps": [
+            {"name": "refresh_forecast_decision", "status": "success", "result": check},
+        ]}))
+        (tmp_path / publish.WIDGET).write_text(json.dumps(publish.widget_snapshot(check)))
+
+    write()
+    publish.check_refresh_output(tmp_path)
+    check["forecasts"][0]["predicted_change"] = 0.0
+    write()
+    with pytest.raises(ValueError, match="abstain across all horizons"):
+        publish.check_refresh_output(tmp_path)
+    check["forecasting_enabled"] = True
+    write()
+    with pytest.raises(ValueError, match="forecasting switch"):
+        publish.check_refresh_output(tmp_path)
 
 
 def test_publication_gate_requires_successful_collection_and_audit():
@@ -154,22 +186,30 @@ def test_dashboard_cache_keeps_matching_reports_and_previous_verified_release(tm
         for name in dashboard.REPORTS:
             path = root / name
             path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(json.dumps([id_, None, 0] if name == publish.WIDGET else {"release": id_}))
+            origin = datetime(2026, 11, 24, 0, 0, id_, tzinfo=timezone.utc)
+            check = dict(origin=origin.isoformat(), anchor={"price_lbp_20l": id_})
+            value = {publish.WIDGET: [id_, None, round(origin.timestamp())],
+                     dashboard.FORECAST_CHECK: check,
+                     dashboard.LATEST_RUN: {"steps": [
+                         dict(name="refresh_forecast_decision", status="success", result=check)]}}.get(name, {"release": id_})
+            path.write_text(json.dumps(value))
         capture = root / "data/raw/ipt/source.html"
         capture.parent.mkdir(parents=True, exist_ok=True)
         capture.write_bytes(b"source receipt")
         assets = tmp_path / str(id_)
         manifest = publish.assemble(root, assets, dashboard.REPOSITORY, f"fuel-storage-{id_}-1")
-        snapshots.append(dashboard.publication_record(json.dumps(manifest).encode()))
+        (root / publish.POINTER).write_text(json.dumps(manifest))
+        snapshots.append(dashboard.repository_publication(root))
         monkeypatch.setattr(publish, "download", lambda url, dest: shutil.copyfile(assets / url.rsplit("/", 1)[-1], dest))
         if id_ == 1:
             first = dashboard.restore(root, snapshots[0])
-            assert dashboard.verified_widget(first / publish.WIDGET, snapshots[0]) == (1, None, 0)
+            assert dashboard.verified_widget(first / publish.WIDGET, snapshots[0]) == (1, None, 1795478401)
         else:
             (root / publish.WIDGET).write_text("[999,null,0]")
             with pytest.raises(ValueError, match="summary checksum"):
                 dashboard.restore(root, snapshots[1])
             assert not dashboard.ready(dashboard.cache_dir(root) / snapshots[1]["identity"])
-            assert dashboard.previous_snapshot(root, before=snapshots[1]["created_at"]) == (first, snapshots[0])
+            previous, record = dashboard.previous_snapshot(root, before=snapshots[1]["created_at"])
+            assert previous == first and record["identity"] == snapshots[0]["identity"]
             with closing(sqlite3.connect(first / publish.DATABASES[0])) as db:
                 assert db.execute("SELECT price FROM history").fetchall() == [(1,)]

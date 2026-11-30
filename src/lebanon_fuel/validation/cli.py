@@ -35,7 +35,7 @@ def main():
             result = handlers[args.command](args.root, args.manifest)
     else:
         from .ledger import ForecastLedger
-        s=ForecastLedger(args.root/'data/forecast_ledger.sqlite');result=s.integrity();s.close()
+        s=ForecastLedger(args.root/'data/forecast_ledger.sqlite', readonly=True);result=s.integrity();s.close()
     print(json.dumps(result,indent=2))
 
 

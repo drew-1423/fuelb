@@ -239,20 +239,18 @@ def test_exact_sign_probabilities_normalize_and_distinguish_zero():
 
 
 @pytest.mark.parametrize('family',['A_no_change','A_mean','A_median','B_structural_proxy','C_ridge','C_distributed','D_sarimax','E_lightgbm','F_catboost','G_hybrid'])
-def test_actual_historical_model_fit_predict_roundtrip(family,tmp_path):
+def test_actual_historical_model_fit_predict_roundtrip(family,tmp_path,frozen_design):
     """Real downloaded observations, no sample count inferred from synthetic fixtures."""
-    path=ROOT/'data/exports/forecasting/development_design.csv'
-    if not path.exists():pytest.skip('Run fuel-forecast build to create actual-data integration fixture')
-    data=pd.read_csv(path);g=data[(data.regime=='pre_crisis')&(data.horizon=='decision_1')].sort_values('origin')
+    data=pd.read_csv(frozen_design);g=data[(data.regime=='pre_crisis')&(data.horizon=='decision_1')].sort_values('origin')
     test=g.tail(1);train=mature_training(g,test.origin.iloc[0])
     model=fit_model(family,train,CONFIG);p=model.predict(test)
     assert len(p)==1 and np.isfinite(p).all()
     direction=fit_direction(train)
     bundle=dict(models={family:model},direction=direction,ensemble={'weights':{family:1.}},calibrations={})
-    save_bundle(tmp_path,bundle);loaded=load_bundle(tmp_path)
+    expected=save_bundle(tmp_path,bundle);loaded=load_bundle(tmp_path,expected_sha256=expected)
     np.testing.assert_allclose(p,loaded['models'][family].predict(test))
     (tmp_path/'bundle.joblib').write_bytes(b'altered')
-    with pytest.raises(ValueError):load_bundle(tmp_path)
+    with pytest.raises(ValueError):load_bundle(tmp_path,expected_sha256=expected)
 
 
 def test_completed_artifacts_have_no_future_fit_labels():
@@ -377,3 +375,14 @@ def test_forecast_uncertainty_is_model_specific_and_interval_kind_is_preserved()
     assert rows.loc['A_no_change','p_no_change']==rows.loc['A_no_change','p_unchanged_price']
     assert rows.loc['A_no_change','calibration_ovx_regime']=='Stress'
     assert rows.loc['A_no_change','ovx_regime_conditioning']=='regime_conditioned_matured_oof'
+
+
+def test_bundle_and_adjacent_manifest_cannot_replace_trusted_pin(tmp_path, monkeypatch):
+    from hashlib import sha256
+    from lebanon_fuel.forecasting import pipeline
+    benign = b"a different research artifact"
+    (tmp_path / "bundle.joblib").write_bytes(benign)
+    (tmp_path / "manifest.json").write_text(json.dumps({"files": {"bundle.joblib": sha256(benign).hexdigest()}}))
+    monkeypatch.setattr(pipeline.joblib, "load", lambda *_: pytest.fail("Untrusted bytes reached joblib"))
+    with pytest.raises(ValueError, match="artifact digest mismatch"):
+        pipeline.load_bundle(tmp_path, expected_sha256="0"*64)

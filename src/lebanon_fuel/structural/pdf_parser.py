@@ -40,14 +40,15 @@ ARABIC_MONTHS = {
 }
 
 PRODUCT_PATTERNS = {
-    "gasoline_95": r"بنزين\s*95\s*أوكتان\s+(\d+)\s+(\d+)\s+(\d+)",
-    "gasoline_98": r"بنزين\s*98\s*أوكتان\s+(\d+)\s+(\d+)\s+(\d+)",
-    "kerosene": r"كـ?از\s+(\d+)\s+(\d+)\s+(\d+)",
-    "gasoil": r"مـ?ازوت\s+(\d+)\s+(\d+)\s+(\d+)",
-    "diesel": r"ديـ?زل\s*أويـ?ل\s+(\d+)\s+(\d+)\s+(\d+)",
-    "lpg_10kg": r"غـ?از\s*سائـ?ل\s*/\s*قـ?ارورة\s*10\s*كلـ?غ\s+(\d+)\s+(\d+)\s+(\d+)",
-    "lpg_12_5kg": r"غـ?از\s*سائـ?ل\s*/\s*قـ?ارورة\s*12\.5\s*كلغ\s+(\d+)\s+(\d+)\s+(\d+)",
+    "gasoline_95": r"بنزين\s*95\s*أوكتان",
+    "gasoline_98": r"بنزين\s*98\s*أوكتان",
+    "kerosene": r"كـ?از",
+    "gasoil": r"مـ?ازوت",
+    "diesel": r"ديـ?زل\s*أويـ?ل",
+    "lpg_10kg": r"غـ?از\s*سائـ?ل\s*/\s*قـ?ارورة\s*10\s*كلـ?غ",
+    "lpg_12_5kg": r"غـ?از\s*سائـ?ل\s*/\s*قـ?ارورة\s*12\.5\s*كلغ",
 }
+AMOUNT = r"(\d{1,3}(?:,\d{3})+|\d+)(?![\d,.])"
 
 
 def normalize_arabic(text: str) -> str:
@@ -151,12 +152,20 @@ def extract_pdf_content(pdf_path: Path) -> Dict[str, Any]:
 
 def parse_decree_table(text: str) -> Dict[str, Any]:
     """Parse tabular fuel pricing figures from raw Arabic text."""
-    norm_text = normalize_arabic(text)
+    norm_text = "".join(str(int(c)) if c.isdecimal() else c for c in normalize_arabic(text))
+    norm_text = norm_text.replace("٬", ",")
     products = {}
-    for product_key, pattern in PRODUCT_PATTERNS.items():
-        m = re.search(pattern, norm_text)
-        if m:
-            pretax, tax, total = map(int, m.groups())
+    for product_key, label in PRODUCT_PATTERNS.items():
+        pattern = label + (r"\s+" + AMOUNT) * 3
+        candidates = set()
+        for match in re.finditer(pattern, norm_text):
+            first, tax, last = (int(value.replace(",", "")) for value in match.groups())
+            orientations = {(first, tax, last), (last, tax, first)}
+            # A unique accounting identity can disambiguate the two extraction directions.
+            candidates.update((base, charge, total) for base, charge, total in orientations
+                              if 0 < base <= total and abs(base + charge - total) <= 10)
+        if len(candidates) == 1:
+            (pretax, tax, total), = candidates
             sum_check = pretax + tax
             diff = abs(sum_check - total)
             products[product_key] = {

@@ -28,12 +28,54 @@ def evidence(root, ledger):
 
 
 @st.cache_data(ttl=60, max_entries=24, show_spinner=False)
-def score_report(root, ledger, horizon, version):
-    policy = protocol(root)
+def score_report(root, ledger, horizon, version, *, legacy=False):
+    at = datetime.now(timezone.utc)
+    policy = protocol(root, None if legacy else at)
     if policy:
         with _read(ledger) as db:
-            return report(db, policy, datetime.now(timezone.utc), horizon=horizon)
+            return report(db, policy, at, horizon=horizon)
     return None
+
+
+def _legacy_score_table(comparisons):
+    evidence = {"official_match": "Prospective official", "provisional_match": "Prospective supplier agreement"}
+    st.dataframe(pd.DataFrame([{
+        "Horizon": row["horizon"], "Evidence": evidence[row["evidence"]],
+        "Compared with": row["comparison"], "Model": row["model"], "Outcomes": row["n"],
+        "First target": row["first_target"], "Last target": row["last_target"],
+        "MAE · LBP / 20 L": round(row["mae"]), "RMSE · LBP / 20 L": round(row["rmse"]),
+        "Mean error · LBP / 20 L": round(row["bias"]),
+        "Direction hits": f"{row['direction_hits']} of {row['n']}",
+    } for row in comparisons]), hide_index=True, width="stretch")
+
+
+def _prospective_score_tables(cohorts):
+    evidence = {"official_match": "Certified official", "provisional_match": "Provisional supplier agreement"}
+    for cohort in cohorts:
+        st.markdown(f"**{evidence[cohort['evidence']]} · {cohort['horizon']}**")
+        st.caption(f"{cohort['anchor_cohort'].replace('_',' ').capitalize()} · "
+                   f"{cohort['distinct_outcomes']} distinct outcomes · "
+                   f"Origins {beirut_time(cohort['first_origin'])} to {beirut_time(cohort['last_origin'])}. "
+                   "Coverage uses all selected issuances in this starting-price cohort.")
+        st.dataframe([{
+            "Model": model["model"], "Version": model["model_version"],
+            "Attempted": model["attempted"], "Issued": model["issued"], "Abstained": model["abstained"],
+            "Issuance coverage": model["coverage"], "Abstention rate": model["abstention_rate"],
+            "Scored outcomes": model["n"], "First target": model["first_target"], "Last target": model["last_target"],
+            "MAE · LBP / 20 L": model["mae"], "RMSE · LBP / 20 L": model["rmse"],
+            "Median absolute error · LBP / 20 L": model["median_absolute_error"],
+            "Signed bias · LBP / 20 L": model["bias"], "Direction accuracy": model["direction_accuracy"],
+        } for model in cohort["models"].values()], hide_index=True, width="stretch")
+        if any(row["n"] for row in cohort["comparisons"].values()):
+            st.caption(f"{cohort['common_origins']['n']} settled origins have predictions from all models in this cohort.")
+            st.dataframe([{
+                "Model": row["model"], "Version": row["model_version"], "Persistence version": row["reference_version"],
+                "Paired outcomes": row["n"], "First target": row["candidate"]["first_target"],
+                "Last target": row["candidate"]["last_target"], "Model MAE · LBP / 20 L": row["candidate"]["mae"],
+                "Persistence MAE · LBP / 20 L": row["reference"]["mae"],
+                "Relative MAE improvement": row["relative_mae_improvement"],
+                "Mean paired absolute-loss difference · LBP / 20 L": row["mean_paired_absolute_loss_difference"],
+            } for row in cohort["comparisons"].values()], hide_index=True, width="stretch")
 
 
 def performance(root, ledger):
@@ -52,15 +94,25 @@ def performance(root, ledger):
         names = {"selected": "Selected", "matched": "Matched", "pending": "Pending",
                  "expired": "Expired", "disputed": "Disputed", "coverage_gap": "Coverage gap",
                  "missed_entry": "Missed cutoff", "awaiting_eligible": "Awaiting eligible batch",
-                 "duplicate_target": "Repeated actual date"}
+                 "duplicate_target": "Repeated outcome", "abstained": "Abstained"}
         st.caption(" · ".join(f"{label} {score['counts'].get(key, 0)}" for key, label in names.items()))
-        if score["comparisons"]:
-            st.dataframe(pd.DataFrame([{
-                "Compared with": r["comparison"], "Model": r["model"], "Outcomes": r["n"],
-                "MAE · LBP / 20 L": round(r["mae"]), "RMSE · LBP / 20 L": round(r["rmse"]),
-                "Mean error · LBP / 20 L": round(r["bias"]),
-                "Direction hits": f"{r['direction_hits']} of {r['n']}",
-            } for r in score["comparisons"]]), hide_index=True, width="stretch")
+        if "cohorts" in score:
+            _prospective_score_tables(score["cohorts"])
+            if not score["cohorts"]:
+                st.caption("Awaiting the first issuance under this protocol.")
+            try:
+                earlier = score_report(root, ledger, labels[label], file_version(ledger), legacy=True)
+            except (OSError, sqlite3.Error, KeyError, ValueError):
+                earlier = None
+            if earlier:
+                with st.expander(f"Historical protocol {earlier['version']}"):
+                    st.caption("First eligible numerical Hybrid issuance. Last change repeats one recorded price change.")
+                    if earlier["comparisons"]:
+                        _legacy_score_table(earlier["comparisons"])
+                    else:
+                        st.caption("No matched outcomes under this protocol.")
+        elif score["comparisons"]:
+            _legacy_score_table(score["comparisons"])
         else:
             st.caption("No matched outcomes under the fixed protocol yet.")
         if score["entries"]:
@@ -71,7 +123,7 @@ def performance(root, ledger):
     if view is None:
         return
     st.caption(f"{view['issued']} of {view['complete']} complete refreshes issued a next-update Hybrid estimate. "
-               "Repeated refreshes can target the same update.")
+               "Repeated refreshes can target the same update. This historical review used the latest eligible issuance.")
     for kind, title in (("official_match", "Official outcomes"), ("provisional_match", "Provisional supplier outcomes")):
         sample = [row for row in view["cases"] if row["kind"] == kind]
         st.markdown(f"**{title}**")
@@ -86,7 +138,7 @@ def performance(root, ledger):
                 continue
             calls = direction_class([r["predicted_change"] for r in matches])
             actual = direction_class([r["actual"] - r["base"] for r in matches])
-            rows.append({"Starting price evidence": label, "Updates": len(matches),
+            rows.append({"Horizon": "decision_1", "Model": "Hybrid", "Starting price evidence": label, "Updates": len(matches),
                          "First target": min(r['day'] for r in matches), "Last target": max(r['day'] for r in matches),
                          "Average miss · LBP / 20 L": round(mean(abs(r["actual"]-r["forecast"]) for r in matches)),
                          "Direction calls right": f"{int((calls == actual).sum())} of {len(matches)}"})

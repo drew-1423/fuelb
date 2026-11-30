@@ -9,7 +9,7 @@ on:
         description: Source to refresh
         type: choice
         default: all
-        options: [all, ipt, totalenergies, ministry, taqtek, thefuelprice, eia, ec, fed]
+        options: [all, ipt, totalenergies, ministry, taqtek, thefuelprice, eia, ec, fed, fred]
 
 permissions:
   contents: write
@@ -24,6 +24,7 @@ jobs:
     env:
       PYTHONPATH: src
       LEBANON_FUEL_LOCAL_STORAGE: "1"
+      FUELB_OVX_REDISTRIBUTION_AUTHORIZED: ${{ vars.FUELB_OVX_REDISTRIBUTION_AUTHORIZED }}
       STORAGE_TAG: fuel-storage-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
       - name: Checkout repository
@@ -89,12 +90,14 @@ jobs:
           python -m lebanon_fuel.automation.publication check-staged
 
       - name: Store and verify data before publication
+        id: candidate
         env:
           GH_TOKEN: ${{ github.token }}
         if: steps.publication_gate.outcome == 'success'
         run: |
-          gh release create "$STORAGE_TAG" --target "$(git rev-parse HEAD)" --latest=false \
-            --title "Fuel data $STORAGE_TAG" --notes "Checksummed SQLite backups and source captures."
+          gh release create "$STORAGE_TAG" --target "$(git rev-parse HEAD)" --latest=false --prerelease \
+            --title "Fuel data candidate $STORAGE_TAG" \
+            --notes "Candidate from workflow run $GITHUB_RUN_ID (attempt $GITHUB_RUN_ATTEMPT). Canonical status follows the published_storage.json Git pointer. Preserve for failed-run evidence until reviewed."
           for file in "$RUNNER_TEMP"/fuel-storage/*.part "$RUNNER_TEMP"/fuel-storage/manifest.json; do
             for attempt in 1 2 3; do
               if gh release upload "$STORAGE_TAG" "$file"; then break; fi
@@ -108,6 +111,7 @@ jobs:
 
       - name: Check cumulative release storage
         if: steps.publication_gate.outcome == 'success'
+        continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -118,6 +122,7 @@ jobs:
           fi
 
       - name: Publish dashboard manifest and widget together
+        id: publish
         if: steps.publication_gate.outcome == 'success'
         run: |
           git config user.name "github-actions[bot]"
@@ -134,6 +139,19 @@ jobs:
             sleep "$((attempt * 3))"
           done
           python -m lebanon_fuel.automation.publication verify-widget --commit "$(git rev-parse HEAD)"
+
+      - name: Mark the verified candidate as published
+        if: steps.publish.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release edit "$STORAGE_TAG" --prerelease=false --latest=false --title "Fuel data $STORAGE_TAG"
+
+      - name: Record candidates needing publication review
+        if: always() && steps.candidate.outcome != 'skipped' && steps.publish.outcome != 'success'
+        run: |
+          echo "::warning::Publication did not complete. Inspect the canonical Git pointer before using $STORAGE_TAG."
+          printf '%s\n' "Candidate: [${STORAGE_TAG}](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/releases/tag/${STORAGE_TAG})" \
+            "Publication did not complete. The Git manifest determines whether the candidate was referenced. Review the release and preserved workflow evidence before any retention decision." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Preserve failed refresh evidence
         if: always() && (failure() || steps.collect.outcome == 'failure' || steps.audit.outcome == 'failure')

@@ -10,6 +10,7 @@ import pandas as pd
 from bs4 import BeautifulSoup
 
 from lebanon_fuel.dashboard.data import anchors, market_and_prices
+from lebanon_fuel.domain import BEIRUT, utc_timestamp
 from lebanon_fuel.market.catalog import SERIES
 from lebanon_fuel.storage.baseline import BASELINE_CONFIG
 from lebanon_fuel.validation.decision_tracking import protocol_start
@@ -106,7 +107,11 @@ def policy_headlines(root, db_path):
             AND url='https://energyandwater.gov.lb/ar/prices' AND http_status=200 ORDER BY id DESC LIMIT 1""").fetchone()
     if not row:
         return {"status": "unavailable", "items": []}
-    soup = BeautifulSoup((root / row[0]).read_bytes(), "html.parser", from_encoding="utf-8")
+    try:
+        raw = (root / row[0]).read_bytes()
+    except OSError:
+        return {"status": "capture_unavailable", "items": [], "retrieved_at": row[1]}
+    soup = BeautifulSoup(raw, "html.parser", from_encoding="utf-8")
     words = ("محروقات", "بنزين", "رسوم", "رسم", "ضريب", "نفط", "fuel", "tax", "gasoline")
     items = sorted({(a.get("href", ""), a.get_text(" ", strip=True)) for a in soup.select("a[href]")
                     if "/details/" in a["href"] and any(w in a.get_text(" ", strip=True).lower() for w in words)})
@@ -115,11 +120,23 @@ def policy_headlines(root, db_path):
                 note="Changes require original-document review. This is not complete policy surveillance.")
 
 
+def read_review(path):
+    try:
+        raw = path.read_bytes()
+    except OSError:
+        return {}, None
+    try:
+        parsed = json.loads(raw)
+    except (ValueError, UnicodeError):
+        parsed = None
+    return parsed if isinstance(parsed, dict) else {}, sha256(raw).hexdigest()
+
+
 def build(root, settings, operations, previous=None):
     cfg = settings
     db_path = root / cfg["storage"]["database"]
-    snap = market_and_prices(root, db_path)
     at = now()
+    snap = market_and_prices(root, db_path, at=at)
     limits = operations["monitoring"]
     prices = snap["prices"]
     latest, _ = anchors(prices)
@@ -133,7 +150,11 @@ def build(root, settings, operations, previous=None):
     if previous:
         if conflicts > previous.get("data_quality", {}).get("conflict_dates", 0):
             alerts.append(alert("quality_deterioration", "The number of unresolved source conflicts increased."))
-    if not latest or (at.date() - datetime.fromisoformat(latest["source_date"]).date()).days > limits["verified_anchor_maximum_age_days"]:
+    try:
+        age = (at.astimezone(BEIRUT).date() - datetime.fromisoformat(latest["source_date"]).date()).days
+    except (TypeError, KeyError, ValueError):
+        age = None
+    if age is None or not 0 <= age <= limits["verified_anchor_maximum_age_days"]:
         alerts.append(alert("stale_verified_anchor", "The latest corroborated price is too old for a current-price assumption."))
     for row in snap["runs"].itertuples():
         if row.status != "success":
@@ -144,10 +165,14 @@ def build(root, settings, operations, previous=None):
         if abs(row.get("return_7_calendar_days") or 0) >= limits["weekly_market_move_review"]:
             alerts.append(alert("unusual_market_move", f"{sid}: absolute seven-day move exceeds the configured review threshold."))
     policy_path = root / "config/policy_review.json"
-    policy = json.loads(policy_path.read_text())
-    policy_hash = sha256(policy_path.read_bytes()).hexdigest()
-    reviewed = datetime.fromisoformat(policy["reviewed_at"]) if policy.get("reviewed_at") else None
-    valid_review = (reviewed is not None and reviewed.utcoffset() is not None and reviewed <= at and
+    policy, policy_hash = read_review(policy_path)
+    if policy_hash and not policy:
+        alerts.append(alert("policy_review_unreadable", "The policy review is empty or is not a valid JSON object."))
+    try:
+        reviewed = datetime.fromisoformat(utc_timestamp(policy.get("reviewed_at")))
+    except ValueError:
+        reviewed = None
+    valid_review = (reviewed is not None and reviewed <= at and
                     (at - reviewed).days <= limits["policy_review_maximum_age_days"] and
                     policy.get("status") == "reviewed" and policy.get("reviewer") and policy.get("evidence_urls"))
     if not valid_review:
@@ -155,6 +180,8 @@ def build(root, settings, operations, previous=None):
     if previous and previous.get("policy_review_sha256") != policy_hash:
         alerts.append(alert("policy_parameters_changed", "The policy review file changed. Revalidation is required before issuance."))
     headlines = policy_headlines(root, db_path)
+    if headlines["status"] == "capture_unavailable":
+        alerts.append(alert("policy_capture_unavailable", "The saved Ministry policy capture could not be read."))
     previous_urls = {item["url"] for item in (previous or {}).get("policy_headlines", {}).get("items", [])}
     if previous and any(item["url"] not in previous_urls for item in headlines["items"]):
         alerts.append(alert("new_policy_headline", "New fuel/tax headlines appeared on the captured ministry page. Review the original instruments."))
@@ -163,11 +190,14 @@ def build(root, settings, operations, previous=None):
     alerts.extend(performance["alerts"])
     if performance["evaluated_forecasts"] == 0:
         alerts.append(alert("no_prospective_accuracy", "No numerical prospective forecasts have verified settled outcomes. Live accuracy is unavailable."))
-    decision = json.loads((root / cfg["validation"]["decision_file"]).read_text())
-    if not decision.get("production_approved"):
+    decision, _ = read_review(root / cfg["validation"]["decision_file"])
+    if not decision:
+        alerts.append(alert("validation_decision_unavailable", "The validation decision is missing or unreadable."))
+    approved = decision.get("production_approved") is True
+    if not approved:
         alerts.append(alert("production_withheld", "Part 6 rejects production approval for all selected horizons."))
     return dict(generated_at=at.isoformat(), data_quality=quality, alerts=alerts,
                 latest_verified_record=latest, market=snap["market"], performance=performance,
                 policy_review_sha256=policy_hash, policy_review=policy, policy_headlines=headlines,
-                production_approved=decision.get("production_approved", False),
+                production_approved=approved,
                 thresholds=limits, threshold_status="operating_review_rules_not_statistical_certification")

@@ -97,6 +97,7 @@ def test_med_crack_spread():
     np.testing.assert_allclose(spread, [40.0, 45.0, 35.0])
 
 
+@pytest.mark.published_snapshot
 def test_evaluate_regional_benchmarks_live_store():
     from lebanon_fuel.market.store import MarketStore
     store = MarketStore(ROOT, readonly=True)
@@ -128,6 +129,7 @@ def test_evaluate_regional_benchmarks_live_store():
         store.close()
 
 
+@pytest.mark.published_snapshot
 def test_generate_regional_evaluation_report(tmp_path):
     from lebanon_fuel.market.store import MarketStore
     store = MarketStore(ROOT, readonly=True)
