@@ -19,6 +19,7 @@ jobs:
     env:
       PYTHONPATH: src:.
       GH_TOKEN: ${{ github.token }}
+      OMP_THREAD_LIMIT: '1'
     steps:
       - uses: actions/checkout@v4
         with:
@@ -29,7 +30,10 @@ jobs:
       - name: Install repository dependencies in the cloud runner
         run: python -m pip install -r requirements.txt
       - name: Install bounded OCR tools for scanned official annexes
-        run: sudo apt-get install -y --no-install-recommends poppler-utils tesseract-ocr-ara
+        run: |
+          sudo apt-get install -y --no-install-recommends poppler-utils tesseract-ocr tesseract-ocr-ara tesseract-ocr-eng
+          tesseract --list-langs | grep -qx ara
+          tesseract --list-langs | grep -qx eng
       - name: Run isolated tests
         run: python -m unittest -v research.mediterranean.test_acquisition
       - name: Find the previous verified research state for this branch

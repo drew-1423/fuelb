@@ -108,10 +108,10 @@ def discover(store, today, start):
 
 
 def candidate_order(candidates, store):
-    remembered = {row[0] for row in store.db.execute(
-        "SELECT c.url FROM med_records m JOIN captures c ON c.id=m.capture_id WHERE m.kind='worksheet'")}
-    # Cycle through untouched discoveries before revisiting for revisions.
-    return sorted(candidates, key=lambda url: (url in remembered, url not in worksheets.SEED_URLS, url))
+    seen = dict(store.db.execute("""SELECT c.url,max(c.retrieved_at) FROM med_records m
+        JOIN captures c ON c.id=m.capture_id WHERE m.kind='worksheet' GROUP BY c.url"""))
+    # Visit new links first, then revisit the least recently captured documents.
+    return sorted(candidates, key=lambda url: (seen.get(url, ""), url not in worksheets.SEED_URLS, url))
 
 
 def collect_worksheets(store, today, limit, start, ocr):
@@ -131,10 +131,15 @@ def collect_worksheets(store, today, limit, start, ocr):
                 captured = client.fetch(url)
                 evidence = capture_item(store, captured.capture_id)
                 cached = store.db.execute("""SELECT m.payload FROM med_records m JOIN captures c
-                    ON m.capture_id=c.id WHERE m.kind='worksheet' AND m.natural_key=? AND c.sha256=?
-                    AND json_extract(m.payload,'$.basis') IS NOT NULL
-                    ORDER BY m.capture_id DESC LIMIT 1""", (url, evidence["sha256"])).fetchone()
-                summary = json.loads(cached[0]) if cached else worksheets.classify(captured.response.content, ocr=ocr)
+                    ON m.capture_id=c.id WHERE m.kind='worksheet' AND c.sha256=?
+                    AND json_extract(m.payload,'$.basis') NOT IN ('ocr_deferred')
+                    ORDER BY m.capture_id DESC LIMIT 1""", (evidence["sha256"],)).fetchone()
+                try:
+                    summary = json.loads(cached[0]) if cached else worksheets.classify(captured.response.content, ocr=ocr)
+                except (SubprocessError, OSError) as exc:
+                    errors[url] = "OCR unavailable: " + type(exc).__name__
+                    summary = worksheets.classify(captured.response.content)
+                    summary["basis"] = "ocr_deferred"
                 summary["date_label_from_url"] = worksheets.labelled_date(url)
                 with store.db:
                     record(store, captured.capture_id, "worksheet", url, summary,
