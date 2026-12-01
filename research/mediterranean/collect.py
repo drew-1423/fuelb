@@ -6,6 +6,7 @@ from datetime import date, datetime, timedelta, timezone
 from hashlib import sha256
 from pathlib import Path
 from urllib.parse import urlsplit
+from subprocess import SubprocessError
 import json
 import sqlite3
 
@@ -68,7 +69,7 @@ def collect_comext(store, client):
             "series": comext.coverage(rows)}
 
 
-def discover(store, today):
+def discover(store, today, start):
     candidates = {}
     errors = {}
     for url in worksheets.SEED_URLS:
@@ -88,7 +89,7 @@ def discover(store, today):
     run_id = store.start_run("ministry")
     with closing(PublicClient(store, "ministry", run_id)) as client:
         try:
-            collect_ministry(client, (today - timedelta(days=28)).isoformat(), today.isoformat())
+            collect_ministry(client, start.isoformat(), today.isoformat())
         except (AccessStopped, httpx.HTTPError, ValueError, KeyError) as exc:
             errors["ministry"] = type(exc).__name__ + ": " + str(exc)
     # The existing collector captures public search payloads and can also provide
@@ -113,8 +114,8 @@ def candidate_order(candidates, store):
     return sorted(candidates, key=lambda url: (url in remembered, url not in worksheets.SEED_URLS, url))
 
 
-def collect_worksheets(store, today, limit):
-    candidates, errors = discover(store, today)
+def collect_worksheets(store, today, limit, start, ocr):
+    candidates, errors = discover(store, today, start)
     run_id = store.start_run("official_worksheet")
     blocked_hosts = set()
     attempted = 0
@@ -128,7 +129,12 @@ def collect_worksheets(store, today, limit):
             attempted += 1
             try:
                 captured = client.fetch(url)
-                summary = worksheets.classify(captured.response.content)
+                evidence = capture_item(store, captured.capture_id)
+                cached = store.db.execute("""SELECT m.payload FROM med_records m JOIN captures c
+                    ON m.capture_id=c.id WHERE m.kind='worksheet' AND m.natural_key=? AND c.sha256=?
+                    AND json_extract(m.payload,'$.basis') IS NOT NULL
+                    ORDER BY m.capture_id DESC LIMIT 1""", (url, evidence["sha256"])).fetchone()
+                summary = json.loads(cached[0]) if cached else worksheets.classify(captured.response.content, ocr=ocr)
                 summary["date_label_from_url"] = worksheets.labelled_date(url)
                 with store.db:
                     record(store, captured.capture_id, "worksheet", url, summary,
@@ -138,7 +144,7 @@ def collect_worksheets(store, today, limit):
                 errors[url] = str(exc)
             except httpx.HTTPStatusError as exc:
                 errors[url] = f"HTTP {exc.response.status_code}"
-            except (ValueError, TypeError, PdfReadError, httpx.TransportError) as exc:
+            except (ValueError, TypeError, PdfReadError, httpx.TransportError, SubprocessError) as exc:
                 errors[url] = type(exc).__name__
     store.finish_run(run_id, "partial" if errors else "success", {"attempted": attempted})
     return candidates, errors
@@ -162,14 +168,16 @@ def export(store, output, candidates, errors, comext_summary):
         key = entry["natural_key"]
         if entry["kind"] == "comext_monthly":
             versions = revisions.setdefault(key, [])
-            if not versions or versions[-1] != entry["semantic_hash"]:
-                versions.append(entry["semantic_hash"])
+            if not versions or versions[-1][0] != entry["semantic_hash"]:
+                versions.append((entry["semantic_hash"], entry["retrieved_at"]))
             entry["revision"] = len(versions)
-            entry["available_at"] = entry["retrieved_at"]
+            entry["available_at"] = versions[-1][1]
             latest_trade[key] = {**entry, **payload}
         else:
             captures.add(entry["sha256"])
             existing = documents.setdefault(entry["sha256"], {**entry, **payload, "urls": []})
+            # Keep the most recent classification of the same document bytes.
+            existing.update(payload)
             if entry["url"] not in existing["urls"]:
                 existing["urls"].append(entry["url"])
     # A PDF may be served under different URLs or contain more than one annex.
@@ -193,7 +201,12 @@ def export(store, output, candidates, errors, comext_summary):
     }
     for name, data in export_files.items():
         (output / name).write_text(json.dumps(data, ensure_ascii=False, indent=2, sort_keys=True) + "\n")
-    print(serial(result), flush=True)
+    print("ACQUISITION", serial(result), flush=True)
+    print("INVENTORY", serial([{
+        "sha256": x["sha256"], "urls": x["urls"], "classification": x["classification"],
+        "date_label_from_url": x.get("date_label_from_url"),
+        "decisions": x.get("pages"),
+    } for x in documents.values()]), flush=True)
 
 
 def main():
@@ -201,6 +214,8 @@ def main():
     parser.add_argument("--state", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--pdf-limit", type=int, default=8, choices=range(1, 25))
+    parser.add_argument("--archive-start", type=date.fromisoformat)
+    parser.add_argument("--ocr", action="store_true")
     args = parser.parse_args()
     if args.state.resolve() == Path.cwd().resolve():
         raise ValueError("State must be outside the checkout")
@@ -222,7 +237,10 @@ def main():
         except (AccessStopped, httpx.HTTPError, ValueError) as exc:
             comext_error = type(exc).__name__ + ": " + str(exc)
         store.finish_run(run, "failed" if comext_error else "success", {"error": comext_error})
-        candidates, errors = collect_worksheets(store, today, args.pdf_limit)
+        start = args.archive_start or today - timedelta(days=28)
+        if start > today:
+            raise ValueError("Ministry archive start cannot be in the future")
+        candidates, errors = collect_worksheets(store, today, args.pdf_limit, start, args.ocr)
         if comext_error:
             errors["comext"] = comext_error
         export(store, args.output, candidates, errors, details)

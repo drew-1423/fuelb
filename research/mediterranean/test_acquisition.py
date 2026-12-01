@@ -71,3 +71,9 @@ class AcquisitionTest(TestCase):
             self.assertEqual(store.db.execute("SELECT count(*) FROM med_records").fetchone()[0], 2)
             self.assertEqual(store.db.execute("SELECT sha256 FROM captures WHERE id=?", (first,)).fetchone()[0],
                              sha256(b"test").hexdigest())
+
+    def test_annex_title_is_required_for_candidate_fields(self):
+        self.assertEqual(worksheets.annex_pages({1: "سعر صرف الدولار في السوق الموازي"}), [])
+        pages = worksheets.annex_pages({2: "جدول تركيب أسعار مبيع المحروقات السائلة\nالملحق بالقرار رقم ١٩٥ تاريخ ٢٥/٣/٢٠٢٣\nسعر صرف الدولار"})
+        self.assertEqual(pages, [{"page": 2, "decision_number": "195", "printed_date_candidate": "2023-03-25",
+                                  "field_labels": ["fx"]}])

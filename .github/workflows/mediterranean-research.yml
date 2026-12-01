@@ -28,6 +28,8 @@ jobs:
           python-version: '3.13'
       - name: Install repository dependencies in the cloud runner
         run: python -m pip install -r requirements.txt
+      - name: Install bounded OCR tools for scanned official annexes
+        run: sudo apt-get install -y --no-install-recommends poppler-utils tesseract-ocr-ara
       - name: Run isolated tests
         run: python -m unittest -v research.mediterranean.test_acquisition
       - name: Find the previous verified research state for this branch
@@ -54,9 +56,9 @@ jobs:
             cp acquisition.sqlite "$state/"
             cd "$GITHUB_WORKSPACE"
           fi
-          limit=8
-          if [ "$GITHUB_EVENT_NAME" = push ]; then limit=24; fi
-          python -m research.mediterranean.collect --state "$state" --output "$output" --pdf-limit "$limit"
+          options=(--pdf-limit 8)
+          if [ "$GITHUB_EVENT_NAME" = push ]; then options=(--pdf-limit 24 --archive-start 2023-01-01); fi
+          python -m research.mediterranean.collect --state "$state" --output "$output" --ocr "${options[@]}"
           cp "$state/acquisition.sqlite" "$output/"
           (cd "$output" && sha256sum acquisition.sqlite > acquisition.sqlite.sha256)
       - name: Check point-in-time overlap with published decision origins
