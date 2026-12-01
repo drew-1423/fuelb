@@ -1,0 +1,77 @@
+name: Rehearse first main research run without merging
+on:
+  push:
+    branches: [codex/mediterranean-state-bootstrap]
+    paths: [.github/workflows/mediterranean-state-rehearsal.yml]
+permissions:
+  contents: read
+jobs:
+  rehearsal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PYTHONPATH: src:.
+      OMP_THREAD_LIMIT: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: dc94874feec7aa2f8ccc8bfecda5a32925822655
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Prepare the same research runtime as the scheduled workflow
+        run: |
+          python -m pip install -r requirements.txt
+          sudo apt-get install -y --no-install-recommends poppler-utils tesseract-ocr tesseract-ocr-ara tesseract-ocr-eng
+      - name: Test the exact workflow commands on a disposable main runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          t="$RUNNER_TEMP/rehearsal"
+          mkdir -p "$t" "$t/med-state" "$t/med-output"
+          branch=refs/heads/data/mediterranean-research-v1
+          tag=refs/tags/fuel-med-state-v1-00000000
+          git fetch --no-tags origin "$tag"
+          seed=$(git rev-parse FETCH_HEAD)
+          test "$seed" = d75d599501f1660897587da566cfcca6ab0fd1b1
+          git init --bare "$t/remote.git"
+          git push --atomic "$t/remote.git" "$seed:$branch" "$seed:$tag"
+          git remote rename origin github
+          git remote add origin "$t/remote.git"
+          git switch -c main
+          state="$t/med-state"
+          output="$t/med-output"
+          python -m research.mediterranean.state restore \
+            --database "$state/acquisition.sqlite" --receipt "$output/parent-state.json"
+          cp "$state/acquisition.sqlite" "$t/original.sqlite"
+          python -m research.mediterranean.collect --state "$state" --output "$output" --ocr --pdf-limit 8
+          cp "$state/acquisition.sqlite" "$output/"
+          (cd "$output" && sha256sum acquisition.sqlite parent-state.json > handoff.sha256)
+          python -m research.mediterranean.eligibility \
+            --manifest reports/operations/published_storage.json \
+            --scratch "$t/fuelb-reference-db" --acquisition "$output"
+          (cd "$output" && sha256sum -c handoff.sha256)
+          git config user.name "FuelB rehearsal"
+          git config user.email "fuelb-test@example.invalid"
+          python -m research.mediterranean.state publish --database "$output/acquisition.sqlite" \
+            --parent-receipt "$output/parent-state.json" --source "disposable-main-rehearsal"
+          git --git-dir="$t/remote.git" update-ref -d "$branch"
+          python -m research.mediterranean.state restore --database "$t/recovered.sqlite" --receipt "$t/recovered.json"
+          cmp "$t/recovered.sqlite" "$output/acquisition.sqlite"
+          python - "$t/original.sqlite" "$t/recovered.sqlite" <<'PY'
+          import sys
+          from contextlib import closing
+          from pathlib import Path
+          from research.mediterranean.state import connect,preserve_history
+          original,recovered=map(Path,sys.argv[1:])
+          preserve_history(original,recovered)
+          sql="""select min(c.retrieved_at),count(*) from med_records m
+                 join captures c on c.id=m.capture_id where m.kind='comext_monthly'"""
+          with closing(connect(original)) as before, closing(connect(recovered)) as after:
+              first,n=before.execute(sql).fetchone()
+              later,k=after.execute(sql).fetchone()
+              assert later==first=="2026-12-01T12:26:32.096594+00:00"
+              assert n==1440 and k > n
+              print("MAIN_REHEARSAL_OK", first, n, k)
+          PY
