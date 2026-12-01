@@ -264,26 +264,24 @@ button:is([data-testid="stBaseButton-primary"], [data-testid="stBaseButton-prima
 }
 :is(.st-key-driver_utility, .st-key-driver_chart) [data-testid="stVerticalBlock"] { gap: .375rem; }
 .st-key-driver_prices [data-testid="stVerticalBlock"] { gap: .75rem; }
-:is(.st-key-recorded_quote, .st-key-forecast_quote) [data-testid="stVerticalBlock"] { gap: .5rem; }
-.st-key-driver_prices [data-testid="stMetric"] { gap: .25rem; }
+.st-key-driver_prices :is(.st-key-recorded_quote, .st-key-forecast_quote) [data-testid="stVerticalBlock"] {
+  gap: .8rem;
+}
+.st-key-driver_prices [data-testid="stMetric"] { gap: .45rem; }
 .st-key-driver_prices [data-testid="stMetricValue"] > div {
-  line-height: 1.12;
+  line-height: 1.2;
   font-variant-numeric: tabular-nums;
 }
 .st-key-driver_prices [data-testid="stMarkdownContainer"] p { margin: 0; }
 .st-key-driver_prices [data-testid="stCaptionContainer"] p {
   margin: 0;
-  line-height: 1.45;
+  line-height: 1.6;
   color: var(--muted);
 }
-.st-key-driver_prices [data-testid="stElementContainer"]:has(.currency-secondary) {
-  margin-top: .125rem;
-  margin-bottom: -.25rem;
-}
+.st-key-driver_prices .currency-secondary { line-height: 1.5; }
 .st-key-driver_prices [data-testid="stElementContainer"]:has(.currency-secondary)
   + [data-testid="stElementContainer"] {
-  padding-bottom: .55rem;
-  border-bottom: 1px solid color-mix(in srgb, var(--muted) 28%, transparent);
+  padding-bottom: .3rem;
 }
 .st-key-driver_chart [data-testid="stPlotlyChart"] { border: 0; padding: 0; }
 .st-key-driver_utility [data-testid="stForm"] { padding: 0; }
