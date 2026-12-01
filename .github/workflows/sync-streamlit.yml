@@ -21,16 +21,63 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
-      - name: Copy the current tree without importing main history
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Verify the release manifest and sync Streamlit
         id: sync
         shell: bash
+        env:
+          PYTHONPATH: src
         run: |
           set -euo pipefail
           branch=refs/heads/codex/cloud-clean
           git fetch --no-tags --depth=1 origin "$branch"
           deployed=$(git rev-parse FETCH_HEAD)
-          # Verification hashes the workflow files too. Deploy the exact tree.
-          tree=$(git rev-parse 'HEAD^{tree}')
+          source=$(git rev-parse HEAD)
+          manifest=reports/releases/current.json
+
+          # The checkout can differ from the commit that triggered this workflow.
+          # An existing manifest can also legitimately refer to an earlier data refresh.
+          env -u GITHUB_SHA python - "$source" "$deployed" <<'PYTHON'
+          import json
+          import os
+          from pathlib import Path
+          import subprocess
+          import sys
+
+          from lebanon_fuel.automation import release
+
+          root = Path.cwd()
+          source, deployed = sys.argv[1:]
+          manifest = Path("reports/releases/current.json")
+          published = json.loads(manifest.read_text())
+          current_source = release.files(root)
+          if published["source_sha256"] != current_source:
+              if published["source_identity"] != release.identity(published["source_sha256"]):
+                  raise ValueError("Published source identity mismatch")
+              if (published["model_sha256"] != release.models(root)
+                      or published["model_identity"] != release.identity(published["model_sha256"])):
+                  raise ValueError("Published model identity mismatch")
+              if published["frozen_references_sha256"] != release.digest(
+                  root / "reports/releases/frozen_references.json"
+              ):
+                  raise ValueError("Published frozen provenance mismatch")
+
+              previous = subprocess.run(
+                  ["git", "show", f"{deployed}:{manifest}"], capture_output=True, check=False
+              )
+              if previous.returncode == 0 and json.loads(previous.stdout).get("commit_sha") == source:
+                  manifest.write_bytes(previous.stdout)
+              else:
+                  os.environ["GITHUB_SHA"] = source
+                  release.create(root, base_commit=source)
+
+          release.verify(root)
+          PYTHON
+          git add -- "$manifest"
+          # Verification hashes workflow files too, so preserve the rest of the tree.
+          tree=$(git write-tree)
           if [ "$tree" = "$(git rev-parse "$deployed^{tree}")" ]; then
             echo "Streamlit already has the current app files."
             exit 0
@@ -40,10 +87,6 @@ jobs:
           revision=$(git commit-tree "$tree" -p "$deployed" -m "Deploy $(git rev-parse --short HEAD) to Streamlit")
           git push origin "$revision:$branch"
           echo "changed=true" >> "$GITHUB_OUTPUT"
-      - uses: actions/setup-python@v5
-        if: steps.sync.outputs.changed == 'true'
-        with:
-          python-version: '3.13'
       - name: Prepare browser snapshot verification
         if: steps.sync.outputs.changed == 'true'
         run: |
