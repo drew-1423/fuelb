@@ -1,6 +1,6 @@
 # Lebanon gasoline 95 analyst report
 
-Generated 2026-11-30T18:54:47.144855+00:00
+Generated 2026-12-01T01:03:41.223475+00:00
 
 ## Executive summary
 
@@ -8,7 +8,7 @@ The latest corroborated gasoline 95 record is **2,158,000 LBP / 20 L** on 2026-1
 
 ## Expected price movement
 
-QUANTITATIVE MODEL FORECAST: 2,106,905 LBP / 20 L, -51,095 LBP (-2.37%). Estimated announcement: 01 Dec 2026 (Tue cadence). A calibrated 90% interval is not supported for this issuance. Directional probabilities are awaiting calibrated live evidence.
+QUANTITATIVE MODEL FORECAST: 2,106,905 LBP / 20 L, -51,095 LBP (-2.37%). Estimated announcement: 04 Dec 2026 (Fri cadence). A calibrated 90% interval is not supported for this issuance. Directional probabilities are awaiting calibrated live evidence.
 
 ## Primary market drivers
 
