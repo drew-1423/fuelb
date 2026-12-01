@@ -612,24 +612,28 @@ def test_fill_up_requires_calculate_after_adding_a_can():
     assert not app.exception
 
 
-def test_fuel_page_reviews_have_all_eight_lightweight_portraits():
+def test_fuel_page_reviews_have_all_ten_lightweight_portraits():
     from lebanon_fuel.dashboard import page_reviews
 
-    directory = Path(page_reviews.__file__).parent
-    photos = sorted(directory.glob("fuel-review-*.webp"))
-    assert len(photos) == 8
-    assert sum(photo.stat().st_size for photo in photos) <= 25_000
+    import base64
+    import re
+
     html = page_reviews.markup()
-    assert html.count('loading="lazy"') == 8
-    assert html.count('data:image/webp;base64,') == 8
+    portraits = re.findall(r'data:image/(webp|jpeg);base64,([^"\s]+)', html)
+    assert [kind for kind, _ in portraits] == ["webp"] * 8 + ["jpeg"] * 2
+    assert sum(len(base64.b64decode(payload, validate=True)) for _, payload in portraits) <= 45_000
+    assert html.count('loading="lazy"') == 10
     assert all(quote in html for quote in page_reviews.QUOTES)
-    assert html.count('aria-label="Rated 5 out of 5 stars"') == 8
-    assert html.count('width="76" height="76"') == 8
+    assert html.count('aria-label="Rated 5 out of 5 stars"') == 10
+    assert html.count('width="76" height="76"') == 10
     assert 'A little forecourt humor.' not in html
     assert '“' not in html and '”' not in html
     assert 'fuel-review-date' not in html
     assert all(name in html for name in page_reviews.NAMES)
-    assert "Fictional testimonials written for humor" in html
-    assert "Real 100% feedback" not in html
+    assert '<h2 id="fuel-reviews-title">Reviews</h2>' in html
+    assert '<p>Real 100% reviews</p>' in html
+    assert '<div class="fuel-review-rating"><strong>10/10</strong>' in html
+    assert '<small>Rated 5 stars</small>' in html
+    assert "Mousa" in html and "Sadik Karting" in html
     assert "Fuel community" not in html
     assert 'dir="auto"' in html
