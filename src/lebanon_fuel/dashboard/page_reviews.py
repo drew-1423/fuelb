@@ -306,8 +306,9 @@ def markup():
             '<div class="fuel-review-content">'
             f'<div class="fuel-review-meta"><span class="fuel-review-author">{escape(name)}</span></div>'
             '<div class="fuel-review-stars" role="img" aria-label="Rated 5 out of 5 stars">★★★★★</div>'
+            '</div>'
             f'<p class="fuel-review-copy" dir="auto">{escape(quote)}</p>'
-            '</div></li>'
+            '</li>'
         )
     return (
         '<section class="fuel-reviews" aria-labelledby="fuel-reviews-title">'
