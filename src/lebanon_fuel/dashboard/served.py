@@ -66,7 +66,7 @@ def public_status(record, canonical, state, *, summary=False):
     if record:
         label = "Bundled summary" if summary else "Loaded snapshot"
         st.caption(f"{label} · {record['tag']} · {data.beirut_time(record['created_at'])}")
-    if canonical:
+    if canonical and (not record or canonical["identity"] != record["identity"]):
         st.caption(f"Latest publication manifest · {data.beirut_time(canonical['created_at'])}")
     if state == "behind":
         hours = (datetime.fromisoformat(canonical["created_at"]) -

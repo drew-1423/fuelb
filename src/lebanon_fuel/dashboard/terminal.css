@@ -17,6 +17,14 @@
   --error: #972d32;
   --error-surface: #fbecef;
   --radius: 16px;
+  --space-1: .375rem;
+  --space-2: .625rem;
+  --space-3: .875rem;
+  --space-4: 1.125rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --panel-inset: clamp(1rem, 1.8vw, 1.625rem);
+  --content-gutter: clamp(1rem, 3vw, 3rem);
   --sans: "Inter", system-ui, sans-serif;
 }
 
@@ -25,9 +33,16 @@
 .stApp a:not([role="button"]) { text-underline-offset: .17em; }
 [data-testid="stHeader"] { background: var(--canvas); }
 [data-testid="stDeployButton"], [data-testid="stAppDeployButton"] { display: none; }
-.block-container { max-width: 1370px; padding: 3.75rem clamp(1rem, 3vw, 3rem) 4rem; }
-[data-testid="stMain"] [data-testid="stVerticalBlock"],
-[data-testid="stHorizontalBlock"] { gap: .875rem; }
+.block-container {
+  max-width: 1370px;
+  padding: 3.875rem var(--content-gutter) 4rem;
+}
+[data-testid="stMain"] [data-testid="stVerticalBlock"] { gap: var(--space-4); }
+[data-testid="stHorizontalBlock"] { gap: var(--space-4); }
+[data-testid="stMain"] [data-testid="stMarkdownContainer"] :is(p, li) {
+  line-height: 1.6;
+}
+[data-testid="stMain"] [data-testid="stMarkdownContainer"] p:last-child { margin-bottom: 0; }
 [data-testid="stColumn"], [data-testid="stColumn"] > div { min-width: 0; }
 
 :where(button, a, input, select, textarea, [tabindex]):focus-visible,
@@ -38,12 +53,13 @@
 }
 
 [data-testid="stSidebar"] { background: var(--sidebar-surface); border-right: 1px solid var(--border); }
+[data-testid="stSidebar"] [data-testid="stVerticalBlock"] { gap: var(--space-4); }
 .terminal-brand {
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);
   align-items: center;
-  gap: .45rem;
-  padding: .1rem 0 .65rem;
+  gap: var(--space-2);
+  padding: var(--space-1) 0 var(--space-3);
   border-bottom: 1px solid var(--border);
   isolation: isolate;
   background: radial-gradient(ellipse 30% 44% at 70% 56%, #e5f0e8, transparent), var(--sidebar-surface);
@@ -72,7 +88,7 @@
 
 [data-testid="stMain"] :is(h1, h2, h3) { color: var(--text); font-family: var(--sans); overflow-wrap: anywhere; }
 [data-testid="stMain"] h1 {
-  font-size: clamp(1.75rem, 3vw, 2.375rem);
+  font-size: clamp(1.85rem, 3vw, 2.5rem);
   font-weight: 720;
   line-height: 1.13;
   letter-spacing: -.035em;
@@ -82,14 +98,15 @@
   font-weight: 670;
   letter-spacing: -.025em;
   line-height: 1.23;
-  padding: .25rem 0 0;
+  padding: var(--space-2) 0 0;
 }
+[data-testid="stMain"] h2 { font-size: clamp(1.35rem, 2vw, 1.8rem); }
 [data-testid="stMain"] h3 { font-size: clamp(1.125rem, 1.55vw, 1.38rem); }
 [data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p, [data-testid="stMarkdownContainer"] small {
   color: var(--muted);
   opacity: 1;
-  line-height: 1.5;
-  overflow-wrap: anywhere;
+  line-height: 1.55;
+  overflow-wrap: break-word;
 }
 [data-testid="stMarkdownContainer"] .terminal-rule, hr {
   border: 0;
@@ -98,7 +115,7 @@
 }
 
 .plain-guide, .decree-outlook {
-  padding: .85rem 1rem;
+  padding: var(--space-3) var(--space-4);
   border-radius: 12px;
   border: 1px solid var(--border);
   background: var(--surface);
@@ -122,8 +139,8 @@
 .forecast-row {
   display: grid;
   grid-template-columns: minmax(0, .9fr) minmax(0, 1.3fr) minmax(0, 1.15fr);
-  gap: .75rem;
-  padding: .75rem 0;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
   border-bottom: 1px solid var(--border);
   align-items: start;
   overflow-wrap: anywhere;
@@ -133,7 +150,7 @@
 
 [data-testid="stMetric"] {
   min-width: 0;
-  padding: clamp(.75rem, 1.4vw, 1rem);
+  padding: clamp(.875rem, 1.4vw, 1.25rem);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--surface);
@@ -153,7 +170,7 @@
 :is([data-testid="stButton"], [data-testid="stFormSubmitButton"], [data-testid="stDownloadButton"]) button,
 [data-testid="stLinkButton"] a, #fuel-copy-brief {
   min-height: 44px;
-  padding: .5rem .875rem;
+  padding: var(--space-2) var(--space-3);
   border-radius: 10px;
   background: var(--surface);
   border: 1px solid var(--border-hover);
@@ -209,7 +226,7 @@ button:is([data-testid="stBaseButton-primary"], [data-testid="stBaseButton-prima
   background: var(--surface);
 }
 [data-testid="stPlotlyChart"], [data-testid="stForm"], [data-testid="stDataFrame"] { border: 1px solid var(--border); }
-[data-testid="stPlotlyChart"] { padding: 4px; overflow: hidden; }
+[data-testid="stPlotlyChart"] { padding: var(--space-2); overflow: hidden; }
 [data-testid="stPlotlyChart"] .svg-container { touch-action: pan-y pinch-zoom; }
 [data-testid="stPlotlyChart"] .modebar {
   background: var(--surface);
@@ -221,11 +238,13 @@ button:is([data-testid="stBaseButton-primary"], [data-testid="stBaseButton-prima
 [data-testid="stPlotlyChart"] .modebar-btn:is(:hover, :focus-visible, .active) path { fill: var(--forest); }
 [data-testid="stPlotlyChart"] .modebar-btn { min-width: 29px; min-height: 28px; text-align: center; }
 [data-testid="stPlotlyChart"] .modebar-btn:focus-visible { outline-offset: -2px; }
-[data-testid="stForm"] { padding: .875rem; }
+[data-testid="stForm"] { padding: var(--panel-inset); }
 [data-testid="stDataFrame"] { overflow: hidden; }
 
 /* Quote panels and utility rail */
-.st-key-driver_header { padding-bottom: .25rem; }
+.st-key-driver_header { margin-block: var(--space-1) var(--space-2); }
+.st-key-driver_header :is([data-testid="stColumn"] [data-testid="stVerticalBlock"],
+    .st-key-driver_actions[data-testid="stVerticalBlock"]) { gap: var(--space-2); }
 .st-key-driver_header [data-testid="stSubheader"], .st-key-driver_header h1 { margin-bottom: 0; }
 .st-key-driver_actions > [data-testid="stVerticalBlock"],
 .st-key-driver_actions[data-testid="stVerticalBlock"] {
@@ -245,7 +264,7 @@ button:is([data-testid="stBaseButton-primary"], [data-testid="stBaseButton-prima
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: clamp(.875rem, 1.8vw, 1.5rem);
+  padding: var(--panel-inset);
 }
 :is(.st-key-recorded_quote, .st-key-forecast_quote) { height: 100%; }
 .st-key-recorded_quote {
@@ -259,29 +278,48 @@ button:is([data-testid="stBaseButton-primary"], [data-testid="stBaseButton-prima
 .st-key-recorded_quote [data-testid="stMetricLabel"] p { color: #e3f2e7; }
 :is(.st-key-recorded_quote, .st-key-forecast_quote) [data-testid="stMetric"] { background: transparent; border: 0; padding: 0; }
 .st-key-driver_prices [data-testid="stMetricValue"] > div {
-  font-size: clamp(1.55rem, 3.25vw, 2.75rem);
+  font-size: clamp(1.75rem, 3.2vw, 2.8rem);
   font-weight: 740;
-}
-:is(.st-key-driver_utility, .st-key-driver_chart) [data-testid="stVerticalBlock"] { gap: .375rem; }
-.st-key-driver_prices [data-testid="stVerticalBlock"] { gap: .75rem; }
-.st-key-driver_prices :is(.st-key-recorded_quote, .st-key-forecast_quote) [data-testid="stVerticalBlock"] {
-  gap: .8rem;
-}
-.st-key-driver_prices [data-testid="stMetric"] { gap: .45rem; }
-.st-key-driver_prices [data-testid="stMetricValue"] > div {
-  line-height: 1.2;
+  line-height: 1.15;
   font-variant-numeric: tabular-nums;
 }
-.st-key-driver_prices [data-testid="stMarkdownContainer"] p { margin: 0; }
-.st-key-driver_prices [data-testid="stCaptionContainer"] p {
-  margin: 0;
-  line-height: 1.6;
-  color: var(--muted);
+:is(.st-key-driver_utility, .st-key-driver_chart)[data-testid="stVerticalBlock"],
+:is(.st-key-driver_utility, .st-key-driver_chart) > [data-testid="stVerticalBlock"] {
+  gap: var(--space-3);
 }
-.st-key-driver_prices .currency-secondary { line-height: 1.5; }
-.st-key-driver_prices [data-testid="stElementContainer"]:has(.currency-secondary)
-  + [data-testid="stElementContainer"] {
-  padding-bottom: .3rem;
+.st-key-driver_workspace { margin-block-start: var(--space-2); }
+.st-key-driver_prices :is(.st-key-recorded_quote, .st-key-forecast_quote)[data-testid="stVerticalBlock"],
+.st-key-driver_prices :is(.st-key-recorded_quote, .st-key-forecast_quote) > [data-testid="stVerticalBlock"] {
+  gap: var(--space-4);
+}
+.st-key-driver_prices [data-testid="stMetric"] { gap: var(--space-1); }
+.st-key-driver_prices [data-testid="stMetricLabel"] p { font-size: .9375rem; font-weight: 600; }
+.st-key-driver_prices [data-testid="stMarkdownContainer"] p { margin: 0; }
+.st-key-driver_prices [data-testid="stCaptionContainer"] p { color: var(--muted); }
+
+.st-key-driver_prices :is(.st-key-recorded_currency, .st-key-forecast_currency, .st-key-recorded_details,
+    .st-key-forecast_range, .st-key-forecast_details)[data-testid="stVerticalBlock"],
+.st-key-driver_prices :is(.st-key-recorded_currency, .st-key-forecast_currency, .st-key-recorded_details,
+    .st-key-forecast_range, .st-key-forecast_details) > [data-testid="stVerticalBlock"] {
+  gap: var(--space-1);
+}
+.st-key-driver_prices :is(.st-key-recorded_details, .st-key-forecast_schedule) {
+  margin-block-start: var(--space-1);
+}
+.st-key-forecast_schedule [data-testid="stCaptionContainer"] p {
+  color: var(--forest);
+  font-size: .9375rem;
+  font-weight: 650;
+}
+.st-key-forecast_range {
+  padding: var(--space-2) var(--space-3);
+  background: var(--surface-raised);
+  border-radius: .625rem;
+}
+.st-key-forecast_range [data-testid="stCaptionContainer"]:first-child p { font-weight: 600; }
+.st-key-recorded_quote [data-testid="stExpander"] summary { color: var(--forest); }
+.st-key-recorded_quote [data-testid="stExpander"] [data-testid="stCaptionContainer"] p {
+  color: var(--forest);
 }
 .st-key-driver_chart [data-testid="stPlotlyChart"] { border: 0; padding: 0; }
 .st-key-driver_utility [data-testid="stForm"] { padding: 0; }
@@ -296,8 +334,8 @@ button:is([data-testid="stBaseButton-primary"], [data-testid="stBaseButton-prima
 
 .trust-strip {
   display: grid;
-  gap: .625rem;
-  padding-top: .625rem;
+  gap: var(--space-3);
+  padding-top: var(--space-3);
   border-top: 1px solid var(--border);
 }
 .trust-item {
@@ -316,7 +354,7 @@ button:is([data-testid="stBaseButton-primary"], [data-testid="stBaseButton-prima
 /* The compact ledger keeps the prices and outcome in view at phone widths. */
 .comparison-table-wrap { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; background: var(--surface); }
 .comparison-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: .9375rem; }
-.comparison-table :is(th, td) { padding: .75rem; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+.comparison-table :is(th, td) { padding: var(--space-3) var(--space-4); line-height: 1.5; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
 .comparison-table th { color: var(--forest); background: var(--surface-raised); font-weight: 650; font-size: .875rem; }
 .comparison-table :is(th, td):last-child { width: 34%; }
 .comparison-table td { border-top: 1px solid var(--border); }
@@ -334,8 +372,9 @@ button:is([data-testid="stBaseButton-primary"], [data-testid="stBaseButton-prima
   }
 }
 @media (max-width: 640px) {
-  .block-container { padding: 3.5rem 1rem 4rem; }
-  [data-testid="stMain"] [data-testid="stHorizontalBlock"] { flex-wrap: wrap; gap: .625rem; }
+  :root { --space-4: 1rem; --content-gutter: 1rem; }
+  .block-container { padding: 3.625rem var(--content-gutter) 3rem; }
+  [data-testid="stMain"] [data-testid="stHorizontalBlock"] { flex-wrap: wrap; gap: var(--space-4); }
   [data-testid="stMain"] [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {
     flex: 1 1 100%; width: 100%; min-width: 0;
   }
@@ -361,8 +400,8 @@ button:is([data-testid="stBaseButton-primary"], [data-testid="stBaseButton-prima
 
 .fuel-reviews {
   container-type: inline-size;
-  margin-top: 2.5rem;
-  padding-top: 1.8rem;
+  margin-top: var(--space-6);
+  padding-top: var(--space-5);
   border-top: 1px solid var(--border);
 }
 .fuel-reviews-heading {
@@ -370,8 +409,8 @@ button:is([data-testid="stBaseButton-primary"], [data-testid="stBaseButton-prima
   align-items: end;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: .35rem 1rem;
-  margin-bottom: 1.2rem;
+  gap: var(--space-3) var(--space-4);
+  margin-bottom: var(--space-4);
 }
 .fuel-reviews h2 {
   margin: 0;
@@ -385,7 +424,7 @@ button:is([data-testid="stBaseButton-primary"], [data-testid="stBaseButton-prima
 .fuel-reviews .fuel-reviews-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: .9rem;
+  gap: var(--space-3);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -437,7 +476,7 @@ button:is([data-testid="stBaseButton-primary"], [data-testid="stBaseButton-prima
   overflow-wrap: anywhere;
 }
 
-@container (max-width: 340px) {
+@container (max-width: 355px) {
   .fuel-reviews .fuel-reviews-grid { grid-template-columns: 1fr; }
 }
 
