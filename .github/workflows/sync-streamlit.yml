@@ -48,7 +48,7 @@ jobs:
             exit 0
           fi
           artifact="$RUNNER_TEMP/fuel-release-evidence"
-          gh run download "$run" --name "release-verification-$revision" --dir "$artifact"
+          gh run download "$run" --name "release-verification-$revision" --dir "$artifact/reports"
           python3 scripts/streamlit_release_evidence.py --artifact "$artifact" --revision "$revision"
           git add reports/releases/current.json reports/operations/final_verification.json
           echo "ready=true" >> "$GITHUB_OUTPUT"
