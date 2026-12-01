@@ -341,6 +341,7 @@ button:is([data-testid="stBaseButton-primary"], [data-testid="stBaseButton-prima
 }
 
 .fuel-reviews {
+  container-type: inline-size;
   margin-top: 2.5rem;
   padding-top: 1.8rem;
   border-top: 1px solid var(--border);
@@ -364,7 +365,7 @@ button:is([data-testid="stBaseButton-primary"], [data-testid="stBaseButton-prima
 }
 .fuel-reviews .fuel-reviews-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: .9rem;
   margin: 0;
   padding: 0;
@@ -372,7 +373,7 @@ button:is([data-testid="stBaseButton-primary"], [data-testid="stBaseButton-prima
 }
 .fuel-reviews .fuel-review {
   display: grid;
-  grid-template-columns: 76px minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   align-items: start;
   gap: 1rem;
   margin: 0;
@@ -416,8 +417,32 @@ button:is([data-testid="stBaseButton-primary"], [data-testid="stBaseButton-prima
   overflow-wrap: anywhere;
 }
 
-@media (max-width: 520px) {
-  .fuel-reviews .fuel-review { grid-template-columns: 64px minmax(0, 1fr); gap: .8rem; padding: .9rem; }
-  .fuel-review img { width: 64px; height: 64px; }
-  .fuel-review-meta { align-items: flex-start; flex-direction: column; gap: .1rem; }
+@container (min-width: 520px) {
+  .fuel-reviews .fuel-reviews-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+
+@container (min-width: 825px) {
+  .fuel-reviews .fuel-reviews-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+
+.fuel-review-rating {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  column-gap: .65rem;
+  padding: .65rem .9rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--forest);
+}
+
+.fuel-review-rating strong {
+  grid-row: span 2;
+  font-size: 1.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.fuel-review-rating .fuel-review-stars { margin: 0; }
+
+.fuel-review-rating small { color: var(--muted); }
