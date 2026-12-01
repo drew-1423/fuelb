@@ -311,7 +311,11 @@ def markup():
         )
     return (
         '<section class="fuel-reviews" aria-labelledby="fuel-reviews-title">'
-        '<div class="fuel-reviews-heading"><h2 id="fuel-reviews-title">Reviews</h2>'
-        f'<p>Real 100% reviews · {len(QUOTES)}/{len(QUOTES)} reviews rated 5 stars</p></div>'
+        '<div class="fuel-reviews-heading"><div><h2 id="fuel-reviews-title">Reviews</h2>'
+        '<p>Real 100% reviews</p></div>'
+        '<div class="fuel-review-rating">'
+        f'<strong>{len(QUOTES)}/{len(QUOTES)}</strong>'
+        '<span class="fuel-review-stars" aria-hidden="true">★★★★★</span>'
+        '<small>Rated 5 stars</small></div></div>'
         '<ul class="fuel-reviews-grid" role="list">' + "".join(items) + "</ul></section>"
     )
