@@ -1,0 +1,92 @@
+name: Seed durable Mediterranean research state
+on:
+  push:
+    branches: [codex/mediterranean-state-bootstrap]
+    paths: [.github/workflows/mediterranean-state-bootstrap.yml]
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: mediterranean-state-bootstrap
+  cancel-in-progress: false
+jobs:
+  seed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify archived draft acquisition identities
+        shell: bash
+        run: |
+          set -euo pipefail
+          for pair in 46646015460:15487083265 46647341283:15489550292; do
+            run_id="${pair%:*}"
+            artifact_id="${pair#*:}"
+            run=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id")
+            jq -e '.conclusion=="success" and .head_branch=="codex/mediterranean-gasoline-acquisition"' <<< "$run" >/dev/null
+            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id/artifacts" |
+              jq -e --argjson id "$artifact_id" 'any(.artifacts[]; .id==$id and .name=="mediterranean-research" and .expired==false)' >/dev/null
+          done
+      - uses: actions/download-artifact@v4
+        with:
+          name: mediterranean-research
+          run-id: 46646015460
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/med-first
+      - uses: actions/download-artifact@v4
+        with:
+          name: mediterranean-research
+          run-id: 46647341283
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/med-seed
+      - name: Verify original history and checkpoint exact newest bytes
+        shell: bash
+        run: |
+          set -euo pipefail
+          seed="$RUNNER_TEMP/med-seed"
+          earlier="$RUNNER_TEMP/med-first"
+          (cd "$seed" && sha256sum -c acquisition.sqlite.sha256)
+          (cd "$earlier" && sha256sum -c acquisition.sqlite.sha256)
+          python3 - "$earlier/acquisition.sqlite" "$seed/acquisition.sqlite" <<'PY'
+          import sqlite3, sys, json, pathlib
+          from hashlib import file_digest
+          old_file, new_file = map(pathlib.Path, sys.argv[1:])
+          with sqlite3.connect(new_file.as_uri()+"?mode=ro", uri=True) as db:
+              assert db.execute("PRAGMA integrity_check").fetchall() == [("ok",)]
+              assert not db.execute("PRAGMA foreign_key_check").fetchall()
+              db.execute("ATTACH DATABASE ? AS earlier",(old_file.as_uri()+"?mode=ro",))
+              baseline = db.execute("select name from earlier.sqlite_schema where type='table' and name not like 'sqlite_%' order by name").fetchall()
+              diffs = {}
+              for table, in baseline:
+                  assert table.replace("_","").isalnum()
+                  old_count=db.execute(f'SELECT COUNT(*) FROM earlier."{table}"').fetchone()[0]
+                  new_count=db.execute(f'SELECT COUNT(*) FROM main."{table}"').fetchone()[0]
+                  assert not db.execute(f'SELECT * FROM earlier."{table}" EXCEPT SELECT * FROM main."{table}"').fetchone(), table
+                  assert new_count >= old_count
+                  diffs[table]=[old_count,new_count]
+              first=db.execute("SELECT min(c.retrieved_at) FROM med_records r JOIN captures c ON r.capture_id=c.id WHERE r.kind='comext_monthly'").fetchone()[0]
+              assert first=="2026-12-01T12:26:32.096594+00:00"
+              with new_file.open("rb") as f:
+                  digest=file_digest(f,"sha256").hexdigest()
+              meta={"format":"fuelb-med-research-v1","generation":0,"database_sha256":digest,
+                    "seed_run":46647341283,"seed_artifact":15489550292}
+              new_file.with_name("manifest.json").write_text(json.dumps(meta,sort_keys=True)+"\n")
+              print("DRAFT_CONTINUITY",json.dumps({"tables":diffs,"first_seen":first,"database_sha256":digest,"database_bytes":new_file.stat().st_size}),flush=True)
+          PY
+          state=refs/heads/data/mediterranean-research-v1
+          tag=refs/tags/fuel-med-state-v1-00000000
+          current=$(git ls-remote --refs origin "$state" "$tag")
+          if [ -n "$current" ]; then
+            echo "Durable refs already exist; inspect them before a new seed operation."
+            exit 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          db=$(git hash-object -w "$seed/acquisition.sqlite")
+          meta=$(git hash-object -w "$seed/manifest.json")
+          tree=$(printf '100644 blob %s\tacquisition.sqlite\n100644 blob %s\tmanifest.json\n' "$db" "$meta" | git mktree)
+          checkpoint=$(git commit-tree "$tree" -m "Seed Mediterranean research with verified acquisition run 46647341283")
+          git push --atomic origin "$checkpoint:$state" "$checkpoint:$tag"
+          printf 'DURABLE_SEED %s\n' "$checkpoint"
