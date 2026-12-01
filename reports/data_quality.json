@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-11-30T18:53:57.650541+00:00",
-  "as_of_beirut": "2026-11-30",
+  "generated_at": "2026-12-01T01:02:42.295405+00:00",
+  "as_of_beirut": "2026-12-01",
   "timezone": "Asia/Beirut",
   "ledger_unique_dates": 1376,
   "status_counts": {
@@ -91,7 +91,7 @@
       "valid_unique_dates": 1312,
       "earliest_source_date": "2008-01-02",
       "latest_source_date": "2026-11-27",
-      "age_days": 3,
+      "age_days": 4,
       "stale": false,
       "invalid_observations": 0,
       "within_source_conflict_dates": [
@@ -101,14 +101,14 @@
         "2025-09-30"
       ],
       "duplicate_date_extra_observations": 4,
-      "exact_duplicate_rows_in_captures": 54,
+      "exact_duplicate_rows_in_captures": 55,
       "last_successful_run": {
-        "id": 313,
-        "finished_at": "2026-11-30T18:52:31.703538+00:00",
+        "id": 321,
+        "finished_at": "2026-12-01T01:02:22.751907+00:00",
         "details": {
           "parsed_rows": 1317,
           "new_observations": 0,
-          "capture_id": 1273
+          "capture_id": 1307
         }
       }
     },
@@ -117,7 +117,7 @@
       "valid_unique_dates": 919,
       "earliest_source_date": "2010-10-27",
       "latest_source_date": "2026-11-27",
-      "age_days": 3,
+      "age_days": 4,
       "stale": false,
       "invalid_observations": 0,
       "within_source_conflict_dates": [],
@@ -138,7 +138,7 @@
       "valid_unique_dates": 914,
       "earliest_source_date": "2010-10-27",
       "latest_source_date": "2026-11-17",
-      "age_days": 13,
+      "age_days": 14,
       "stale": true,
       "invalid_observations": 1,
       "within_source_conflict_dates": [
@@ -171,8 +171,8 @@
       "duplicate_date_extra_observations": 31,
       "exact_duplicate_rows_in_captures": 0,
       "last_successful_run": {
-        "id": 315,
-        "finished_at": "2026-11-30T18:52:50.401620+00:00",
+        "id": 323,
+        "finished_at": "2026-12-01T01:02:41.470127+00:00",
         "details": {
           "parsed_rows": 8,
           "new_observations": 0,
@@ -185,7 +185,7 @@
       "valid_unique_dates": 4,
       "earliest_source_date": "2010-10-27",
       "latest_source_date": "2025-05-29",
-      "age_days": 550,
+      "age_days": 551,
       "stale": true,
       "invalid_observations": 0,
       "within_source_conflict_dates": [],
@@ -206,7 +206,7 @@
       "valid_unique_dates": 17,
       "earliest_source_date": "2026-01-16",
       "latest_source_date": "2026-11-13",
-      "age_days": 17,
+      "age_days": 18,
       "stale": true,
       "invalid_observations": 0,
       "within_source_conflict_dates": [],
@@ -227,7 +227,7 @@
       "valid_unique_dates": 4,
       "earliest_source_date": "2026-11-17",
       "latest_source_date": "2026-11-27",
-      "age_days": 3,
+      "age_days": 4,
       "stale": false,
       "invalid_observations": 0,
       "within_source_conflict_dates": [],
@@ -248,19 +248,19 @@
       "valid_unique_dates": 3,
       "earliest_source_date": "2026-11-20",
       "latest_source_date": "2026-11-27",
-      "age_days": 3,
+      "age_days": 4,
       "stale": false,
       "invalid_observations": 0,
       "within_source_conflict_dates": [],
       "duplicate_date_extra_observations": 0,
       "exact_duplicate_rows_in_captures": 0,
       "last_successful_run": {
-        "id": 314,
-        "finished_at": "2026-11-30T18:52:40.372960+00:00",
+        "id": 322,
+        "finished_at": "2026-12-01T01:02:31.349649+00:00",
         "details": {
           "parsed_rows": 1,
           "new_observations": 0,
-          "capture_id": 1277
+          "capture_id": 1311
         }
       }
     }
@@ -2817,6 +2817,30 @@
       "finished_at": "2026-11-30T18:53:57.068095+00:00",
       "status": "success",
       "details": "{\"results\": [{\"series\": \"eurusd\", \"parsed_rows\": 7275, \"new_observations\": 0, \"capture_id\": 1302}]}"
+    },
+    {
+      "id": 321,
+      "source_id": "ipt",
+      "started_at": "2026-12-01T01:02:06.662225+00:00",
+      "finished_at": "2026-12-01T01:02:22.751907+00:00",
+      "status": "success",
+      "details": "{\"parsed_rows\": 1317, \"new_observations\": 0, \"capture_id\": 1307}"
+    },
+    {
+      "id": 322,
+      "source_id": "totalenergies",
+      "started_at": "2026-12-01T01:02:23.260869+00:00",
+      "finished_at": "2026-12-01T01:02:31.349649+00:00",
+      "status": "success",
+      "details": "{\"parsed_rows\": 1, \"new_observations\": 0, \"capture_id\": 1311}"
+    },
+    {
+      "id": 323,
+      "source_id": "ministry",
+      "started_at": "2026-12-01T01:02:31.866121+00:00",
+      "finished_at": "2026-12-01T01:02:41.470127+00:00",
+      "status": "success",
+      "details": "{\"parsed_rows\": 8, \"new_observations\": 0, \"pages\": 1}"
     }
   ],
   "readiness": "Adequate for source reconciliation and exploratory target analysis. Not ready for an institutional as-of forecasting backtest: effective/release times, unresolved conflicts, coverage and regimes need review."
