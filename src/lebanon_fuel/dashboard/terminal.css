@@ -262,8 +262,29 @@ button:is([data-testid="stBaseButton-primary"], [data-testid="stBaseButton-prima
   font-size: clamp(1.55rem, 3.25vw, 2.75rem);
   font-weight: 740;
 }
-:is(.st-key-driver_prices, .st-key-driver_utility, .st-key-driver_chart) [data-testid="stVerticalBlock"] { gap: .375rem; }
+:is(.st-key-driver_utility, .st-key-driver_chart) [data-testid="stVerticalBlock"] { gap: .375rem; }
+.st-key-driver_prices [data-testid="stVerticalBlock"] { gap: .75rem; }
+:is(.st-key-recorded_quote, .st-key-forecast_quote) [data-testid="stVerticalBlock"] { gap: .5rem; }
+.st-key-driver_prices [data-testid="stMetric"] { gap: .25rem; }
+.st-key-driver_prices [data-testid="stMetricValue"] > div {
+  line-height: 1.12;
+  font-variant-numeric: tabular-nums;
+}
 .st-key-driver_prices [data-testid="stMarkdownContainer"] p { margin: 0; }
+.st-key-driver_prices [data-testid="stCaptionContainer"] p {
+  margin: 0;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.st-key-driver_prices [data-testid="stElementContainer"]:has(.currency-secondary) {
+  margin-top: .125rem;
+  margin-bottom: -.25rem;
+}
+.st-key-driver_prices [data-testid="stElementContainer"]:has(.currency-secondary)
+  + [data-testid="stElementContainer"] {
+  padding-bottom: .55rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--muted) 28%, transparent);
+}
 .st-key-driver_chart [data-testid="stPlotlyChart"] { border: 0; padding: 0; }
 .st-key-driver_utility [data-testid="stForm"] { padding: 0; }
 .st-key-fill_up_add button::before {
@@ -373,21 +394,20 @@ button:is([data-testid="stBaseButton-primary"], [data-testid="stBaseButton-prima
 }
 .fuel-reviews .fuel-review {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-items: start;
-  gap: 1rem;
+  grid-template-columns: 76px minmax(0, 1fr);
+  align-items: center;
+  align-content: start;
+  gap: .65rem .5rem;
   margin: 0;
-  padding: 1.15rem;
+  padding: .65rem;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  min-height: 142px;
 }
 .fuel-review img {
   display: block;
   width: 76px;
   height: 76px;
-  flex: 0 0 76px;
   border-radius: 50%;
   object-fit: cover;
   background: var(--surface-raised);
@@ -402,7 +422,8 @@ button:is([data-testid="stBaseButton-primary"], [data-testid="stBaseButton-prima
   color: var(--muted);
   font-size: .82rem;
 }
-.fuel-review-author { color: var(--text); font-weight: 650; }
+.fuel-review-author { color: var(--text); font-weight: 650; overflow-wrap: anywhere; }
+.fuel-review-content .fuel-review-stars { font-size: .65rem; letter-spacing: .025em; margin: .3rem 0 0; white-space: nowrap; }
 .fuel-review-stars {
   margin: .35rem 0 .4rem;
   color: #b77b13;
@@ -411,10 +432,15 @@ button:is([data-testid="stBaseButton-primary"], [data-testid="stBaseButton-prima
   line-height: 1;
 }
 .fuel-reviews .fuel-review-copy {
+  grid-column: 1 / -1;
   margin: 0;
   color: var(--text);
   font: 550 .94rem/1.45 var(--sans);
   overflow-wrap: anywhere;
+}
+
+@container (max-width: 340px) {
+  .fuel-reviews .fuel-reviews-grid { grid-template-columns: 1fr; }
 }
 
 @container (min-width: 520px) {
