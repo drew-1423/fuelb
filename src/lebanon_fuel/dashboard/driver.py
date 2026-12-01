@@ -104,20 +104,22 @@ def price_panels(current, reason, prices, forecast, *, forecasting_enabled):
         with recorded, st.container(key='recorded_quote'):
             st.metric('Current recorded price', f'{current["price_lbp_20l"]:,.0f} LBP' if current else 'Needs verification')
             if current:
-                money(current['price_lbp_20l'])
-                age = current['age_days']
-                observation = f'Observed {current["source_date"]} · {age} {"day" if age == 1 else "days"} old'
-                if current['verification_status'] == data.PROVISIONAL_PRICE:
-                    sources = {item['id'] for item in current.get('corroborating_sources', [])}
-                    partner = 'TotalEnergies' if 'totalenergies' in sources else 'Taqtek' if 'taqtek' in sources else 'another source'
-                    st.caption(f'Provisional · IPT + {partner} · {observation}')
-                else:
-                    status = data.STATUS.get(current['verification_status'], 'Evidence under review')
-                    st.caption(f'{status} · {observation}')
-                previous = previous_update(prices, current)
-                if previous:
-                    change = current["price_lbp_20l"] - previous["price_lbp_20l"]
-                    st.caption(f"{change:+,} LBP / 20 L since the preceding eligible price on {previous['source_date']}.")
+                with st.container(key='recorded_currency'):
+                    money(current['price_lbp_20l'])
+                with st.container(key='recorded_details'):
+                    age = current['age_days']
+                    observation = f'Observed {current["source_date"]} · {age} {"day" if age == 1 else "days"} old'
+                    if current['verification_status'] == data.PROVISIONAL_PRICE:
+                        sources = {item['id'] for item in current.get('corroborating_sources', [])}
+                        partner = 'TotalEnergies' if 'totalenergies' in sources else 'Taqtek' if 'taqtek' in sources else 'another source'
+                        st.caption(f'Provisional · IPT + {partner} · {observation}')
+                    else:
+                        status = data.STATUS.get(current['verification_status'], 'Evidence under review')
+                        st.caption(f'{status} · {observation}')
+                    previous = previous_update(prices, current)
+                    if previous:
+                        change = current["price_lbp_20l"] - previous["price_lbp_20l"]
+                        st.caption(f"{change:+,} LBP / 20 L since the preceding eligible price on {previous['source_date']}.")
                 archive = current.get("previous_verified_price")
                 if archive and (not previous or previous["source_date"] != current.get("previous_verified_date")):
                     change = current["price_lbp_20l"] - archive
@@ -147,21 +149,25 @@ def price_panels(current, reason, prices, forecast, *, forecasting_enabled):
                 base = forecast['base_price']
                 change = forecast['predicted_change']
                 st.metric('Predicted price', f'{price:,.0f} LBP', **change_metric(forecast))
-                money(price)
-                label = 'Validated estimate' if tier == 1 else 'Research estimate'
-                st.caption(f'{label} · {view["schedule"]}')
+                with st.container(key='forecast_currency'):
+                    money(price)
+                with st.container(key='forecast_schedule'):
+                    label = 'Validated estimate' if tier == 1 else 'Research estimate'
+                    st.caption(f'{label} · {view["schedule"]}')
                 if not any(ux.released_bounds(forecast, level) for level in (80, 90)):
-                    st.caption("Validated prediction range pending.")
-                    progress = ux.readiness(forecast)
-                    st.caption(f"{progress['cases']}/{progress['minimum_cases']} matched outcomes · "
-                               f"{progress['tests']}/{progress['minimum_tests']} chronological range tests.")
-                st.caption("Issued · " + data.beirut_time(forecast.get("created_at") or forecast.get("origin")))
-                if spec.get('schedule_estimated'):
-                    st.caption('Projected date · Announcement time unconfirmed')
-                base_date = spec.get('base_source_date')
-                date_note = f' on {base_date}' if base_date and (current is None or current['source_date'] != base_date) else ''
-                sign = '−' if change < 0 else '+' if change > 0 else ''
-                st.caption(f'From {base:,.0f} LBP / 20 L{date_note} · approx. {sign}${abs(change) / data.DISPLAY_FX:,.2f} USD change')
+                    with st.container(key='forecast_range'):
+                        st.caption("Validated prediction range pending.")
+                        progress = ux.readiness(forecast)
+                        st.caption(f"{progress['cases']}/{progress['minimum_cases']} matched outcomes · "
+                                   f"{progress['tests']}/{progress['minimum_tests']} chronological range tests.")
+                with st.container(key='forecast_details'):
+                    st.caption("Issued · " + data.beirut_time(forecast.get("created_at") or forecast.get("origin")))
+                    if spec.get('schedule_estimated'):
+                        st.caption('Projected date · Announcement time unconfirmed')
+                    base_date = spec.get('base_source_date')
+                    date_note = f' on {base_date}' if base_date and (current is None or current['source_date'] != base_date) else ''
+                    sign = '−' if change < 0 else '+' if change > 0 else ''
+                    st.caption(f'From {base:,.0f} LBP / 20 L{date_note} · approx. {sign}${abs(change) / data.DISPLAY_FX:,.2f} USD change')
 
 
 def _submit_fill_up(*, add_can=False):
@@ -200,7 +206,7 @@ def overview(root, snap, settings, row, refresh_controls, open_workspace, price_
     current, reason = ux.current_price(snap['prices'], maximum_age_days=settings['collection']['stale_after_days'])
     health = build(root, snap, row)
     with st.container(key='driver_header'):
-        heading, actions = st.columns([2.25, 1], vertical_alignment='bottom')
+        heading, actions = st.columns([2.25, 1], vertical_alignment='center')
         with heading:
             st.title('Lebanon gasoline 95')
             st.caption('Prices in LBP per 20 L · Beirut time')
