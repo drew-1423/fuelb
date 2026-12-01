@@ -1,0 +1,72 @@
+name: Mediterranean gasoline research
+on:
+  push:
+    branches: [codex/mediterranean-gasoline-acquisition]
+    paths: [research/mediterranean/**, .github/workflows/mediterranean-research.yml]
+  schedule:
+    - cron: '41 7 * * 4'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: med-gasoline-research-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  acquisition:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      PYTHONPATH: src:.
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install repository dependencies in the cloud runner
+        run: python -m pip install -r requirements.txt
+      - name: Run isolated tests
+        run: python -m unittest -v research.mediterranean.test_acquisition
+      - name: Find the previous verified research state for this branch
+        id: previous
+        run: |
+          last=$(gh api -X GET "repos/$GITHUB_REPOSITORY/actions/workflows/mediterranean-research.yml/runs" \
+            -f branch="$GITHUB_REF_NAME" -f status=success -F per_page=1 --jq '.workflow_runs[0].id // empty')
+          printf 'run_id=%s\n' "$last" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        if: steps.previous.outputs.run_id != ''
+        with:
+          name: mediterranean-research
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.previous.outputs.run_id }}
+          path: ${{ runner.temp }}/med-previous
+      - name: Collect sources in isolated research storage
+        run: |
+          state="$RUNNER_TEMP/med-state"
+          output="$RUNNER_TEMP/med-output"
+          mkdir -p "$state" "$output"
+          if [ -d "$RUNNER_TEMP/med-previous" ]; then
+            cd "$RUNNER_TEMP/med-previous"
+            sha256sum -c acquisition.sqlite.sha256
+            cp acquisition.sqlite "$state/"
+            cd "$GITHUB_WORKSPACE"
+          fi
+          limit=8
+          if [ "$GITHUB_EVENT_NAME" = push ]; then limit=24; fi
+          python -m research.mediterranean.collect --state "$state" --output "$output" --pdf-limit "$limit"
+          cp "$state/acquisition.sqlite" "$output/"
+          (cd "$output" && sha256sum acquisition.sqlite > acquisition.sqlite.sha256)
+      - name: Check point-in-time overlap with published decision origins
+        run: |
+          python -m research.mediterranean.eligibility \
+            --manifest reports/operations/published_storage.json \
+            --scratch "$RUNNER_TEMP/fuelb-reference-db" --acquisition "$RUNNER_TEMP/med-output"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mediterranean-research
+          retention-days: 90
+          path: ${{ runner.temp }}/med-output
