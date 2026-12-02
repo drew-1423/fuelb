@@ -1,17 +1,17 @@
 # International market coverage and quality
 
-Generated for 2026-12-02T13:45:17.143448+00:00. Counts below are actual stored observations, not estimates.
+Generated for 2026-12-02T19:44:56.802110+00:00. Counts below are actual stored observations, not estimates.
 
 | Series | Unique valid dates | Earliest | Latest | Latest normalized value | Stale |
 | --- | ---: | --- | --- | --- | --- |
-| brent_spot | 9137 | 1987-05-20 | 2026-11-24 | 91.8 USD/bbl | False |
-| nyh_gasoline | 9186 | 1986-06-02 | 2026-11-24 | 93.954 USD/bbl | False |
-| us_gasoline_stocks | 1925 | 1990-01-05 | 2026-11-20 | 217.682 million_bbl | False |
-| us_crude_stocks | 2304 | 1982-08-20 | 2026-11-20 | 418.906 million_bbl | False |
-| us_refinery_utilization | 1882 | 1990-11-02 | 2026-11-20 | 97.5 percent | False |
+| brent_spot | 9142 | 1987-05-20 | 2026-12-01 | 98.28 USD/bbl | False |
+| nyh_gasoline | 9190 | 1986-06-02 | 2026-12-01 | 98.574 USD/bbl | False |
+| us_gasoline_stocks | 1926 | 1990-01-05 | 2026-11-27 | 218.82 million_bbl | False |
+| us_crude_stocks | 2305 | 1982-08-20 | 2026-11-27 | 422.194 million_bbl | False |
+| us_refinery_utilization | 1883 | 1990-11-02 | 2026-11-27 | 97.8 percent | False |
 | eurusd | 6994 | 1999-01-04 | 2026-11-23 | 1.0894 USD/EUR | False |
-| italy_gasoline_ex_tax | 1093 | 2005-01-03 | 2026-11-23 | 0.918567 EUR/L | False |
-| greece_gasoline_ex_tax | 1093 | 2005-01-03 | 2026-11-23 | 0.835466 EUR/L | False |
+| italy_gasoline_ex_tax | 1094 | 2005-01-03 | 2026-11-30 | 0.9071 EUR/L | False |
+| greece_gasoline_ex_tax | 1094 | 2005-01-03 | 2026-11-30 | 0.804821 EUR/L | False |
 | lbp_payment_fx | 2 | 2023-05-12 | 2025-05-29 | 89700 LBP/USD | True |
 | brent_futures | 0 | None | None | unknown USD/bbl | True |
 | rbob_futures | 0 | None | None | unknown USD/bbl | True |
@@ -23,23 +23,23 @@ Generated for 2026-12-02T13:45:17.143448+00:00. Counts below are actual stored o
 | Source | Result | Completed UTC | Detail |
 | --- | --- | --- | --- |
 | market_cboe | success | 2026-11-13T16:28:03.126952+00:00 | 4912 reviewed/imported rows |
-| market_ec | success | 2026-12-01T19:43:31.073514+00:00 | 2,188 rows parsed; 0 new observations |
-| market_eia | success | 2026-12-01T19:43:20.357301+00:00 | 24,434 rows parsed; 0 new observations |
-| market_fed | success | 2026-12-01T19:43:38.978137+00:00 | 7,280 rows parsed; 5 new observations |
+| market_ec | success | 2026-12-02T19:44:48.504714+00:00 | 2,190 rows parsed; 2 new observations |
+| market_eia | success | 2026-12-02T19:44:39.175422+00:00 | 24,446 rows parsed; 12 new observations |
+| market_fed | success | 2026-12-02T19:44:56.197656+00:00 | 7,280 rows parsed; 0 new observations |
 | market_official_review | success | 2026-11-14T20:06:38.456497+00:00 | 1 reviewed/imported rows |
 | market_yahoo | partial | 2026-11-12T11:01:09.971477+00:00 | rows parsed: unavailable; 0 new observations; brent_futures: unavailable — AccessStopped: Request denied by robots policy; Stored fallback: brent_spot (latest 2026-11-03); not newly collected futures; rbob_futures: unavailable — AccessStopped: Request denied by robots policy; Stored fallback: nyh_gasoline (latest 2026-11-03); not newly collected futures; gasoil_futures: unavailable — AccessStopped: Request denied by robots policy |
 
 ## Availability and validation
 
-38,816 immutable observations; 288 invalid/missing rows retained. 0 dates with captured value revisions; 0 same-capture contradictions quarantined. Raw hash failures: 0.
-39 long interval candidates; 2832 unclassified weekday/weekly calendar candidates. These include holidays and cannot be called missing market sessions without an authoritative calendar. No filling or interpolation was applied.
+38,830 immutable observations; 288 invalid/missing rows retained. 0 dates with captured value revisions; 0 same-capture contradictions quarantined. Raw hash failures: 0.
+39 long interval candidates; 2833 unclassified weekday/weekly calendar candidates. These include holidays and cannot be called missing market sessions without an authoritative calendar. No filling or interpolation was applied.
 40 large-move review candidates; 0 unusual reference-weekday candidates. Review flags do not prove source errors or erase real market shocks.
 Known per-observation publication timestamps: 0. Documented original historical vintages: 0. Dates in today's workbook are not release timestamps.
 At 1377 historical source-date origins, 7 have any market value proven available by this project's capture/vintage evidence. Origins are assumed 00:00 Asia/Beirut; Lebanese announcement times are still unknown.
 
 ## Historical relationships
 
-732 comparisons pair adjacent corroborated/document-verified Lebanese rows separated by at most 14 days. Conflict rows and unverified neighbors are excluded. These remain source-date comparisons, not certified consecutive official decisions.
+735 comparisons pair adjacent corroborated/document-verified Lebanese rows separated by at most 14 days. Conflict rows and unverified neighbors are excluded. These remain source-date comparisons, not certified consecutive official decisions.
 The CSV reports fixed 0, 3, 7 and 14 calendar-day additional lags, seven-day market returns and Lebanese decision-to-decision changes by provisional regime. Latest revised market histories and assumed release lags are used. Correlations are descriptive, dependent and confounded by FX/tax regimes; no causation, optimal transmission lag or forecast accuracy is established.
 For the provisional November 2022–May 2025 bucket, the fixed zero-additional-lag correlations are:
 
