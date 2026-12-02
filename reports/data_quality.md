@@ -1,6 +1,6 @@
 # Lebanese gasoline 95 data quality report
 
-As of 2026-12-01, Asia/Beirut. Generated 2026-12-01T19:43:39.641989+00:00. Counts are database queries over actual captures.
+As of 2026-12-02, Asia/Beirut. Generated 2026-12-02T01:29:46.603219+00:00. Counts are database queries over actual captures.
 
 | Completion measure | Observed result |
 | --- | --- |
@@ -18,13 +18,13 @@ Verification: `document_verified` requires an original government PDF and record
 
 | Source | Observations | Unique valid dates | Earliest | Latest | Age days | Stale |
 | --- | ---: | ---: | --- | --- | ---: | --- |
-| ipt | 1317 | 1313 | 2008-01-02 | 2026-12-01 | 0 | False |
-| taqtek | 919 | 919 | 2010-10-27 | 2026-11-27 | 4 | False |
-| ministry | 946 | 914 | 2010-10-27 | 2026-11-17 | 14 | True |
-| official_document | 4 | 4 | 2010-10-27 | 2025-05-29 | 551 | True |
-| manual | 21 | 17 | 2026-01-16 | 2026-11-13 | 18 | True |
-| thefuelprice | 4 | 4 | 2026-11-17 | 2026-11-27 | 4 | False |
-| totalenergies | 4 | 4 | 2026-11-20 | 2026-12-01 | 0 | False |
+| ipt | 1317 | 1313 | 2008-01-02 | 2026-12-01 | 1 | False |
+| taqtek | 919 | 919 | 2010-10-27 | 2026-11-27 | 5 | False |
+| ministry | 947 | 914 | 2010-10-27 | 2026-11-17 | 15 | True |
+| official_document | 4 | 4 | 2010-10-27 | 2025-05-29 | 552 | True |
+| manual | 21 | 17 | 2026-01-16 | 2026-11-13 | 19 | True |
+| thefuelprice | 4 | 4 | 2026-11-17 | 2026-11-27 | 5 | False |
+| totalenergies | 4 | 4 | 2026-11-20 | 2026-12-01 | 1 | False |
 
 Latest successful IPT import parsed 1318 original rows. Semantic observations and unique dates differ because all raw row occurrences, including duplicates and same-day alternatives, are retained in `sightings`.
 
@@ -48,7 +48,7 @@ Observed source-date frequency is in [frequency_by_year.csv](frequency_by_year.c
 
 Status counts: `{"archive_corroborated": 810, "conflict": 42, "document_verified": 4, "government_archive": 58, "provisional_corroborated": 6, "supplementary_observed": 1, "supplier_observed": 456}`. All contradictory valid source values remain in the immutable observation table; disputed dates have null canonical prices. [conflicting_observations.csv](conflicting_observations.csv) links them to observation IDs.
 
-Unknown publication timestamps: 3215 observations. Unknown official effective dates: 3211. Original Excel/HTML dates have no invented midnight release timestamp. Retrieval is stored in UTC and rendered with Asia/Beirut rules.
+Unknown publication timestamps: 3216 observations. Unknown official effective dates: 3212. Original Excel/HTML dates have no invented midnight release timestamp. Retrieval is stored in UTC and rendered with Asia/Beirut rules.
 
 The export records the change since the previous government-backed record and the change since the previous eligible recorded update in separate fields. The recorded-update comparison allows corroborated supplier prices and skips repeated supplementary quotes. An official predecessor requires a complete, verified decision sequence.
 
