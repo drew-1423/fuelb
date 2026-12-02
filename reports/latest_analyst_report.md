@@ -1,22 +1,22 @@
 # Lebanon gasoline 95 analyst report
 
-Generated 2026-12-02T13:46:19.138306+00:00
+Generated 2026-12-02T19:45:57.094586+00:00
 
 ## Executive summary
 
-The latest corroborated gasoline 95 record is **2,135,000 LBP / 20 L** on 2026-12-01 (provisional · matching dated sources). It is -23,000 LBP versus the previous corroborated record on 2026-11-27. [Source record](https://www.iptgroup.com.lb/ipt/en/our-stations/fuel-prices)
+The latest corroborated gasoline 95 record is **2,135,000 LBP / 20 L** on 2026-12-01 (📜 government archive). It is -23,000 LBP versus the previous corroborated record on 2026-11-27. [Source record](https://energyandwater.gov.lb/ar/prices)
 
 ## Expected price movement
 
-QUANTITATIVE MODEL FORECAST: 2,115,519 LBP / 20 L, -19,481 LBP (-0.91%). Estimated announcement: 04 Dec 2026 (Fri cadence). A calibrated 90% interval is not supported for this issuance. Directional probabilities are awaiting calibrated live evidence.
+QUANTITATIVE MODEL FORECAST: 2,117,685 LBP / 20 L, -17,315 LBP (-0.81%). Estimated announcement: 04 Dec 2026 (Fri cadence). A calibrated 90% interval is not supported for this issuance. Directional probabilities are awaiting calibrated live evidence.
 
 ## Primary market drivers
 
-Gasoline / Brent proxy contribution (combined): -1,824 LBP; Domestic lagged adjustment: -11,902 LBP; Fiscal shock indicator: +0 LBP; Other model features: -4,173 LBP; Model intercept: -1,583 LBP. Statistical attribution, not causation. Brent futures has no fresh stored observation. RBOB futures has no fresh stored observation. Brent spot proxy last printed 91.80 USD/bbl on 2026-11-24, -1.23% over the trailing seven-day comparison. [Source](https://www.eia.gov/dnav/pet/hist/RBRTED.htm) New York Harbor gasoline proxy last printed 93.95 USD/bbl on 2026-11-24, -3.91% over the trailing seven-day comparison. [Source](https://www.eia.gov/dnav/pet/hist/EER_EPMRU_PF4_Y35NY_DPGD.htm)
+Gasoline / Brent proxy contribution (combined): -32 LBP; Domestic lagged adjustment: -11,902 LBP; Fiscal shock indicator: +0 LBP; Other model features: -3,799 LBP; Model intercept: -1,583 LBP. Statistical attribution, not causation. Brent futures has no fresh stored observation. RBOB futures has no fresh stored observation. Brent spot proxy last printed 98.28 USD/bbl on 2026-12-01, +7.06% over the trailing seven-day comparison. [Source](https://www.eia.gov/dnav/pet/hist/RBRTED.htm) New York Harbor gasoline proxy last printed 98.57 USD/bbl on 2026-12-01, +4.92% over the trailing seven-day comparison. [Source](https://www.eia.gov/dnav/pet/hist/EER_EPMRU_PF4_Y35NY_DPGD.htm)
 
 ## Commodity market conditions
 
-Brent futures has no fresh stored observation. RBOB futures has no fresh stored observation. Brent spot proxy last printed 91.80 USD/bbl on 2026-11-24, -1.23% over the trailing seven-day comparison. [Source](https://www.eia.gov/dnav/pet/hist/RBRTED.htm) New York Harbor gasoline proxy last printed 93.95 USD/bbl on 2026-11-24, -3.91% over the trailing seven-day comparison. [Source](https://www.eia.gov/dnav/pet/hist/EER_EPMRU_PF4_Y35NY_DPGD.htm)
+Brent futures has no fresh stored observation. RBOB futures has no fresh stored observation. Brent spot proxy last printed 98.28 USD/bbl on 2026-12-01, +7.06% over the trailing seven-day comparison. [Source](https://www.eia.gov/dnav/pet/hist/RBRTED.htm) New York Harbor gasoline proxy last printed 98.57 USD/bbl on 2026-12-01, +4.92% over the trailing seven-day comparison. [Source](https://www.eia.gov/dnav/pet/hist/EER_EPMRU_PF4_Y35NY_DPGD.htm)
 
 ## Domestic regulatory factors
 
@@ -24,7 +24,7 @@ The current pricing formula and regulatory regime remain unresolved in the proje
 
 ## Risks and uncertainty
 
-90% interval coverage does not meet 80%–98% on every evaluated prediction. Fewer than 20 holdout origins; evidence too small for Tier 1. Official effective clocks and complete target sequence are uncertified. Sparse holdout outcomes and assumed historical availability limit reliability. This issuance used delayed market observations: nyh_gasoline, brent_spot.
+90% interval coverage does not meet 80%–98% on every evaluated prediction. Fewer than 20 holdout origins; evidence too small for Tier 1. Official effective clocks and complete target sequence are uncertified. Sparse holdout outcomes and assumed historical availability limit reliability.
 
 ## What could change the forecast
 

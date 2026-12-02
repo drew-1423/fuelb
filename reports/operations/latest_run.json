@@ -1,6 +1,6 @@
 {
-  "run_id": "ops-20261202T134437-e78686ba",
-  "started_at": "2026-12-02T13:44:37.497113+00:00",
+  "run_id": "ops-20261202T194317-0f393a3f",
+  "started_at": "2026-12-02T19:43:17.993747+00:00",
   "offline": false,
   "steps": [
     {
@@ -18,7 +18,7 @@
           "foreign_key_errors": 0
         }
       ],
-      "seconds": 1.6968383789999848
+      "seconds": 1.3772628419999933
     },
     {
       "name": "reconcile_and_export",
@@ -26,26 +26,26 @@
       "result": {
         "new_decision_versions": 0,
         "report": {
-          "generated_at": "2026-12-02T13:45:17.119715+00:00",
+          "generated_at": "2026-12-02T19:44:56.781815+00:00",
           "as_of_beirut": "2026-12-02",
           "timezone": "Asia/Beirut",
           "ledger_unique_dates": 1377,
           "status_counts": {
             "supplier_observed": 456,
             "document_verified": 4,
-            "archive_corroborated": 810,
+            "archive_corroborated": 814,
             "government_archive": 58,
             "conflict": 42,
-            "provisional_corroborated": 6,
+            "provisional_corroborated": 2,
             "supplementary_observed": 1
           },
           "earliest_verified_archive_or_document": "2010-10-27",
-          "latest_verified_archive_or_document": "2026-11-17",
+          "latest_verified_archive_or_document": "2026-12-01",
           "earliest_document_verified": "2010-10-27",
           "latest_document_verified": "2025-05-29",
           "document_verified_count": 4,
           "raw_integrity_failures": [],
-          "unique_observed_official_archive_decision_ids": 667,
+          "unique_observed_official_archive_decision_ids": 671,
           "official_archive_dates_without_decision_id": 274,
           "total_historical_official_decisions": "unknown: archive coverage is incomplete; date-only rows do not certify unique decisions",
           "conflict_dates": [
@@ -98,10 +98,10 @@
             "duplicate_date_source_price": 9,
             "invalid_price": 1
           },
-          "missing_publication_timestamp_observations": 3216,
-          "unknown_effective_date_observations": 3212,
-          "gap_candidates": 169,
-          "cross_source_absent_dates": 376,
+          "missing_publication_timestamp_observations": 3222,
+          "unknown_effective_date_observations": 3218,
+          "gap_candidates": 170,
+          "cross_source_absent_dates": 372,
           "official_ids_on_multiple_dates": {
             "2017/232": [
               "2017-12-13",
@@ -128,45 +128,45 @@
                 "2025-09-30"
               ],
               "duplicate_date_extra_observations": 4,
-              "exact_duplicate_rows_in_captures": 60,
+              "exact_duplicate_rows_in_captures": 61,
               "last_successful_run": {
-                "id": 341,
-                "finished_at": "2026-12-02T13:44:57.326278+00:00",
+                "id": 344,
+                "finished_at": "2026-12-02T19:43:36.381707+00:00",
                 "details": {
                   "parsed_rows": 1318,
                   "new_observations": 0,
-                  "capture_id": 1393
+                  "capture_id": 1406
                 }
               }
             },
             "taqtek": {
-              "unique_source_observations": 919,
-              "valid_unique_dates": 919,
+              "unique_source_observations": 920,
+              "valid_unique_dates": 920,
               "earliest_source_date": "2010-10-27",
-              "latest_source_date": "2026-11-27",
-              "age_days": 5,
+              "latest_source_date": "2026-12-01",
+              "age_days": 1,
               "stale": false,
               "invalid_observations": 0,
               "within_source_conflict_dates": [],
               "duplicate_date_extra_observations": 0,
               "exact_duplicate_rows_in_captures": 0,
               "last_successful_run": {
-                "id": 333,
-                "finished_at": "2026-12-01T19:42:20.591845+00:00",
+                "id": 347,
+                "finished_at": "2026-12-02T19:43:58.670456+00:00",
                 "details": {
-                  "parsed_rows": 919,
-                  "new_observations": 0,
-                  "capture_id": 1356
+                  "parsed_rows": 920,
+                  "new_observations": 1,
+                  "capture_id": 1416
                 }
               }
             },
             "ministry": {
-              "unique_source_observations": 947,
-              "valid_unique_dates": 914,
+              "unique_source_observations": 951,
+              "valid_unique_dates": 918,
               "earliest_source_date": "2010-10-27",
-              "latest_source_date": "2026-11-17",
-              "age_days": 15,
-              "stale": true,
+              "latest_source_date": "2026-12-01",
+              "age_days": 1,
+              "stale": false,
               "invalid_observations": 1,
               "within_source_conflict_dates": [
                 "2022-01-14",
@@ -198,11 +198,11 @@
               "duplicate_date_extra_observations": 32,
               "exact_duplicate_rows_in_captures": 0,
               "last_successful_run": {
-                "id": 343,
-                "finished_at": "2026-12-02T13:45:16.297819+00:00",
+                "id": 346,
+                "finished_at": "2026-12-02T19:43:54.579036+00:00",
                 "details": {
-                  "parsed_rows": 7,
-                  "new_observations": 0,
+                  "parsed_rows": 11,
+                  "new_observations": 4,
                   "pages": 1
                 }
               }
@@ -250,23 +250,23 @@
               }
             },
             "thefuelprice": {
-              "unique_source_observations": 4,
-              "valid_unique_dates": 4,
+              "unique_source_observations": 5,
+              "valid_unique_dates": 5,
               "earliest_source_date": "2026-11-17",
-              "latest_source_date": "2026-11-27",
-              "age_days": 5,
+              "latest_source_date": "2026-12-01",
+              "age_days": 1,
               "stale": false,
               "invalid_observations": 0,
               "within_source_conflict_dates": [],
               "duplicate_date_extra_observations": 0,
               "exact_duplicate_rows_in_captures": 0,
               "last_successful_run": {
-                "id": 334,
-                "finished_at": "2026-12-01T19:42:25.840760+00:00",
+                "id": 348,
+                "finished_at": "2026-12-02T19:44:03.762653+00:00",
                 "details": {
                   "parsed_rows": 1,
-                  "new_observations": 0,
-                  "capture_id": 1358
+                  "new_observations": 1,
+                  "capture_id": 1418
                 }
               }
             },
@@ -282,12 +282,12 @@
               "duplicate_date_extra_observations": 0,
               "exact_duplicate_rows_in_captures": 0,
               "last_successful_run": {
-                "id": 342,
-                "finished_at": "2026-12-02T13:45:06.138502+00:00",
+                "id": 345,
+                "finished_at": "2026-12-02T19:43:44.732252+00:00",
                 "details": {
                   "parsed_rows": 1,
                   "new_observations": 0,
-                  "capture_id": 1397
+                  "capture_id": 1410
                 }
               }
             }
@@ -3028,30 +3028,94 @@
               "finished_at": "2026-12-02T13:45:16.297819+00:00",
               "status": "success",
               "details": "{\"parsed_rows\": 7, \"new_observations\": 0, \"pages\": 1}"
+            },
+            {
+              "id": 344,
+              "source_id": "ipt",
+              "started_at": "2026-12-02T19:43:19.819282+00:00",
+              "finished_at": "2026-12-02T19:43:36.381707+00:00",
+              "status": "success",
+              "details": "{\"parsed_rows\": 1318, \"new_observations\": 0, \"capture_id\": 1406}"
+            },
+            {
+              "id": 345,
+              "source_id": "totalenergies",
+              "started_at": "2026-12-02T19:43:36.769168+00:00",
+              "finished_at": "2026-12-02T19:43:44.732252+00:00",
+              "status": "success",
+              "details": "{\"parsed_rows\": 1, \"new_observations\": 0, \"capture_id\": 1410}"
+            },
+            {
+              "id": 346,
+              "source_id": "ministry",
+              "started_at": "2026-12-02T19:43:45.118781+00:00",
+              "finished_at": "2026-12-02T19:43:54.579036+00:00",
+              "status": "success",
+              "details": "{\"parsed_rows\": 11, \"new_observations\": 4, \"pages\": 1}"
+            },
+            {
+              "id": 347,
+              "source_id": "taqtek",
+              "started_at": "2026-12-02T19:43:54.960903+00:00",
+              "finished_at": "2026-12-02T19:43:58.670456+00:00",
+              "status": "success",
+              "details": "{\"parsed_rows\": 920, \"new_observations\": 1, \"capture_id\": 1416}"
+            },
+            {
+              "id": 348,
+              "source_id": "thefuelprice",
+              "started_at": "2026-12-02T19:43:59.052787+00:00",
+              "finished_at": "2026-12-02T19:44:03.762653+00:00",
+              "status": "success",
+              "details": "{\"parsed_rows\": 1, \"new_observations\": 1, \"capture_id\": 1418}"
+            },
+            {
+              "id": 349,
+              "source_id": "market_eia",
+              "started_at": "2026-12-02T19:44:04.174004+00:00",
+              "finished_at": "2026-12-02T19:44:39.175422+00:00",
+              "status": "success",
+              "details": "{\"results\": [{\"series\": \"brent_spot\", \"parsed_rows\": 9142, \"new_observations\": 5, \"capture_id\": 1421}, {\"series\": \"nyh_gasoline\", \"parsed_rows\": 9190, \"new_observations\": 4, \"capture_id\": 1423}, {\"series\": \"us_gasoline_stocks\", \"parsed_rows\": 1926, \"new_observations\": 1, \"capture_id\": 1425}, {\"series\": \"us_crude_stocks\", \"parsed_rows\": 2305, \"new_observations\": 1, \"capture_id\": 1427}, {\"series\": \"us_refinery_utilization\", \"parsed_rows\": 1883, \"new_observations\": 1, \"capture_id\": 1429}]}"
+            },
+            {
+              "id": 350,
+              "source_id": "market_ec",
+              "started_at": "2026-12-02T19:44:39.507542+00:00",
+              "finished_at": "2026-12-02T19:44:48.504714+00:00",
+              "status": "success",
+              "details": "{\"results\": [{\"series\": \"italy_gasoline_ex_tax\", \"parsed_rows\": 1095, \"new_observations\": 1, \"capture_id\": 1432}, {\"series\": \"greece_gasoline_ex_tax\", \"parsed_rows\": 1095, \"new_observations\": 1, \"capture_id\": 1432}]}"
+            },
+            {
+              "id": 351,
+              "source_id": "market_fed",
+              "started_at": "2026-12-02T19:44:48.799249+00:00",
+              "finished_at": "2026-12-02T19:44:56.197656+00:00",
+              "status": "success",
+              "details": "{\"results\": [{\"series\": \"eurusd\", \"parsed_rows\": 7280, \"new_observations\": 0, \"capture_id\": 1435}]}"
             }
           ],
           "readiness": "Adequate for source reconciliation and exploratory target analysis. Not ready for an institutional as-of forecasting backtest: effective/release times, unresolved conflicts, coverage and regimes need review."
         }
       },
-      "seconds": 0.6264733989999911
+      "seconds": 0.4985135590000027
     },
     {
       "name": "market_quality_and_coverage",
       "status": "success",
       "result": {
-        "as_of": "2026-12-02T13:45:17.143448+00:00",
+        "as_of": "2026-12-02T19:44:56.802110+00:00",
         "series": [
           {
             "series": "brent_spot",
             "role": "crude_benchmark_proxy_for_gasoline",
-            "valid_unique_dates": 9137,
-            "stored_observations": 9137,
+            "valid_unique_dates": 9142,
+            "stored_observations": 9142,
             "invalid_or_missing_observations": 0,
             "earliest": "1987-05-20",
-            "latest": "2026-11-24",
-            "latest_value": 91.8,
+            "latest": "2026-12-01",
+            "latest_value": 98.28,
             "unit": "USD/bbl",
-            "age_days": 8,
+            "age_days": 1,
             "stale": false,
             "known_publication_timestamps": 0,
             "documented_historical_vintages": 0,
@@ -3060,14 +3124,14 @@
           {
             "series": "nyh_gasoline",
             "role": "US_refined_product_proxy_not_Med_95",
-            "valid_unique_dates": 9186,
-            "stored_observations": 9186,
+            "valid_unique_dates": 9190,
+            "stored_observations": 9190,
             "invalid_or_missing_observations": 0,
             "earliest": "1986-06-02",
-            "latest": "2026-11-24",
-            "latest_value": 93.95400000000001,
+            "latest": "2026-12-01",
+            "latest_value": 98.574,
             "unit": "USD/bbl",
-            "age_days": 8,
+            "age_days": 1,
             "stale": false,
             "known_publication_timestamps": 0,
             "documented_historical_vintages": 0,
@@ -3076,14 +3140,14 @@
           {
             "series": "us_gasoline_stocks",
             "role": "US_inventory_indicator",
-            "valid_unique_dates": 1925,
-            "stored_observations": 1925,
+            "valid_unique_dates": 1926,
+            "stored_observations": 1926,
             "invalid_or_missing_observations": 0,
             "earliest": "1990-01-05",
-            "latest": "2026-11-20",
-            "latest_value": 217.68200000000002,
+            "latest": "2026-11-27",
+            "latest_value": 218.82,
             "unit": "million_bbl",
-            "age_days": 12,
+            "age_days": 5,
             "stale": false,
             "known_publication_timestamps": 0,
             "documented_historical_vintages": 0,
@@ -3092,14 +3156,14 @@
           {
             "series": "us_crude_stocks",
             "role": "US_inventory_indicator",
-            "valid_unique_dates": 2304,
-            "stored_observations": 2304,
+            "valid_unique_dates": 2305,
+            "stored_observations": 2305,
             "invalid_or_missing_observations": 0,
             "earliest": "1982-08-20",
-            "latest": "2026-11-20",
-            "latest_value": 418.906,
+            "latest": "2026-11-27",
+            "latest_value": 422.194,
             "unit": "million_bbl",
-            "age_days": 12,
+            "age_days": 5,
             "stale": false,
             "known_publication_timestamps": 0,
             "documented_historical_vintages": 0,
@@ -3108,14 +3172,14 @@
           {
             "series": "us_refinery_utilization",
             "role": "US_supply_indicator_not_Med_utilization",
-            "valid_unique_dates": 1882,
-            "stored_observations": 1882,
+            "valid_unique_dates": 1883,
+            "stored_observations": 1883,
             "invalid_or_missing_observations": 0,
             "earliest": "1990-11-02",
-            "latest": "2026-11-20",
-            "latest_value": 97.5,
+            "latest": "2026-11-27",
+            "latest_value": 97.8,
             "unit": "percent",
-            "age_days": 12,
+            "age_days": 5,
             "stale": false,
             "known_publication_timestamps": 0,
             "documented_historical_vintages": 0,
@@ -3144,14 +3208,14 @@
           {
             "series": "italy_gasoline_ex_tax",
             "role": "European_retail_proxy_not_wholesale",
-            "valid_unique_dates": 1093,
-            "stored_observations": 1094,
+            "valid_unique_dates": 1094,
+            "stored_observations": 1095,
             "invalid_or_missing_observations": 1,
             "earliest": "2005-01-03",
-            "latest": "2026-11-23",
-            "latest_value": 0.9185672131147541,
+            "latest": "2026-11-30",
+            "latest_value": 0.9070999999999999,
             "unit": "EUR/L",
-            "age_days": 9,
+            "age_days": 2,
             "stale": false,
             "known_publication_timestamps": 0,
             "documented_historical_vintages": 0,
@@ -3162,14 +3226,14 @@
           {
             "series": "greece_gasoline_ex_tax",
             "role": "European_retail_proxy_not_wholesale",
-            "valid_unique_dates": 1093,
-            "stored_observations": 1094,
+            "valid_unique_dates": 1094,
+            "stored_observations": 1095,
             "invalid_or_missing_observations": 1,
             "earliest": "2005-01-03",
-            "latest": "2026-11-23",
-            "latest_value": 0.8354664516129031,
+            "latest": "2026-11-30",
+            "latest_value": 0.8048212903225808,
             "unit": "EUR/L",
-            "age_days": 9,
+            "age_days": 2,
             "stale": false,
             "known_publication_timestamps": 0,
             "documented_historical_vintages": 0,
@@ -3268,28 +3332,28 @@
             "details": "{\"status\": \"ok\", \"source_id\": \"market_cboe\", \"source_url\": \"https://fred.stlouisfed.org/graph/fredgraph.csv?id=OVXCLS\", \"capture_id\": 255, \"series\": \"cboe_ovx\", \"publisher\": \"FRED\", \"parsed_rows\": 4912, \"new_observations\": 0, \"rows_ingested\": 4912, \"latest_observation_date\": \"2026-11-12\", \"fred_series_id\": \"OVXCLS\"}"
           },
           "market_ec": {
-            "id": 336,
+            "id": 350,
             "source_id": "market_ec",
-            "started_at": "2026-12-01T19:43:20.763634+00:00",
-            "finished_at": "2026-12-01T19:43:31.073514+00:00",
+            "started_at": "2026-12-02T19:44:39.507542+00:00",
+            "finished_at": "2026-12-02T19:44:48.504714+00:00",
             "status": "success",
-            "details": "{\"results\": [{\"series\": \"italy_gasoline_ex_tax\", \"parsed_rows\": 1094, \"new_observations\": 0, \"capture_id\": 1372}, {\"series\": \"greece_gasoline_ex_tax\", \"parsed_rows\": 1094, \"new_observations\": 0, \"capture_id\": 1372}]}"
+            "details": "{\"results\": [{\"series\": \"italy_gasoline_ex_tax\", \"parsed_rows\": 1095, \"new_observations\": 1, \"capture_id\": 1432}, {\"series\": \"greece_gasoline_ex_tax\", \"parsed_rows\": 1095, \"new_observations\": 1, \"capture_id\": 1432}]}"
           },
           "market_eia": {
-            "id": 335,
+            "id": 349,
             "source_id": "market_eia",
-            "started_at": "2026-12-01T19:42:26.308899+00:00",
-            "finished_at": "2026-12-01T19:43:20.357301+00:00",
+            "started_at": "2026-12-02T19:44:04.174004+00:00",
+            "finished_at": "2026-12-02T19:44:39.175422+00:00",
             "status": "success",
-            "details": "{\"results\": [{\"series\": \"brent_spot\", \"parsed_rows\": 9137, \"new_observations\": 0, \"capture_id\": 1361}, {\"series\": \"nyh_gasoline\", \"parsed_rows\": 9186, \"new_observations\": 0, \"capture_id\": 1363}, {\"series\": \"us_gasoline_stocks\", \"parsed_rows\": 1925, \"new_observations\": 0, \"capture_id\": 1365}, {\"series\": \"us_crude_stocks\", \"parsed_rows\": 2304, \"new_observations\": 0, \"capture_id\": 1367}, {\"series\": \"us_refinery_utilization\", \"parsed_rows\": 1882, \"new_observations\": 0, \"capture_id\": 1369}]}"
+            "details": "{\"results\": [{\"series\": \"brent_spot\", \"parsed_rows\": 9142, \"new_observations\": 5, \"capture_id\": 1421}, {\"series\": \"nyh_gasoline\", \"parsed_rows\": 9190, \"new_observations\": 4, \"capture_id\": 1423}, {\"series\": \"us_gasoline_stocks\", \"parsed_rows\": 1926, \"new_observations\": 1, \"capture_id\": 1425}, {\"series\": \"us_crude_stocks\", \"parsed_rows\": 2305, \"new_observations\": 1, \"capture_id\": 1427}, {\"series\": \"us_refinery_utilization\", \"parsed_rows\": 1883, \"new_observations\": 1, \"capture_id\": 1429}]}"
           },
           "market_fed": {
-            "id": 337,
+            "id": 351,
             "source_id": "market_fed",
-            "started_at": "2026-12-01T19:43:31.409834+00:00",
-            "finished_at": "2026-12-01T19:43:38.978137+00:00",
+            "started_at": "2026-12-02T19:44:48.799249+00:00",
+            "finished_at": "2026-12-02T19:44:56.197656+00:00",
             "status": "success",
-            "details": "{\"results\": [{\"series\": \"eurusd\", \"parsed_rows\": 7280, \"new_observations\": 5, \"capture_id\": 1375}]}"
+            "details": "{\"results\": [{\"series\": \"eurusd\", \"parsed_rows\": 7280, \"new_observations\": 0, \"capture_id\": 1435}]}"
           },
           "market_official_review": {
             "id": 84,
@@ -3319,7 +3383,7 @@
           "opec_monthly": "Public monthly reports available as context; structured vintage-preserving extraction deferred, no invented observations."
         },
         "large_gap_candidates": 39,
-        "calendar_candidates_not_proven_gaps": 2832,
+        "calendar_candidates_not_proven_gaps": 2833,
         "captured_revision_dates": 0,
         "large_move_review_candidates": 40,
         "date_alignment_review_candidates": 0,
@@ -3329,11 +3393,11 @@
           "origins": 1377,
           "origins_with_any_strict_market_observation": 7
         },
-        "comparison_rows": 732,
+        "comparison_rows": 735,
         "historical_comparison_status": "assumed_date_origins_lags_latest_vintage_NOT_A_BACKTEST",
         "readiness": "research_ready_not_institutional_backtest_ready"
       },
-      "seconds": 48.30313394999999
+      "seconds": 47.74911234999999
     },
     {
       "name": "settle_verified_outcomes",
@@ -3342,7 +3406,7 @@
         "status": "pending_reviewed_official_clocks_and_complete_coverage",
         "newly_matched": 0
       },
-      "seconds": 3.1559999911223713e-06
+      "seconds": 3.6650000083682244e-06
     },
     {
       "name": "score_supplier_agreements",
@@ -3350,68 +3414,63 @@
       "result": {
         "unconfirmed": 15,
         "not_matured": 108,
-        "missing_endpoint_observation": 43,
+        "missing_endpoint_observation": 48,
         "record_may_precede_forecast": 29,
         "missing_calendar_witness": 11,
-        "no_new_record": 46,
+        "no_new_record": 49,
         "supplier_match": 26,
         "endpoint_not_observed_in_time": 2
       },
-      "seconds": 0.13304025100001127
+      "seconds": 0.1864062059999867
     },
     {
       "name": "refresh_forecast_decision",
       "status": "success",
       "result": {
-        "origin": "2026-12-02T13:46:05.581792+00:00",
+        "origin": "2026-12-02T19:45:44.742236+00:00",
         "anchor": {
-          "absolute_price_change": -208000,
+          "absolute_price_change": -23000,
           "candidate_values": [
             2135000
           ],
           "change_basis": "previous_verified_record_not_certified_previous_decision",
-          "chosen_observation_id": 3215,
-          "corroborating_sources": [
-            {
-              "id": "ipt",
-              "url": "https://www.iptgroup.com.lb/ipt/en/our-stations/fuel-prices"
-            },
-            {
-              "id": "totalenergies",
-              "url": "https://pricing.totalenergies.com.lb/fuelprice/"
-            }
+          "chosen_observation_id": 3218,
+          "date_role": "decision_date",
+          "decision_numbers": [
+            "256"
           ],
-          "date_role": "source_label",
-          "decision_numbers": [],
           "issues": [],
           "observation_ids": [
             3215,
-            3216
+            3216,
+            3218,
+            3222,
+            3223
           ],
           "official_effective_date": null,
-          "percentage_price_change": -8.877507469056765,
-          "previous_verified_date": "2026-11-17",
-          "previous_verified_price": 2343000,
+          "percentage_price_change": -1.0658016682113067,
+          "previous_verified_date": "2026-11-27",
+          "previous_verified_price": 2158000,
           "price_lbp_20l": 2135000,
           "publication_date": null,
           "publication_timestamp": null,
           "regime": "2026_fiscal_changes_unresolved",
           "regime_status": "provisional_research_bucket",
           "resolution_id": null,
-          "retrieved_at": "2026-12-01T08:03:28.788040+00:00",
+          "retrieved_at": "2026-12-02T19:43:54.567985+00:00",
           "source_date": "2026-12-01",
-          "source_priority": 3,
-          "source_url": "https://www.iptgroup.com.lb/ipt/en/our-stations/fuel-prices",
+          "source_priority": 2,
+          "source_url": "https://energyandwater.gov.lb/ar/prices",
           "timezone": "Asia/Beirut",
           "unit": "LBP/20L",
-          "verification_status": "provisional_corroborated",
-          "revision_id": 4868,
-          "version_known_at": "2026-12-01T08:03:38.095952+00:00"
+          "verification_status": "archive_corroborated",
+          "revision_id": 4876,
+          "version_known_at": "2026-12-02T19:44:03.860940+00:00"
         },
         "forecasts": [
           {
             "horizon": "decision_1",
-            "origin": "2026-12-02T13:46:05.581792+00:00",
+            "origin": "2026-12-02T19:45:44.742236+00:00",
             "endpoint": null,
             "target_label": "Price after 1 recorded update(s)",
             "decision_date": "2026-12-04",
@@ -3426,27 +3485,29 @@
               },
               "schedule_basis": "Empirical Tue/Fri Ministry cadence",
               "interval_n": 20,
-              "median_interval_days": 6.0,
+              "median_interval_days": 4.0,
               "weekday_counts": {
-                "1": 12,
-                "4": 8,
+                "1": 11,
+                "4": 9,
                 "2": 1
               },
               "estimated": true,
               "limitations": "Date estimates only; announcement times, holidays and extraordinary decisions are unknown"
             },
             "tier": 2,
-            "label": "QUANTITATIVE MODEL FORECAST · PROVISIONAL PRICE ANCHOR",
+            "label": "QUANTITATIVE MODEL FORECAST",
             "status": "issued",
-            "predicted_price": 2115519.10091152,
-            "predicted_change": -19480.899088480157,
-            "percentage_change": -0.9124542898585554,
+            "predicted_price": 2117685.3758836933,
+            "predicted_change": -17314.62411630649,
+            "percentage_change": -0.8109894199675172,
+            "interval": null,
+            "probabilities": null,
             "uncertainty": "Waiting for a validated prediction range from live outcomes.",
             "attempts": [
               {
                 "tier": 1,
                 "reasons": [
-                  "Provisional price anchors support research estimates only"
+                  "No approved production model in the validation decision"
                 ]
               },
               {
@@ -3455,7 +3516,6 @@
               }
             ],
             "critical_missing_inputs": [
-              "IPT and another dated source agree on the starting price.",
               "Exact publication/effective clocks and complete official decision sequence are unresolved.",
               "Current tax/FX formula and licensed Mediterranean gasoline assessment are unavailable."
             ],
@@ -3466,20 +3526,7 @@
             "artifact_sha256": "fbd34b3d4dadf1a06a160469dd2c1234f8dee0b133a5f9b4f310d441650b9462",
             "performance": null,
             "market_input_mode": "strict_captured_vintage",
-            "lagged_market_inputs": [
-              {
-                "series": "nyh_gasoline",
-                "observation_date": "2026-11-24",
-                "age_calendar_days": 8,
-                "status": "lagged_spot_8_14d"
-              },
-              {
-                "series": "brent_spot",
-                "observation_date": "2026-11-24",
-                "age_calendar_days": 8,
-                "status": "lagged_spot_8_14d"
-              }
-            ],
+            "lagged_market_inputs": [],
             "historical_calibration": {
               "evidence": "historical model calibration; separate from public live calibration",
               "n": 60,
@@ -3490,39 +3537,27 @@
             },
             "ovx_regime": null,
             "driver_contributions": {
-              "commodity_pass_through": -1823.6045406661478,
+              "commodity_pass_through": -31.72977788383423,
               "lagged_domestic_momentum": -11901.610207902868,
               "fiscal_shock": 0.0,
-              "other_features": -4173.056653184774,
+              "other_features": -3798.6564437934176,
               "baseline_intercept": -1582.6276867263691,
               "unit": "LBP/20L",
               "method": "Exact linear contributions / tree SHAP, ensemble weighted; statistical attribution, not causation"
             },
             "base_price": 2135000,
             "base_source_date": "2026-12-01",
-            "base_revision_id": 4868,
-            "anchor_verification": "provisional_corroborated",
+            "base_revision_id": 4876,
+            "anchor_verification": "archive_corroborated",
             "validation_status": "unapproved_research",
             "future_market_assumption": "Future commodity prices are unknown. No numerical market path is supplied. Policy and commodity shocks may change the result.",
             "market_window_availability": "assumed_close_windows_within_issuance_capture_cutoff",
-            "anchor_sources": [
-              {
-                "id": "ipt",
-                "url": "https://www.iptgroup.com.lb/ipt/en/our-stations/fuel-prices"
-              },
-              {
-                "id": "totalenergies",
-                "url": "https://pricing.totalenergies.com.lb/fuelprice/"
-              }
-            ],
-            "interval": null,
-            "probabilities": null,
             "public_calibration": {
-              "cohort": "provisional",
+              "cohort": "government_backed",
               "horizon": "decision_1",
               "artifact": "fbd34b3d4dadf1a06a160469dd2c1234f8dee0b133a5f9b4f310d441650b9462",
-              "evidence_category": "provisional_match",
-              "calibration_n": 1,
+              "evidence_category": "official_match",
+              "calibration_n": 0,
               "evaluation_n": 0,
               "empirical_coverage": null,
               "minimum_calibration_n": 30,
@@ -3533,7 +3568,7 @@
               "levels": {
                 "80": {
                   "nominal": 0.8,
-                  "calibration_n": 1,
+                  "calibration_n": 0,
                   "evaluation_n": 0,
                   "empirical_coverage": null,
                   "mean_evaluated_width_lbp": null,
@@ -3546,7 +3581,7 @@
                 },
                 "90": {
                   "nominal": 0.9,
-                  "calibration_n": 1,
+                  "calibration_n": 0,
                   "evaluation_n": 0,
                   "empirical_coverage": null,
                   "mean_evaluated_width_lbp": null,
@@ -3595,7 +3630,7 @@
                   "levels": {
                     "80": {
                       "nominal": 0.8,
-                      "calibration_n": 1,
+                      "calibration_n": 0,
                       "evaluation_n": 0,
                       "empirical_coverage": null,
                       "mean_evaluated_width_lbp": null,
@@ -3608,7 +3643,7 @@
                     },
                     "90": {
                       "nominal": 0.9,
-                      "calibration_n": 1,
+                      "calibration_n": 0,
                       "evaluation_n": 0,
                       "empirical_coverage": null,
                       "mean_evaluated_width_lbp": null,
@@ -3620,12 +3655,12 @@
                       ]
                     }
                   },
-                  "eligible_n": 1,
-                  "raw_distinct_targets": 1
+                  "eligible_n": 0,
+                  "raw_distinct_targets": 0
                 }
               },
               "policy": "Separate outcome-evidence strata; exact horizon/artifact/anchor cohort; nonoverlapping intervals; strictly earlier matured labels; trailing 60 residuals",
-              "target_limitation": "Supplier evaluation is conditional on recorded corroborated quotes and does not certify official publication/effective times"
+              "target_limitation": "Reviewed complete official outcome sequence"
             },
             "score_protocol": {
               "version": "2026-live-score-v4",
@@ -3640,15 +3675,15 @@
               "benchmark_version": "last-change-2026-v1",
               "model_version": "part3-fbd34b3d4dadf1a06a16-decision_1-G_hybrid",
               "observation_cutoff": null,
-              "prior_update_revision": 4866,
+              "prior_update_revision": 4873,
               "interval_median": 4.0
             },
-            "forecast_id": 45732,
-            "snapshot_id": "73e8cbd14b6a62513a3dd036131a4bcd9e90947add8f859f81aad6b01df4d126"
+            "forecast_id": 45740,
+            "snapshot_id": "14b2630d0dfaab9672af53f656f0735f2a3a9b1055a6ebf8b5ee36dbd2b0e5c3"
           },
           {
             "horizon": "decision_2",
-            "origin": "2026-12-02T13:46:05.581792+00:00",
+            "origin": "2026-12-02T19:45:44.742236+00:00",
             "endpoint": null,
             "target_label": "Price after 2 recorded update(s)",
             "decision_date": "2026-12-08",
@@ -3663,27 +3698,29 @@
               },
               "schedule_basis": "Empirical Tue/Fri Ministry cadence",
               "interval_n": 20,
-              "median_interval_days": 6.0,
+              "median_interval_days": 4.0,
               "weekday_counts": {
-                "1": 12,
-                "4": 8,
+                "1": 11,
+                "4": 9,
                 "2": 1
               },
               "estimated": true,
               "limitations": "Date estimates only; announcement times, holidays and extraordinary decisions are unknown"
             },
             "tier": 2,
-            "label": "QUANTITATIVE MODEL FORECAST · PROVISIONAL PRICE ANCHOR",
+            "label": "QUANTITATIVE MODEL FORECAST",
             "status": "issued",
-            "predicted_price": 2117577.9351943606,
-            "predicted_change": -17422.064805639366,
-            "percentage_change": -0.8160217707559422,
+            "predicted_price": 2115581.991405442,
+            "predicted_change": -19418.00859455803,
+            "percentage_change": -0.9095085992767227,
+            "interval": null,
+            "probabilities": null,
             "uncertainty": "Waiting for a validated prediction range from live outcomes.",
             "attempts": [
               {
                 "tier": 1,
                 "reasons": [
-                  "Provisional price anchors support research estimates only"
+                  "No approved production model in the validation decision"
                 ]
               },
               {
@@ -3692,7 +3729,6 @@
               }
             ],
             "critical_missing_inputs": [
-              "IPT and another dated source agree on the starting price.",
               "Exact publication/effective clocks and complete official decision sequence are unresolved.",
               "Current tax/FX formula and licensed Mediterranean gasoline assessment are unavailable."
             ],
@@ -3703,20 +3739,7 @@
             "artifact_sha256": "b50640d13af84cd6ada0237fcab22c8aa483d90cc5cd125539be5776f0c1687c",
             "performance": null,
             "market_input_mode": "strict_captured_vintage",
-            "lagged_market_inputs": [
-              {
-                "series": "nyh_gasoline",
-                "observation_date": "2026-11-24",
-                "age_calendar_days": 8,
-                "status": "lagged_spot_8_14d"
-              },
-              {
-                "series": "brent_spot",
-                "observation_date": "2026-11-24",
-                "age_calendar_days": 8,
-                "status": "lagged_spot_8_14d"
-              }
-            ],
+            "lagged_market_inputs": [],
             "historical_calibration": {
               "evidence": "historical model calibration; separate from public live calibration",
               "n": 49,
@@ -3727,35 +3750,23 @@
             },
             "ovx_regime": null,
             "driver_contributions": {
-              "commodity_pass_through": 5789.533953560052,
-              "lagged_domestic_momentum": -20875.370281151852,
+              "commodity_pass_through": 5110.1478313250145,
+              "lagged_domestic_momentum": -21247.830931417255,
               "fiscal_shock": 0.0,
-              "other_features": -535.8544910051393,
+              "other_features": -1479.9515074233623,
               "baseline_intercept": -1800.373987042425,
               "unit": "LBP/20L",
               "method": "Exact linear contributions / tree SHAP, ensemble weighted; statistical attribution, not causation"
             },
             "base_price": 2135000,
             "base_source_date": "2026-12-01",
-            "base_revision_id": 4868,
-            "anchor_verification": "provisional_corroborated",
+            "base_revision_id": 4876,
+            "anchor_verification": "archive_corroborated",
             "validation_status": "unapproved_research",
             "future_market_assumption": "Future commodity prices are unknown. No numerical market path is supplied. Policy and commodity shocks may change the result.",
             "market_window_availability": "assumed_close_windows_within_issuance_capture_cutoff",
-            "anchor_sources": [
-              {
-                "id": "ipt",
-                "url": "https://www.iptgroup.com.lb/ipt/en/our-stations/fuel-prices"
-              },
-              {
-                "id": "totalenergies",
-                "url": "https://pricing.totalenergies.com.lb/fuelprice/"
-              }
-            ],
-            "interval": null,
-            "probabilities": null,
             "public_calibration": {
-              "cohort": "provisional",
+              "cohort": "government_backed",
               "horizon": "decision_2",
               "artifact": "b50640d13af84cd6ada0237fcab22c8aa483d90cc5cd125539be5776f0c1687c",
               "evidence_category": "official_match",
@@ -3877,15 +3888,15 @@
               "benchmark_version": "last-change-2026-v1",
               "model_version": "part3-b50640d13af84cd6ada0-decision_2-G_hybrid",
               "observation_cutoff": null,
-              "prior_update_revision": 4866,
+              "prior_update_revision": 4873,
               "interval_median": 4.0
             },
-            "forecast_id": 45733,
-            "snapshot_id": "73e8cbd14b6a62513a3dd036131a4bcd9e90947add8f859f81aad6b01df4d126"
+            "forecast_id": 45741,
+            "snapshot_id": "14b2630d0dfaab9672af53f656f0735f2a3a9b1055a6ebf8b5ee36dbd2b0e5c3"
           },
           {
             "horizon": "decision_4",
-            "origin": "2026-12-02T13:46:05.581792+00:00",
+            "origin": "2026-12-02T19:45:44.742236+00:00",
             "endpoint": null,
             "target_label": "Price after 4 recorded update(s)",
             "decision_date": "2026-12-15",
@@ -3900,27 +3911,29 @@
               },
               "schedule_basis": "Empirical Tue/Fri Ministry cadence",
               "interval_n": 20,
-              "median_interval_days": 6.0,
+              "median_interval_days": 4.0,
               "weekday_counts": {
-                "1": 12,
-                "4": 8,
+                "1": 11,
+                "4": 9,
                 "2": 1
               },
               "estimated": true,
               "limitations": "Date estimates only; announcement times, holidays and extraordinary decisions are unknown"
             },
             "tier": 2,
-            "label": "QUANTITATIVE MODEL FORECAST · PROVISIONAL PRICE ANCHOR",
+            "label": "QUANTITATIVE MODEL FORECAST",
             "status": "issued",
-            "predicted_price": 2100929.376391441,
-            "predicted_change": -34070.62360855895,
-            "percentage_change": -1.5958137521573277,
+            "predicted_price": 2106619.490057202,
+            "predicted_change": -28380.509942797922,
+            "percentage_change": -1.3292978895924084,
+            "interval": null,
+            "probabilities": null,
             "uncertainty": "Waiting for a validated prediction range from live outcomes.",
             "attempts": [
               {
                 "tier": 1,
                 "reasons": [
-                  "Provisional price anchors support research estimates only"
+                  "No approved production model in the validation decision"
                 ]
               },
               {
@@ -3929,7 +3942,6 @@
               }
             ],
             "critical_missing_inputs": [
-              "IPT and another dated source agree on the starting price.",
               "Exact publication/effective clocks and complete official decision sequence are unresolved.",
               "Current tax/FX formula and licensed Mediterranean gasoline assessment are unavailable."
             ],
@@ -3940,20 +3952,7 @@
             "artifact_sha256": "b4f2d76bb9c2bada3f6378ad1fde238c342d5e2ca263d3e8f6992d3ae723a4a1",
             "performance": null,
             "market_input_mode": "strict_captured_vintage",
-            "lagged_market_inputs": [
-              {
-                "series": "nyh_gasoline",
-                "observation_date": "2026-11-24",
-                "age_calendar_days": 8,
-                "status": "lagged_spot_8_14d"
-              },
-              {
-                "series": "brent_spot",
-                "observation_date": "2026-11-24",
-                "age_calendar_days": 8,
-                "status": "lagged_spot_8_14d"
-              }
-            ],
+            "lagged_market_inputs": [],
             "historical_calibration": {
               "evidence": "historical model calibration; separate from public live calibration",
               "n": 22,
@@ -3964,35 +3963,23 @@
             },
             "ovx_regime": null,
             "driver_contributions": {
-              "commodity_pass_through": 1013.0215415675912,
-              "lagged_domestic_momentum": -24510.222603561746,
+              "commodity_pass_through": 7754.132379870001,
+              "lagged_domestic_momentum": -24948.03507623696,
               "fiscal_shock": 0.0,
-              "other_features": -6921.228833496712,
+              "other_features": -7534.413533362885,
               "baseline_intercept": -3652.1937130680835,
               "unit": "LBP/20L",
               "method": "Exact linear contributions / tree SHAP, ensemble weighted; statistical attribution, not causation"
             },
             "base_price": 2135000,
             "base_source_date": "2026-12-01",
-            "base_revision_id": 4868,
-            "anchor_verification": "provisional_corroborated",
+            "base_revision_id": 4876,
+            "anchor_verification": "archive_corroborated",
             "validation_status": "unapproved_research",
             "future_market_assumption": "Future commodity prices are unknown. No numerical market path is supplied. Policy and commodity shocks may change the result.",
             "market_window_availability": "assumed_close_windows_within_issuance_capture_cutoff",
-            "anchor_sources": [
-              {
-                "id": "ipt",
-                "url": "https://www.iptgroup.com.lb/ipt/en/our-stations/fuel-prices"
-              },
-              {
-                "id": "totalenergies",
-                "url": "https://pricing.totalenergies.com.lb/fuelprice/"
-              }
-            ],
-            "interval": null,
-            "probabilities": null,
             "public_calibration": {
-              "cohort": "provisional",
+              "cohort": "government_backed",
               "horizon": "decision_4",
               "artifact": "b4f2d76bb9c2bada3f6378ad1fde238c342d5e2ca263d3e8f6992d3ae723a4a1",
               "evidence_category": "official_match",
@@ -4114,16 +4101,16 @@
               "benchmark_version": "last-change-2026-v1",
               "model_version": "part3-b4f2d76bb9c2bada3f63-decision_4-G_hybrid",
               "observation_cutoff": null,
-              "prior_update_revision": 4866,
+              "prior_update_revision": 4873,
               "interval_median": 4.0
             },
-            "forecast_id": 45734,
-            "snapshot_id": "73e8cbd14b6a62513a3dd036131a4bcd9e90947add8f859f81aad6b01df4d126"
+            "forecast_id": 45742,
+            "snapshot_id": "14b2630d0dfaab9672af53f656f0735f2a3a9b1055a6ebf8b5ee36dbd2b0e5c3"
           },
           {
             "horizon": "day_1",
-            "origin": "2026-12-02T13:46:05.581792+00:00",
-            "endpoint": "2026-12-03T15:46:05.581792+02:00",
+            "origin": "2026-12-02T19:45:44.742236+00:00",
+            "endpoint": "2026-12-03T21:45:44.742236+02:00",
             "target_label": "Prevailing price in 1 calendar days",
             "decision_date": null,
             "scheduled_effective": null,
@@ -4131,17 +4118,19 @@
             "schedule_estimated": false,
             "schedule_details": null,
             "tier": 2,
-            "label": "QUANTITATIVE MODEL FORECAST · PROVISIONAL PRICE ANCHOR",
+            "label": "QUANTITATIVE MODEL FORECAST",
             "status": "issued",
-            "predicted_price": 2131591.0051931986,
-            "predicted_change": -3408.994806801304,
-            "percentage_change": -0.15967188790638429,
+            "predicted_price": 2130932.5950962077,
+            "predicted_change": -4067.4049037922496,
+            "percentage_change": -0.19051076832750583,
+            "interval": null,
+            "probabilities": null,
             "uncertainty": "Waiting for a validated prediction range from live outcomes.",
             "attempts": [
               {
                 "tier": 1,
                 "reasons": [
-                  "Provisional price anchors support research estimates only"
+                  "No approved production model in the validation decision"
                 ]
               },
               {
@@ -4150,7 +4139,6 @@
               }
             ],
             "critical_missing_inputs": [
-              "IPT and another dated source agree on the starting price.",
               "Exact publication/effective clocks and complete official decision sequence are unresolved.",
               "Current tax/FX formula and licensed Mediterranean gasoline assessment are unavailable."
             ],
@@ -4161,20 +4149,7 @@
             "artifact_sha256": "34aaede583a9d2fb62900fce02d50ebd07a18fcc7c9616e2d042387a53861a7e",
             "performance": null,
             "market_input_mode": "strict_captured_vintage",
-            "lagged_market_inputs": [
-              {
-                "series": "nyh_gasoline",
-                "observation_date": "2026-11-24",
-                "age_calendar_days": 8,
-                "status": "lagged_spot_8_14d"
-              },
-              {
-                "series": "brent_spot",
-                "observation_date": "2026-11-24",
-                "age_calendar_days": 8,
-                "status": "lagged_spot_8_14d"
-              }
-            ],
+            "lagged_market_inputs": [],
             "historical_calibration": {
               "evidence": "historical model calibration; separate from public live calibration",
               "n": 60,
@@ -4185,35 +4160,23 @@
             },
             "ovx_regime": null,
             "driver_contributions": {
-              "commodity_pass_through": -299.89984076507113,
-              "lagged_domestic_momentum": -2463.0627074825243,
+              "commodity_pass_through": -2416.0412761801017,
+              "lagged_domestic_momentum": -2340.556218506006,
               "fiscal_shock": 0.0,
-              "other_features": -426.1437798610157,
+              "other_features": 909.0810695865497,
               "baseline_intercept": -219.8884786926929,
               "unit": "LBP/20L",
               "method": "Exact linear contributions / tree SHAP, ensemble weighted; statistical attribution, not causation"
             },
             "base_price": 2135000,
             "base_source_date": "2026-12-01",
-            "base_revision_id": 4868,
-            "anchor_verification": "provisional_corroborated",
+            "base_revision_id": 4876,
+            "anchor_verification": "archive_corroborated",
             "validation_status": "unapproved_research",
             "future_market_assumption": "Future commodity prices are unknown. No numerical market path is supplied. Policy and commodity shocks may change the result.",
             "market_window_availability": "assumed_close_windows_within_issuance_capture_cutoff",
-            "anchor_sources": [
-              {
-                "id": "ipt",
-                "url": "https://www.iptgroup.com.lb/ipt/en/our-stations/fuel-prices"
-              },
-              {
-                "id": "totalenergies",
-                "url": "https://pricing.totalenergies.com.lb/fuelprice/"
-              }
-            ],
-            "interval": null,
-            "probabilities": null,
             "public_calibration": {
-              "cohort": "provisional",
+              "cohort": "government_backed",
               "horizon": "day_1",
               "artifact": "34aaede583a9d2fb62900fce02d50ebd07a18fcc7c9616e2d042387a53861a7e",
               "evidence_category": "official_match",
@@ -4334,17 +4297,17 @@
               },
               "benchmark_version": "last-change-2026-v1",
               "model_version": "part3-34aaede583a9d2fb6290-day_1-G_hybrid",
-              "observation_cutoff": "2026-12-03T15:46:05.581792+02:00",
-              "prior_update_revision": 4866,
+              "observation_cutoff": "2026-12-03T21:45:44.742236+02:00",
+              "prior_update_revision": 4873,
               "interval_median": 4.0
             },
-            "forecast_id": 45735,
-            "snapshot_id": "73e8cbd14b6a62513a3dd036131a4bcd9e90947add8f859f81aad6b01df4d126"
+            "forecast_id": 45743,
+            "snapshot_id": "14b2630d0dfaab9672af53f656f0735f2a3a9b1055a6ebf8b5ee36dbd2b0e5c3"
           },
           {
             "horizon": "day_3",
-            "origin": "2026-12-02T13:46:05.581792+00:00",
-            "endpoint": "2026-12-05T15:46:05.581792+02:00",
+            "origin": "2026-12-02T19:45:44.742236+00:00",
+            "endpoint": "2026-12-05T21:45:44.742236+02:00",
             "target_label": "Prevailing price in 3 calendar days",
             "decision_date": null,
             "scheduled_effective": null,
@@ -4352,17 +4315,19 @@
             "schedule_estimated": false,
             "schedule_details": null,
             "tier": 2,
-            "label": "QUANTITATIVE MODEL FORECAST · PROVISIONAL PRICE ANCHOR",
+            "label": "QUANTITATIVE MODEL FORECAST",
             "status": "issued",
-            "predicted_price": 2125115.370790675,
-            "predicted_change": -9884.629209325116,
-            "percentage_change": -0.46298029083490005,
+            "predicted_price": 2125989.2519270745,
+            "predicted_change": -9010.748072925267,
+            "percentage_change": -0.4220490900667572,
+            "interval": null,
+            "probabilities": null,
             "uncertainty": "Waiting for a validated prediction range from live outcomes.",
             "attempts": [
               {
                 "tier": 1,
                 "reasons": [
-                  "Provisional price anchors support research estimates only"
+                  "No approved production model in the validation decision"
                 ]
               },
               {
@@ -4371,7 +4336,6 @@
               }
             ],
             "critical_missing_inputs": [
-              "IPT and another dated source agree on the starting price.",
               "Exact publication/effective clocks and complete official decision sequence are unresolved.",
               "Current tax/FX formula and licensed Mediterranean gasoline assessment are unavailable."
             ],
@@ -4382,20 +4346,7 @@
             "artifact_sha256": "d0289ebedc304dcc4de79f8da820220347066a71491602e1850d05a2a7c5162d",
             "performance": null,
             "market_input_mode": "strict_captured_vintage",
-            "lagged_market_inputs": [
-              {
-                "series": "nyh_gasoline",
-                "observation_date": "2026-11-24",
-                "age_calendar_days": 8,
-                "status": "lagged_spot_8_14d"
-              },
-              {
-                "series": "brent_spot",
-                "observation_date": "2026-11-24",
-                "age_calendar_days": 8,
-                "status": "lagged_spot_8_14d"
-              }
-            ],
+            "lagged_market_inputs": [],
             "historical_calibration": {
               "evidence": "historical model calibration; separate from public live calibration",
               "n": 60,
@@ -4406,35 +4357,23 @@
             },
             "ovx_regime": null,
             "driver_contributions": {
-              "commodity_pass_through": -4432.986542573326,
-              "lagged_domestic_momentum": -5127.515662908101,
+              "commodity_pass_through": -3815.514568249799,
+              "lagged_domestic_momentum": -5087.890842522995,
               "fiscal_shock": 0.0,
-              "other_features": 847.5724229909237,
+              "other_features": 1064.356764682139,
               "baseline_intercept": -1171.6994268346095,
               "unit": "LBP/20L",
               "method": "Exact linear contributions / tree SHAP, ensemble weighted; statistical attribution, not causation"
             },
             "base_price": 2135000,
             "base_source_date": "2026-12-01",
-            "base_revision_id": 4868,
-            "anchor_verification": "provisional_corroborated",
+            "base_revision_id": 4876,
+            "anchor_verification": "archive_corroborated",
             "validation_status": "unapproved_research",
             "future_market_assumption": "Future commodity prices are unknown. No numerical market path is supplied. Policy and commodity shocks may change the result.",
             "market_window_availability": "assumed_close_windows_within_issuance_capture_cutoff",
-            "anchor_sources": [
-              {
-                "id": "ipt",
-                "url": "https://www.iptgroup.com.lb/ipt/en/our-stations/fuel-prices"
-              },
-              {
-                "id": "totalenergies",
-                "url": "https://pricing.totalenergies.com.lb/fuelprice/"
-              }
-            ],
-            "interval": null,
-            "probabilities": null,
             "public_calibration": {
-              "cohort": "provisional",
+              "cohort": "government_backed",
               "horizon": "day_3",
               "artifact": "d0289ebedc304dcc4de79f8da820220347066a71491602e1850d05a2a7c5162d",
               "evidence_category": "official_match",
@@ -4555,17 +4494,17 @@
               },
               "benchmark_version": "last-change-2026-v1",
               "model_version": "part3-d0289ebedc304dcc4de7-day_3-G_hybrid",
-              "observation_cutoff": "2026-12-05T15:46:05.581792+02:00",
-              "prior_update_revision": 4866,
+              "observation_cutoff": "2026-12-05T21:45:44.742236+02:00",
+              "prior_update_revision": 4873,
               "interval_median": 4.0
             },
-            "forecast_id": 45736,
-            "snapshot_id": "73e8cbd14b6a62513a3dd036131a4bcd9e90947add8f859f81aad6b01df4d126"
+            "forecast_id": 45744,
+            "snapshot_id": "14b2630d0dfaab9672af53f656f0735f2a3a9b1055a6ebf8b5ee36dbd2b0e5c3"
           },
           {
             "horizon": "day_7",
-            "origin": "2026-12-02T13:46:05.581792+00:00",
-            "endpoint": "2026-12-09T15:46:05.581792+02:00",
+            "origin": "2026-12-02T19:45:44.742236+00:00",
+            "endpoint": "2026-12-09T21:45:44.742236+02:00",
             "target_label": "Prevailing price in 7 calendar days",
             "decision_date": null,
             "scheduled_effective": null,
@@ -4573,17 +4512,19 @@
             "schedule_estimated": false,
             "schedule_details": null,
             "tier": 2,
-            "label": "QUANTITATIVE MODEL FORECAST · PROVISIONAL PRICE ANCHOR",
+            "label": "QUANTITATIVE MODEL FORECAST",
             "status": "issued",
-            "predicted_price": 2109912.97708242,
-            "predicted_change": -25087.022917579852,
-            "percentage_change": -1.1750362022285643,
+            "predicted_price": 2114641.102786887,
+            "predicted_change": -20358.89721311302,
+            "percentage_change": -0.9535783237992047,
+            "interval": null,
+            "probabilities": null,
             "uncertainty": "Waiting for a validated prediction range from live outcomes.",
             "attempts": [
               {
                 "tier": 1,
                 "reasons": [
-                  "Provisional price anchors support research estimates only"
+                  "No approved production model in the validation decision"
                 ]
               },
               {
@@ -4592,7 +4533,6 @@
               }
             ],
             "critical_missing_inputs": [
-              "IPT and another dated source agree on the starting price.",
               "Exact publication/effective clocks and complete official decision sequence are unresolved.",
               "Current tax/FX formula and licensed Mediterranean gasoline assessment are unavailable."
             ],
@@ -4603,20 +4543,7 @@
             "artifact_sha256": "f0afdf92c8244b3ee4d9c7f1b02729eb33eab3803a88ddc9ca8007be4c682418",
             "performance": null,
             "market_input_mode": "strict_captured_vintage",
-            "lagged_market_inputs": [
-              {
-                "series": "nyh_gasoline",
-                "observation_date": "2026-11-24",
-                "age_calendar_days": 8,
-                "status": "lagged_spot_8_14d"
-              },
-              {
-                "series": "brent_spot",
-                "observation_date": "2026-11-24",
-                "age_calendar_days": 8,
-                "status": "lagged_spot_8_14d"
-              }
-            ],
+            "lagged_market_inputs": [],
             "historical_calibration": {
               "evidence": "historical model calibration; separate from public live calibration",
               "n": 60,
@@ -4627,35 +4554,23 @@
             },
             "ovx_regime": null,
             "driver_contributions": {
-              "commodity_pass_through": -2191.2936380050755,
+              "commodity_pass_through": 1578.2457222590137,
               "lagged_domestic_momentum": -11793.004079387598,
               "fiscal_shock": 0.0,
-              "other_features": -8320.575427472999,
+              "other_features": -7361.989083270264,
               "baseline_intercept": -2782.1497727141837,
               "unit": "LBP/20L",
               "method": "Exact linear contributions / tree SHAP, ensemble weighted; statistical attribution, not causation"
             },
             "base_price": 2135000,
             "base_source_date": "2026-12-01",
-            "base_revision_id": 4868,
-            "anchor_verification": "provisional_corroborated",
+            "base_revision_id": 4876,
+            "anchor_verification": "archive_corroborated",
             "validation_status": "unapproved_research",
             "future_market_assumption": "Future commodity prices are unknown. No numerical market path is supplied. Policy and commodity shocks may change the result.",
             "market_window_availability": "assumed_close_windows_within_issuance_capture_cutoff",
-            "anchor_sources": [
-              {
-                "id": "ipt",
-                "url": "https://www.iptgroup.com.lb/ipt/en/our-stations/fuel-prices"
-              },
-              {
-                "id": "totalenergies",
-                "url": "https://pricing.totalenergies.com.lb/fuelprice/"
-              }
-            ],
-            "interval": null,
-            "probabilities": null,
             "public_calibration": {
-              "cohort": "provisional",
+              "cohort": "government_backed",
               "horizon": "day_7",
               "artifact": "f0afdf92c8244b3ee4d9c7f1b02729eb33eab3803a88ddc9ca8007be4c682418",
               "evidence_category": "official_match",
@@ -4776,17 +4691,17 @@
               },
               "benchmark_version": "last-change-2026-v1",
               "model_version": "part3-f0afdf92c8244b3ee4d9-day_7-G_hybrid",
-              "observation_cutoff": "2026-12-09T15:46:05.581792+02:00",
-              "prior_update_revision": 4866,
+              "observation_cutoff": "2026-12-09T21:45:44.742236+02:00",
+              "prior_update_revision": 4873,
               "interval_median": 4.0
             },
-            "forecast_id": 45737,
-            "snapshot_id": "73e8cbd14b6a62513a3dd036131a4bcd9e90947add8f859f81aad6b01df4d126"
+            "forecast_id": 45745,
+            "snapshot_id": "14b2630d0dfaab9672af53f656f0735f2a3a9b1055a6ebf8b5ee36dbd2b0e5c3"
           },
           {
             "horizon": "day_14",
-            "origin": "2026-12-02T13:46:05.581792+00:00",
-            "endpoint": "2026-12-16T15:46:05.581792+02:00",
+            "origin": "2026-12-02T19:45:44.742236+00:00",
+            "endpoint": "2026-12-16T21:45:44.742236+02:00",
             "target_label": "Prevailing price in 14 calendar days",
             "decision_date": null,
             "scheduled_effective": null,
@@ -4794,17 +4709,19 @@
             "schedule_estimated": false,
             "schedule_details": null,
             "tier": 2,
-            "label": "QUANTITATIVE MODEL FORECAST · PROVISIONAL PRICE ANCHOR",
+            "label": "QUANTITATIVE MODEL FORECAST",
             "status": "issued",
-            "predicted_price": 2075631.1163551908,
-            "predicted_change": -59368.883644809306,
-            "percentage_change": -2.7807439646280705,
+            "predicted_price": 2078333.6824253388,
+            "predicted_change": -56666.31757466117,
+            "percentage_change": -2.6541600737546216,
+            "interval": null,
+            "probabilities": null,
             "uncertainty": "Waiting for a validated prediction range from live outcomes.",
             "attempts": [
               {
                 "tier": 1,
                 "reasons": [
-                  "Provisional price anchors support research estimates only"
+                  "No approved production model in the validation decision"
                 ]
               },
               {
@@ -4813,7 +4730,6 @@
               }
             ],
             "critical_missing_inputs": [
-              "IPT and another dated source agree on the starting price.",
               "Exact publication/effective clocks and complete official decision sequence are unresolved.",
               "Current tax/FX formula and licensed Mediterranean gasoline assessment are unavailable."
             ],
@@ -4824,20 +4740,7 @@
             "artifact_sha256": "461e1fe1925f7c456b9a8c387e131b013385a20218d507092b0a5f05191ae256",
             "performance": null,
             "market_input_mode": "strict_captured_vintage",
-            "lagged_market_inputs": [
-              {
-                "series": "nyh_gasoline",
-                "observation_date": "2026-11-24",
-                "age_calendar_days": 8,
-                "status": "lagged_spot_8_14d"
-              },
-              {
-                "series": "brent_spot",
-                "observation_date": "2026-11-24",
-                "age_calendar_days": 8,
-                "status": "lagged_spot_8_14d"
-              }
-            ],
+            "lagged_market_inputs": [],
             "historical_calibration": {
               "evidence": "historical model calibration; separate from public live calibration",
               "n": 25,
@@ -4848,35 +4751,23 @@
             },
             "ovx_regime": null,
             "driver_contributions": {
-              "commodity_pass_through": -12941.94654039437,
+              "commodity_pass_through": -9117.320135886499,
               "lagged_domestic_momentum": -30285.17012296322,
               "fiscal_shock": 0.0,
-              "other_features": -7842.867846340769,
+              "other_features": -8964.928180700486,
               "baseline_intercept": -8298.899135110953,
               "unit": "LBP/20L",
               "method": "Exact linear contributions / tree SHAP, ensemble weighted; statistical attribution, not causation"
             },
             "base_price": 2135000,
             "base_source_date": "2026-12-01",
-            "base_revision_id": 4868,
-            "anchor_verification": "provisional_corroborated",
+            "base_revision_id": 4876,
+            "anchor_verification": "archive_corroborated",
             "validation_status": "unapproved_research",
             "future_market_assumption": "Future commodity prices are unknown. No numerical market path is supplied. Policy and commodity shocks may change the result.",
             "market_window_availability": "assumed_close_windows_within_issuance_capture_cutoff",
-            "anchor_sources": [
-              {
-                "id": "ipt",
-                "url": "https://www.iptgroup.com.lb/ipt/en/our-stations/fuel-prices"
-              },
-              {
-                "id": "totalenergies",
-                "url": "https://pricing.totalenergies.com.lb/fuelprice/"
-              }
-            ],
-            "interval": null,
-            "probabilities": null,
             "public_calibration": {
-              "cohort": "provisional",
+              "cohort": "government_backed",
               "horizon": "day_14",
               "artifact": "461e1fe1925f7c456b9a8c387e131b013385a20218d507092b0a5f05191ae256",
               "evidence_category": "official_match",
@@ -4997,17 +4888,17 @@
               },
               "benchmark_version": "last-change-2026-v1",
               "model_version": "part3-461e1fe1925f7c456b9a-day_14-G_hybrid",
-              "observation_cutoff": "2026-12-16T15:46:05.581792+02:00",
-              "prior_update_revision": 4866,
+              "observation_cutoff": "2026-12-16T21:45:44.742236+02:00",
+              "prior_update_revision": 4873,
               "interval_median": 4.0
             },
-            "forecast_id": 45738,
-            "snapshot_id": "73e8cbd14b6a62513a3dd036131a4bcd9e90947add8f859f81aad6b01df4d126"
+            "forecast_id": 45746,
+            "snapshot_id": "14b2630d0dfaab9672af53f656f0735f2a3a9b1055a6ebf8b5ee36dbd2b0e5c3"
           },
           {
             "horizon": "day_30",
-            "origin": "2026-12-02T13:46:05.581792+00:00",
-            "endpoint": "2027-01-01T15:46:05.581792+02:00",
+            "origin": "2026-12-02T19:45:44.742236+00:00",
+            "endpoint": "2027-01-01T21:45:44.742236+02:00",
             "target_label": "Prevailing price in 30 calendar days",
             "decision_date": null,
             "scheduled_effective": null,
@@ -5015,17 +4906,19 @@
             "schedule_estimated": false,
             "schedule_details": null,
             "tier": 2,
-            "label": "QUANTITATIVE MODEL FORECAST · PROVISIONAL PRICE ANCHOR",
+            "label": "QUANTITATIVE MODEL FORECAST",
             "status": "issued",
-            "predicted_price": 2019171.9545956443,
-            "predicted_change": -115828.04540435567,
-            "percentage_change": -5.425201189899563,
+            "predicted_price": 2040562.5848752705,
+            "predicted_change": -94437.41512472945,
+            "percentage_change": -4.4232981323058285,
+            "interval": null,
+            "probabilities": null,
             "uncertainty": "Waiting for a validated prediction range from live outcomes.",
             "attempts": [
               {
                 "tier": 1,
                 "reasons": [
-                  "Provisional price anchors support research estimates only"
+                  "No approved production model in the validation decision"
                 ]
               },
               {
@@ -5034,7 +4927,6 @@
               }
             ],
             "critical_missing_inputs": [
-              "IPT and another dated source agree on the starting price.",
               "Exact publication/effective clocks and complete official decision sequence are unresolved.",
               "Current tax/FX formula and licensed Mediterranean gasoline assessment are unavailable."
             ],
@@ -5045,20 +4937,7 @@
             "artifact_sha256": "a0207757c08a2f4b4e4f953d604e7eedd1dae5b393474dd5e22ee5e91aaae796",
             "performance": null,
             "market_input_mode": "strict_captured_vintage",
-            "lagged_market_inputs": [
-              {
-                "series": "nyh_gasoline",
-                "observation_date": "2026-11-24",
-                "age_calendar_days": 8,
-                "status": "lagged_spot_8_14d"
-              },
-              {
-                "series": "brent_spot",
-                "observation_date": "2026-11-24",
-                "age_calendar_days": 8,
-                "status": "lagged_spot_8_14d"
-              }
-            ],
+            "lagged_market_inputs": [],
             "historical_calibration": {
               "evidence": "historical model calibration; separate from public live calibration",
               "n": 6,
@@ -5069,7 +4948,7 @@
             },
             "ovx_regime": null,
             "driver_contributions": {
-              "commodity_pass_through": -674.15145272594,
+              "commodity_pass_through": 20716.478826900286,
               "lagged_domestic_momentum": -1624.8738214084715,
               "fiscal_shock": 412.50592570475743,
               "other_features": -9191.998671911162,
@@ -5079,25 +4958,13 @@
             },
             "base_price": 2135000,
             "base_source_date": "2026-12-01",
-            "base_revision_id": 4868,
-            "anchor_verification": "provisional_corroborated",
+            "base_revision_id": 4876,
+            "anchor_verification": "archive_corroborated",
             "validation_status": "unapproved_research",
             "future_market_assumption": "Future commodity prices are unknown. No numerical market path is supplied. Policy and commodity shocks may change the result.",
             "market_window_availability": "assumed_close_windows_within_issuance_capture_cutoff",
-            "anchor_sources": [
-              {
-                "id": "ipt",
-                "url": "https://www.iptgroup.com.lb/ipt/en/our-stations/fuel-prices"
-              },
-              {
-                "id": "totalenergies",
-                "url": "https://pricing.totalenergies.com.lb/fuelprice/"
-              }
-            ],
-            "interval": null,
-            "probabilities": null,
             "public_calibration": {
-              "cohort": "provisional",
+              "cohort": "government_backed",
               "horizon": "day_30",
               "artifact": "a0207757c08a2f4b4e4f953d604e7eedd1dae5b393474dd5e22ee5e91aaae796",
               "evidence_category": "official_match",
@@ -5218,135 +5085,135 @@
               },
               "benchmark_version": "last-change-2026-v1",
               "model_version": "part3-a0207757c08a2f4b4e4f-day_30-G_hybrid",
-              "observation_cutoff": "2027-01-01T15:46:05.581792+02:00",
-              "prior_update_revision": 4866,
+              "observation_cutoff": "2027-01-01T21:45:44.742236+02:00",
+              "prior_update_revision": 4873,
               "interval_median": 4.0
             },
-            "forecast_id": 45739,
-            "snapshot_id": "73e8cbd14b6a62513a3dd036131a4bcd9e90947add8f859f81aad6b01df4d126"
+            "forecast_id": 45747,
+            "snapshot_id": "14b2630d0dfaab9672af53f656f0735f2a3a9b1055a6ebf8b5ee36dbd2b0e5c3"
           }
         ],
         "available_market_inputs": {
           "brent_spot": {
-            "id": 46066,
+            "id": 46086,
             "series_id": "brent_spot",
-            "semantic_hash": "926c954298a1f92b4a806c30714fc1c7365c14b9febc22460e64a0321e41401e",
-            "observation_date": "2026-11-24",
-            "raw_value": "91.8",
+            "semantic_hash": "2260f2bd3a119680a468e49c9fa72b4580f07b0f3e23f829878282b6ad49759d",
+            "observation_date": "2026-12-01",
+            "raw_value": "98.28",
             "raw_unit": "USD/bbl",
-            "value": 91.8,
+            "value": 98.28,
             "unit": "USD/bbl",
             "publication_timestamp": null,
             "vintage_timestamp": null,
             "vintage_evidence_url": null,
-            "first_seen_at": "2026-11-26T00:46:08.622933+00:00",
+            "first_seen_at": "2026-12-02T19:44:10.712383+00:00",
             "valid": 1,
-            "raw_json": "{\"excel_date\": 46350.0, \"heading\": \"Europe Brent Spot Price FOB (Dollars per Barrel)\", \"row\": 9140, \"sheet\": \"Data 1\", \"value\": 91.8}",
+            "raw_json": "{\"excel_date\": 46357.0, \"heading\": \"Europe Brent Spot Price FOB (Dollars per Barrel)\", \"row\": 9145, \"sheet\": \"Data 1\", \"value\": 98.28}",
             "issues_json": "[]",
-            "available_at": "2026-12-01T19:42:33.371485+00:00",
+            "available_at": "2026-12-02T19:44:10.712383+00:00",
             "availability_basis": "captured_vintage_at_cutoff",
-            "capture_id": 1361,
-            "retrieved_at": "2026-12-01T19:42:33.371485+00:00",
+            "capture_id": 1421,
+            "retrieved_at": "2026-12-02T19:44:10.712383+00:00",
             "source_url": "https://www.eia.gov/dnav/pet/hist_xls/RBRTEd.xls",
-            "captured_available_at": "2026-12-01T19:42:33.371485+00:00",
-            "value_usd_kl": 577.4046287256672,
+            "captured_available_at": "2026-12-02T19:44:10.712383+00:00",
+            "value_usd_kl": 618.1626025180673,
             "vintage_certified": true
           },
           "nyh_gasoline": {
-            "id": 46071,
+            "id": 46090,
             "series_id": "nyh_gasoline",
-            "semantic_hash": "41580db9c49eec4d94a6421109d6b59af48fd029f3970f5a43a609cb6ad95adc",
-            "observation_date": "2026-11-24",
-            "raw_value": "2.237",
+            "semantic_hash": "2a6196353662961e84a8d5edc66499e05663079a8ac77cdc3f3dbb53d453526e",
+            "observation_date": "2026-12-01",
+            "raw_value": "2.347",
             "raw_unit": "USD/US_gal",
-            "value": 93.95400000000001,
+            "value": 98.574,
             "unit": "USD/bbl",
             "publication_timestamp": null,
             "vintage_timestamp": null,
             "vintage_evidence_url": null,
-            "first_seen_at": "2026-11-26T00:46:14.984171+00:00",
+            "first_seen_at": "2026-12-02T19:44:16.889999+00:00",
             "valid": 1,
-            "raw_json": "{\"excel_date\": 46350.0, \"heading\": \"New York Harbor Conventional Gasoline Regular Spot Price FOB (Dollars per Gallon)\", \"row\": 9189, \"sheet\": \"Data 1\", \"value\": 2.237}",
+            "raw_json": "{\"excel_date\": 46357.0, \"heading\": \"New York Harbor Conventional Gasoline Regular Spot Price FOB (Dollars per Gallon)\", \"row\": 9193, \"sheet\": \"Data 1\", \"value\": 2.347}",
             "issues_json": "[]",
-            "available_at": "2026-12-01T19:42:40.021007+00:00",
+            "available_at": "2026-12-02T19:44:16.889999+00:00",
             "availability_basis": "captured_vintage_at_cutoff",
-            "capture_id": 1363,
-            "retrieved_at": "2026-12-01T19:42:40.021007+00:00",
+            "capture_id": 1423,
+            "retrieved_at": "2026-12-02T19:44:16.889999+00:00",
             "source_url": "https://www.eia.gov/dnav/pet/hist_xls/EER_EPMRU_PF4_Y35NY_DPGd.xls",
-            "captured_available_at": "2026-12-01T19:42:40.021007+00:00",
-            "value_usd_kl": 590.952881125178,
+            "captured_available_at": "2026-12-02T19:44:16.889999+00:00",
+            "value_usd_kl": 620.0118068845743,
             "vintage_certified": true
           },
           "us_gasoline_stocks": {
-            "id": 46072,
+            "id": 46091,
             "series_id": "us_gasoline_stocks",
-            "semantic_hash": "d39a7c8f5f43ebb10d29542a716321facc9453fe74c5e8046b639c6ae428bf5f",
-            "observation_date": "2026-11-20",
-            "raw_value": "217682.0",
+            "semantic_hash": "8f6843980eed518c8d7c43497660bba6066c886225f92285df6b88028109b337",
+            "observation_date": "2026-11-27",
+            "raw_value": "218820.0",
             "raw_unit": "thousand_bbl",
-            "value": 217.68200000000002,
+            "value": 218.82,
             "unit": "million_bbl",
             "publication_timestamp": null,
             "vintage_timestamp": null,
             "vintage_evidence_url": null,
-            "first_seen_at": "2026-11-26T00:46:22.832858+00:00",
+            "first_seen_at": "2026-12-02T19:44:24.226070+00:00",
             "valid": 1,
-            "raw_json": "{\"excel_date\": 46346.0, \"heading\": \"Weekly U.S. Ending Stocks of Total Gasoline  (Thousand Barrels)\", \"row\": 1928, \"sheet\": \"Data 1\", \"value\": 217682.0}",
+            "raw_json": "{\"excel_date\": 46353.0, \"heading\": \"Weekly U.S. Ending Stocks of Total Gasoline  (Thousand Barrels)\", \"row\": 1929, \"sheet\": \"Data 1\", \"value\": 218820.0}",
             "issues_json": "[]",
-            "available_at": "2026-12-01T19:42:51.106228+00:00",
+            "available_at": "2026-12-02T19:44:24.226070+00:00",
             "availability_basis": "captured_vintage_at_cutoff",
-            "capture_id": 1365,
-            "retrieved_at": "2026-12-01T19:42:51.106228+00:00",
+            "capture_id": 1425,
+            "retrieved_at": "2026-12-02T19:44:24.226070+00:00",
             "source_url": "https://www.eia.gov/dnav/pet/hist_xls/WGTSTUS1w.xls",
-            "captured_available_at": "2026-12-01T19:42:51.106228+00:00",
+            "captured_available_at": "2026-12-02T19:44:24.226070+00:00",
             "vintage_certified": true
           },
           "us_crude_stocks": {
-            "id": 46073,
+            "id": 46092,
             "series_id": "us_crude_stocks",
-            "semantic_hash": "ac4ba0200f9583498d634c9ea32139dd26478e27ef80e434b4ab3f58cf205411",
-            "observation_date": "2026-11-20",
-            "raw_value": "418906.0",
+            "semantic_hash": "7d4a96448e71894a2ae6a10d7d517b53556e393897064561c04b1ad474ebb68f",
+            "observation_date": "2026-11-27",
+            "raw_value": "422194.0",
             "raw_unit": "thousand_bbl",
-            "value": 418.906,
+            "value": 422.194,
             "unit": "million_bbl",
             "publication_timestamp": null,
             "vintage_timestamp": null,
             "vintage_evidence_url": null,
-            "first_seen_at": "2026-11-26T00:46:30.327520+00:00",
+            "first_seen_at": "2026-12-02T19:44:31.850811+00:00",
             "valid": 1,
-            "raw_json": "{\"excel_date\": 46346.0, \"heading\": \"Weekly U.S. Ending Stocks excluding SPR of Crude Oil  (Thousand Barrels)\", \"row\": 2307, \"sheet\": \"Data 1\", \"value\": 418906.0}",
+            "raw_json": "{\"excel_date\": 46353.0, \"heading\": \"Weekly U.S. Ending Stocks excluding SPR of Crude Oil  (Thousand Barrels)\", \"row\": 2308, \"sheet\": \"Data 1\", \"value\": 422194.0}",
             "issues_json": "[]",
-            "available_at": "2026-12-01T19:43:07.496224+00:00",
+            "available_at": "2026-12-02T19:44:31.850811+00:00",
             "availability_basis": "captured_vintage_at_cutoff",
-            "capture_id": 1367,
-            "retrieved_at": "2026-12-01T19:43:07.496224+00:00",
+            "capture_id": 1427,
+            "retrieved_at": "2026-12-02T19:44:31.850811+00:00",
             "source_url": "https://www.eia.gov/dnav/pet/hist_xls/WCESTUS1w.xls",
-            "captured_available_at": "2026-12-01T19:43:07.496224+00:00",
+            "captured_available_at": "2026-12-02T19:44:31.850811+00:00",
             "vintage_certified": true
           },
           "us_refinery_utilization": {
-            "id": 46074,
+            "id": 46093,
             "series_id": "us_refinery_utilization",
-            "semantic_hash": "c97b0839d32317119601e796fd79ab2228dfe3dfbe6ccdca5928743b1f491400",
-            "observation_date": "2026-11-20",
-            "raw_value": "97.5",
+            "semantic_hash": "7b2dbd7674c48cd84d11d40f47fac5fdedac3f9406a0bf70df00802096ac1709",
+            "observation_date": "2026-11-27",
+            "raw_value": "97.8",
             "raw_unit": "percent",
-            "value": 97.5,
+            "value": 97.8,
             "unit": "percent",
             "publication_timestamp": null,
             "vintage_timestamp": null,
             "vintage_evidence_url": null,
-            "first_seen_at": "2026-11-26T00:46:39.023040+00:00",
+            "first_seen_at": "2026-12-02T19:44:39.105347+00:00",
             "valid": 1,
-            "raw_json": "{\"excel_date\": 46346.0, \"heading\": \"Weekly U.S. Percent Utilization of Refinery Operable Capacity (Percent)\", \"row\": 1885, \"sheet\": \"Data 1\", \"value\": 97.5}",
+            "raw_json": "{\"excel_date\": 46353.0, \"heading\": \"Weekly U.S. Percent Utilization of Refinery Operable Capacity (Percent)\", \"row\": 1886, \"sheet\": \"Data 1\", \"value\": 97.8}",
             "issues_json": "[]",
-            "available_at": "2026-12-01T19:43:20.278124+00:00",
+            "available_at": "2026-12-02T19:44:39.105347+00:00",
             "availability_basis": "captured_vintage_at_cutoff",
-            "capture_id": 1369,
-            "retrieved_at": "2026-12-01T19:43:20.278124+00:00",
+            "capture_id": 1429,
+            "retrieved_at": "2026-12-02T19:44:39.105347+00:00",
             "source_url": "https://www.eia.gov/dnav/pet/hist_xls/WPULEUS3w.xls",
-            "captured_available_at": "2026-12-01T19:43:20.278124+00:00",
+            "captured_available_at": "2026-12-02T19:44:39.105347+00:00",
             "vintage_certified": true
           },
           "eurusd": {
@@ -5365,60 +5232,60 @@
             "valid": 1,
             "raw_json": "{\"observation\": {\"OBS_STATUS\": \"A\", \"OBS_VALUE\": \"1.0894\", \"TIME_PERIOD\": \"2026-11-23\"}, \"package_prepared_timestamp_timezone_unspecified\": \"2026-11-30T14:53:38\", \"series\": {\"CURRENCY\": \"EUR\", \"FREQ\": \"9\", \"FX\": \"EUR\", \"SERIES_NAME\": \"RXI$US_N.B.EU\", \"UNIT\": \"Currency\", \"UNIT_MULT\": \"1\"}}",
             "issues_json": "[]",
-            "available_at": "2026-12-01T19:43:37.882883+00:00",
+            "available_at": "2026-12-02T19:44:55.317193+00:00",
             "availability_basis": "captured_vintage_at_cutoff",
-            "capture_id": 1375,
-            "retrieved_at": "2026-12-01T19:43:37.882883+00:00",
+            "capture_id": 1435,
+            "retrieved_at": "2026-12-02T19:44:55.317193+00:00",
             "source_url": "https://www.federalreserve.gov/releases/h10/data/FRB_h10_xml.zip",
-            "captured_available_at": "2026-12-01T19:43:37.882883+00:00",
+            "captured_available_at": "2026-12-02T19:44:55.317193+00:00",
             "vintage_certified": true
           },
           "italy_gasoline_ex_tax": {
-            "id": 46075,
+            "id": 46094,
             "series_id": "italy_gasoline_ex_tax",
-            "semantic_hash": "a1dd287bba80c616c6e37de7ea1278fc281ec757889c1bf083af16cce0e71d07",
-            "observation_date": "2026-11-23",
-            "raw_value": "918.567213114754",
+            "semantic_hash": "95ff293b9e63421364aece7f54a4db8b6ef282cccda38ccead27919b3467f369",
+            "observation_date": "2026-11-30",
+            "raw_value": "907.0999999999999",
             "raw_unit": "EUR/1000L",
-            "value": 0.9185672131147541,
+            "value": 0.9070999999999999,
             "unit": "EUR/L",
             "publication_timestamp": null,
             "vintage_timestamp": null,
             "vintage_evidence_url": null,
-            "first_seen_at": "2026-11-26T00:46:46.479413+00:00",
+            "first_seen_at": "2026-12-02T19:44:47.030765+00:00",
             "valid": 1,
-            "raw_json": "{\"column\": 129, \"country\": \"IT\", \"date\": \"2026-11-23T00:00:00\", \"header\": \"IT_price_wo_tax_euro95\", \"product\": \"Euro-super 95  (I)\", \"row\": 4, \"sheet\": \"Prices wo taxes\", \"value\": 918.567213114754, \"volume_unit\": \"1000 l\"}",
+            "raw_json": "{\"column\": 129, \"country\": \"IT\", \"date\": \"2026-11-30T00:00:00\", \"header\": \"IT_price_wo_tax_euro95\", \"product\": \"Euro-super 95  (I)\", \"row\": 4, \"sheet\": \"Prices wo taxes\", \"value\": 907.0999999999999, \"volume_unit\": \"1000 l\"}",
             "issues_json": "[]",
-            "available_at": "2026-12-01T19:43:29.429665+00:00",
+            "available_at": "2026-12-02T19:44:47.030765+00:00",
             "availability_basis": "captured_vintage_at_cutoff",
-            "capture_id": 1372,
-            "retrieved_at": "2026-12-01T19:43:29.429665+00:00",
+            "capture_id": 1432,
+            "retrieved_at": "2026-12-02T19:44:47.030765+00:00",
             "source_url": "https://energy.ec.europa.eu/document/download/906e60ca-8b6a-44e7-8589-652854d2fd3f_en?filename=Weekly_Oil_Bulletin_Prices_History_maticni_4web.xlsx",
-            "captured_available_at": "2026-12-01T19:43:29.429665+00:00",
+            "captured_available_at": "2026-12-02T19:44:47.030765+00:00",
             "vintage_certified": true
           },
           "greece_gasoline_ex_tax": {
-            "id": 46076,
+            "id": 46095,
             "series_id": "greece_gasoline_ex_tax",
-            "semantic_hash": "4d4a4cb78aa9b1d650b1f7d889e38393cb39faebf8317a6664d76a3265f851de",
-            "observation_date": "2026-11-23",
-            "raw_value": "835.4664516129031",
+            "semantic_hash": "198910c57cd0c9864e55c855917d6fd7f573836bf5984d51f99886204f153aaf",
+            "observation_date": "2026-11-30",
+            "raw_value": "804.8212903225807",
             "raw_unit": "EUR/1000L",
-            "value": 0.8354664516129031,
+            "value": 0.8048212903225808,
             "unit": "EUR/L",
             "publication_timestamp": null,
             "vintage_timestamp": null,
             "vintage_evidence_url": null,
-            "first_seen_at": "2026-11-26T00:46:46.479413+00:00",
+            "first_seen_at": "2026-12-02T19:44:47.030765+00:00",
             "valid": 1,
-            "raw_json": "{\"column\": 99, \"country\": \"GR\", \"date\": \"2026-11-23T00:00:00\", \"header\": \"GR_price_wo_tax_euro95\", \"product\": \"Euro-super 95  (I)\", \"row\": 4, \"sheet\": \"Prices wo taxes\", \"value\": 835.4664516129031, \"volume_unit\": \"1000 l\"}",
+            "raw_json": "{\"column\": 99, \"country\": \"GR\", \"date\": \"2026-11-30T00:00:00\", \"header\": \"GR_price_wo_tax_euro95\", \"product\": \"Euro-super 95  (I)\", \"row\": 4, \"sheet\": \"Prices wo taxes\", \"value\": 804.8212903225807, \"volume_unit\": \"1000 l\"}",
             "issues_json": "[]",
-            "available_at": "2026-12-01T19:43:29.429665+00:00",
+            "available_at": "2026-12-02T19:44:47.030765+00:00",
             "availability_basis": "captured_vintage_at_cutoff",
-            "capture_id": 1372,
-            "retrieved_at": "2026-12-01T19:43:29.429665+00:00",
+            "capture_id": 1432,
+            "retrieved_at": "2026-12-02T19:44:47.030765+00:00",
             "source_url": "https://energy.ec.europa.eu/document/download/906e60ca-8b6a-44e7-8589-652854d2fd3f_en?filename=Weekly_Oil_Bulletin_Prices_History_maticni_4web.xlsx",
-            "captured_available_at": "2026-12-01T19:43:29.429665+00:00",
+            "captured_available_at": "2026-12-02T19:44:47.030765+00:00",
             "vintage_certified": true
           },
           "lbp_payment_fx": {
@@ -5479,30 +5346,30 @@
           "change_since_previous_recorded_price": -23000
         },
         "forecast_ids": [
-          45732,
-          45733,
-          45734,
-          45735,
-          45736,
-          45737,
-          45738,
-          45739
+          45740,
+          45741,
+          45742,
+          45743,
+          45744,
+          45745,
+          45746,
+          45747
         ],
         "snapshot_ids": [
-          "73e8cbd14b6a62513a3dd036131a4bcd9e90947add8f859f81aad6b01df4d126"
+          "14b2630d0dfaab9672af53f656f0735f2a3a9b1055a6ebf8b5ee36dbd2b0e5c3"
         ]
       },
-      "seconds": 13.549299101000003
+      "seconds": 12.345232631999977
     },
     {
       "name": "monitor",
       "status": "success",
       "result": {
-        "generated_at": "2026-12-02T13:46:19.138306+00:00",
+        "generated_at": "2026-12-02T19:45:57.094586+00:00",
         "data_quality": {
           "conflict_dates": 42,
-          "missing_publication_clocks": 3216,
-          "missing_effective_dates": 3212,
+          "missing_publication_clocks": 3222,
+          "missing_effective_dates": 3218,
           "candidate_dates": 1377,
           "suspicious_dates": 4
         },
@@ -5564,80 +5431,70 @@
           }
         ],
         "latest_verified_record": {
-          "absolute_price_change": -208000,
+          "absolute_price_change": -23000,
           "candidate_values": [
             2135000
           ],
           "change_basis": "previous_verified_record_not_certified_previous_decision",
-          "chosen_observation_id": 3215,
-          "corroborating_sources": [
-            {
-              "id": "ipt",
-              "url": "https://www.iptgroup.com.lb/ipt/en/our-stations/fuel-prices"
-            },
-            {
-              "id": "totalenergies",
-              "url": "https://pricing.totalenergies.com.lb/fuelprice/"
-            }
+          "chosen_observation_id": 3218,
+          "date_role": "decision_date",
+          "decision_numbers": [
+            "256"
           ],
-          "date_role": "source_label",
-          "decision_numbers": [],
           "issues": [],
           "observation_ids": [
             3215,
-            3216
+            3216,
+            3218,
+            3222,
+            3223
           ],
           "official_effective_date": null,
-          "percentage_price_change": -8.877507469056765,
-          "previous_verified_date": "2026-11-17",
-          "previous_verified_price": 2343000,
+          "percentage_price_change": -1.0658016682113067,
+          "previous_verified_date": "2026-11-27",
+          "previous_verified_price": 2158000,
           "price_lbp_20l": 2135000,
           "publication_date": null,
           "publication_timestamp": null,
           "regime": "2026_fiscal_changes_unresolved",
           "regime_status": "provisional_research_bucket",
           "resolution_id": null,
-          "retrieved_at": "2026-12-01T08:03:28.788040+00:00",
+          "retrieved_at": "2026-12-02T19:43:54.567985+00:00",
           "source_date": "2026-12-01",
-          "source_priority": 3,
-          "source_url": "https://www.iptgroup.com.lb/ipt/en/our-stations/fuel-prices",
+          "source_priority": 2,
+          "source_url": "https://energyandwater.gov.lb/ar/prices",
           "timezone": "Asia/Beirut",
           "unit": "LBP/20L",
-          "verification_status": "provisional_corroborated",
-          "revision_id": 4868
+          "verification_status": "archive_corroborated",
+          "revision_id": 4876
         },
         "market": {
-          "origin_utc": "2026-12-02T13:46:19.138306+00:00",
-          "origin_beirut": "2026-12-02T15:46:19.138306+02:00",
+          "origin_utc": "2026-12-02T19:45:57.094586+00:00",
+          "origin_beirut": "2026-12-02T21:45:57.094586+02:00",
           "mode": "strict",
           "backtest_eligible": true,
           "series": {
             "brent_spot": {
               "status": "available",
-              "value": 91.8,
+              "value": 98.28,
               "unit": "USD/bbl",
-              "latest_observation_date": "2026-11-24",
-              "age_calendar_days": 8,
+              "latest_observation_date": "2026-12-01",
+              "age_calendar_days": 1,
               "allowed_age_days": 14,
-              "return_1_observation": 0.006578947368421018,
-              "return_7_calendar_days": -0.01226597805035512,
-              "momentum_30_calendar_days": -0.28448947778643807,
-              "rolling_mean_5_observations": 92.762,
-              "rolling_mean_20_observations": 98.5125,
-              "volatility_20_returns_annualized": 0.805507546102264,
-              "trend_above_trailing_mean20": 0,
+              "return_1_observation": -0.00857459901139912,
+              "return_7_calendar_days": 0.07058823529411762,
+              "momentum_30_calendar_days": -0.18202247191011234,
+              "rolling_mean_5_observations": 98.314,
+              "rolling_mean_20_observations": 94.6385,
+              "volatility_20_returns_annualized": 0.7226535269442466,
+              "trend_above_trailing_mean20": 1,
               "high_vol_vs_prior_trailing_median": 1,
-              "lag_1_observation_value": 91.2,
-              "max_available_at": "2026-12-01T19:42:33.371485+00:00",
+              "lag_1_observation_value": 99.13,
+              "max_available_at": "2026-12-02T19:44:10.712383+00:00",
               "availability_basis": [
                 "capture_time_latest_vintage"
               ],
               "observation_ids": [
-                8865,
-                8866,
-                8867,
-                8868,
-                8869,
                 8870,
                 8871,
                 8872,
@@ -5905,42 +5762,43 @@
                 46063,
                 46064,
                 46065,
-                46066
+                46066,
+                46082,
+                46083,
+                46084,
+                46085,
+                46086
               ],
-              "mean3": 91.92,
-              "mean4": 92.7325,
-              "mean5": 92.762,
-              "mean10": 93.238,
-              "return3": -0.03541031837764008,
-              "return5": -0.01226597805035512,
+              "mean3": 99.10666666666667,
+              "mean4": 98.865,
+              "mean5": 98.314,
+              "mean10": 95.538,
+              "return3": 0.0014265335235377208,
+              "return5": 0.07058823529411762,
               "short_window_convention": "trailing_observed_sessions_not_calendar_days",
-              "value_usd_kl": 577.4046287256672
+              "value_usd_kl": 618.1626025180673
             },
             "nyh_gasoline": {
               "status": "available",
-              "value": 93.95400000000001,
+              "value": 98.574,
               "unit": "USD/bbl",
-              "latest_observation_date": "2026-11-24",
-              "age_calendar_days": 8,
+              "latest_observation_date": "2026-12-01",
+              "age_calendar_days": 1,
               "allowed_age_days": 14,
-              "return_1_observation": 0.016818181818181843,
-              "return_7_calendar_days": -0.03908934707903766,
-              "momentum_30_calendar_days": -0.24476704929101956,
-              "rolling_mean_5_observations": 95.3484,
-              "rolling_mean_20_observations": 104.96640000000001,
-              "volatility_20_returns_annualized": 0.6031935689706641,
+              "return_1_observation": 0.06055128784455488,
+              "return_7_calendar_days": 0.04917299955297261,
+              "momentum_30_calendar_days": -0.2092318059299192,
+              "rolling_mean_5_observations": 94.626,
+              "rolling_mean_20_observations": 99.8886,
+              "volatility_20_returns_annualized": 0.500625723018174,
               "trend_above_trailing_mean20": 0,
-              "high_vol_vs_prior_trailing_median": 1,
-              "lag_1_observation_value": 92.4,
-              "max_available_at": "2026-12-01T19:42:40.021007+00:00",
+              "high_vol_vs_prior_trailing_median": 0,
+              "lag_1_observation_value": 92.946,
+              "max_available_at": "2026-12-02T19:44:16.889999+00:00",
               "availability_basis": [
                 "capture_time_latest_vintage"
               ],
               "observation_ids": [
-                25301,
-                25302,
-                25303,
-                25304,
                 25305,
                 25306,
                 25307,
@@ -6209,39 +6067,42 @@
                 46068,
                 46069,
                 46070,
-                46071
+                46071,
+                46087,
+                46088,
+                46089,
+                46090
               ],
-              "mean3": 94.55600000000001,
-              "mean4": 95.35050000000001,
-              "mean5": 95.3484,
-              "mean10": 97.84320000000001,
-              "return3": -0.03867640739149103,
-              "return5": -0.03908934707903766,
+              "mean3": 95.28399999999999,
+              "mean4": 94.794,
+              "mean5": 94.626,
+              "mean10": 95.3694,
+              "return3": 0.056255625562556366,
+              "return5": 0.06681818181818167,
               "short_window_convention": "trailing_observed_sessions_not_calendar_days",
-              "value_usd_kl": 590.952881125178
+              "value_usd_kl": 620.0118068845743
             },
             "us_gasoline_stocks": {
               "status": "available",
-              "value": 217.68200000000002,
+              "value": 218.82,
               "unit": "million_bbl",
-              "latest_observation_date": "2026-11-20",
-              "age_calendar_days": 12,
+              "latest_observation_date": "2026-11-27",
+              "age_calendar_days": 5,
               "allowed_age_days": 21,
-              "return_1_observation": 0.008025042949955763,
-              "return_7_calendar_days": 0.008025042949955763,
-              "momentum_30_calendar_days": 0.06026009449125724,
-              "rolling_mean_5_observations": 212.5052,
-              "rolling_mean_20_observations": 208.96405000000001,
-              "volatility_20_returns_annualized": 0.07524780797329067,
+              "return_1_observation": 0.005227809373305803,
+              "return_7_calendar_days": 0.005227809373305803,
+              "momentum_30_calendar_days": 0.046084711731523065,
+              "rolling_mean_5_observations": 214.4332,
+              "rolling_mean_20_observations": 209.3786,
+              "volatility_20_returns_annualized": 0.07404076526757526,
               "trend_above_trailing_mean20": 1,
               "high_vol_vs_prior_trailing_median": 0,
-              "lag_1_observation_value": 215.949,
-              "max_available_at": "2026-12-01T19:42:51.106228+00:00",
+              "lag_1_observation_value": 217.68200000000002,
+              "max_available_at": "2026-12-02T19:44:24.226070+00:00",
               "availability_basis": [
                 "capture_time_latest_vintage"
               ],
               "observation_ids": [
-                27211,
                 27212,
                 27213,
                 27214,
@@ -6513,38 +6374,38 @@
                 27480,
                 41123,
                 46052,
-                46072
+                46072,
+                46091
               ],
-              "mean3": 214.79600000000002,
-              "mean4": 213.3365,
-              "mean5": 212.5052,
-              "mean10": 209.125,
-              "return3": 0.04175001674977752,
-              "return5": 0.06026009449125724,
+              "mean3": 217.48366666666666,
+              "mean4": 215.80200000000002,
+              "mean5": 214.4332,
+              "mean10": 210.4024,
+              "return3": 0.03825732953116612,
+              "return5": 0.046084711731523065,
               "short_window_convention": "trailing_observed_sessions_not_calendar_days"
             },
             "us_crude_stocks": {
               "status": "available",
-              "value": 418.906,
+              "value": 422.194,
               "unit": "million_bbl",
-              "latest_observation_date": "2026-11-20",
-              "age_calendar_days": 12,
+              "latest_observation_date": "2026-11-27",
+              "age_calendar_days": 5,
               "allowed_age_days": 21,
-              "return_1_observation": 0.002654399145996633,
-              "return_7_calendar_days": 0.002654399145996633,
-              "momentum_30_calendar_days": 0.015487846561475171,
-              "rolling_mean_5_observations": 414.301,
-              "rolling_mean_20_observations": 418.21895,
-              "volatility_20_returns_annualized": 0.09287553698932063,
+              "return_1_observation": 0.007849016247081675,
+              "return_7_calendar_days": 0.007849016247081675,
+              "momentum_30_calendar_days": 0.028174124809741352,
+              "rolling_mean_5_observations": 416.6148,
+              "rolling_mean_20_observations": 418.84540000000004,
+              "volatility_20_returns_annualized": 0.09310065130842193,
               "trend_above_trailing_mean20": 1,
               "high_vol_vs_prior_trailing_median": 1,
-              "lag_1_observation_value": 417.797,
-              "max_available_at": "2026-12-01T19:43:07.496224+00:00",
+              "lag_1_observation_value": 418.906,
+              "max_available_at": "2026-12-02T19:44:31.850811+00:00",
               "availability_basis": [
                 "capture_time_latest_vintage"
               ],
               "observation_ids": [
-                33574,
                 33575,
                 33576,
                 33577,
@@ -6816,38 +6677,38 @@
                 33843,
                 41124,
                 46053,
-                46073
+                46073,
+                46092
               ],
-              "mean3": 417.04,
-              "mean4": 415.22,
-              "mean5": 414.301,
-              "mean10": 417.7451,
-              "return3": 0.022320382663022276,
-              "return5": 0.015487846561475171,
+              "mean3": 419.63233333333335,
+              "mean4": 418.3285,
+              "mean5": 416.6148,
+              "mean10": 417.3247,
+              "return3": 0.018766122046151468,
+              "return5": 0.028174124809741352,
               "short_window_convention": "trailing_observed_sessions_not_calendar_days"
             },
             "us_refinery_utilization": {
               "status": "available",
-              "value": 97.5,
+              "value": 97.8,
               "unit": "percent",
-              "latest_observation_date": "2026-11-20",
-              "age_calendar_days": 12,
+              "latest_observation_date": "2026-11-27",
+              "age_calendar_days": 5,
               "allowed_age_days": 21,
-              "return_1_observation": 0.01880877742946696,
-              "return_7_calendar_days": 0.01880877742946696,
-              "momentum_30_calendar_days": 0.04389721627408982,
-              "rolling_mean_5_observations": 95.14,
-              "rolling_mean_20_observations": 95.56,
-              "volatility_20_returns_annualized": 0.08194084709523486,
+              "return_1_observation": 0.003076923076922977,
+              "return_7_calendar_days": 0.003076923076922977,
+              "momentum_30_calendar_days": 0.053879310344827624,
+              "rolling_mean_5_observations": 96.14,
+              "rolling_mean_20_observations": 95.64,
+              "volatility_20_returns_annualized": 0.08183962362345529,
               "trend_above_trailing_mean20": 1,
               "high_vol_vs_prior_trailing_median": 0,
-              "lag_1_observation_value": 95.7,
-              "max_available_at": "2026-12-01T19:43:20.278124+00:00",
+              "lag_1_observation_value": 97.5,
+              "max_available_at": "2026-12-02T19:44:39.105347+00:00",
               "availability_basis": [
                 "capture_time_latest_vintage"
               ],
               "observation_ids": [
-                29090,
                 29091,
                 29092,
                 29093,
@@ -7119,14 +6980,15 @@
                 29359,
                 41125,
                 46054,
-                46074
+                46074,
+                46093
               ],
-              "mean3": 96.13333333333334,
-              "mean4": 95.725,
-              "mean5": 95.14,
-              "mean10": 94.18,
-              "return3": 0.031746031746031855,
-              "return5": 0.04389721627408982,
+              "mean3": 97.0,
+              "mean4": 96.55,
+              "mean5": 96.14,
+              "mean10": 94.56,
+              "return3": 0.027310924369747802,
+              "return5": 0.053879310344827624,
               "short_window_convention": "trailing_observed_sessions_not_calendar_days"
             },
             "eurusd": {
@@ -7145,7 +7007,7 @@
               "trend_above_trailing_mean20": 0,
               "high_vol_vs_prior_trailing_median": 1,
               "lag_1_observation_value": 1.0981,
-              "max_available_at": "2026-12-01T19:43:37.882883+00:00",
+              "max_available_at": "2026-12-02T19:44:55.317193+00:00",
               "availability_basis": [
                 "capture_time_latest_vintage"
               ],
@@ -7434,26 +7296,25 @@
             },
             "italy_gasoline_ex_tax": {
               "status": "available",
-              "value": 0.9185672131147541,
+              "value": 0.9070999999999999,
               "unit": "EUR/L",
-              "latest_observation_date": "2026-11-23",
-              "age_calendar_days": 9,
+              "latest_observation_date": "2026-11-30",
+              "age_calendar_days": 2,
               "allowed_age_days": 21,
-              "return_1_observation": -0.024384893032066812,
-              "return_7_calendar_days": -0.024384893032066812,
-              "momentum_30_calendar_days": -0.062060492031315584,
-              "rolling_mean_5_observations": 0.952188524590164,
-              "rolling_mean_20_observations": 0.9732475409836066,
-              "volatility_20_returns_annualized": 0.22261786743596346,
+              "return_1_observation": -0.012483804071201532,
+              "return_7_calendar_days": -0.012483804071201532,
+              "momentum_30_calendar_days": -0.06602289491362945,
+              "rolling_mean_5_observations": 0.9393639344262295,
+              "rolling_mean_20_observations": 0.9758725409836065,
+              "volatility_20_returns_annualized": 0.20983415154587867,
               "trend_above_trailing_mean20": 0,
               "high_vol_vs_prior_trailing_median": 1,
-              "lag_1_observation_value": 0.9415262295081966,
-              "max_available_at": "2026-12-01T19:43:29.429665+00:00",
+              "lag_1_observation_value": 0.9185672131147541,
+              "max_available_at": "2026-12-02T19:44:47.030765+00:00",
               "availability_basis": [
                 "capture_time_latest_vintage"
               ],
               "observation_ids": [
-                29630,
                 29629,
                 29628,
                 29627,
@@ -7725,38 +7586,38 @@
                 29361,
                 41109,
                 46055,
-                46075
+                46075,
+                46094
               ],
-              "mean3": 0.9409306010928962,
-              "mean4": 0.9474299180327869,
-              "mean5": 0.952188524590164,
-              "mean10": 0.9926647540983606,
-              "return3": -0.05001475011274503,
-              "return5": -0.062060492031315584,
+              "mean3": 0.9223978142076502,
+              "mean4": 0.9324729508196721,
+              "mean5": 0.9393639344262295,
+              "mean10": 0.9751549180327869,
+              "return3": -0.05775262837039363,
+              "return5": -0.06602289491362945,
               "short_window_convention": "trailing_observed_sessions_not_calendar_days"
             },
             "greece_gasoline_ex_tax": {
               "status": "available",
-              "value": 0.8354664516129031,
+              "value": 0.8048212903225808,
               "unit": "EUR/L",
-              "latest_observation_date": "2026-11-23",
-              "age_calendar_days": 9,
+              "latest_observation_date": "2026-11-30",
+              "age_calendar_days": 2,
               "allowed_age_days": 21,
-              "return_1_observation": -0.042514711938796856,
-              "return_7_calendar_days": -0.042514711938796856,
-              "momentum_30_calendar_days": -0.2055248767924377,
-              "rolling_mean_5_observations": 0.930143870967742,
-              "rolling_mean_20_observations": 0.957926129032258,
-              "volatility_20_returns_annualized": 0.24752049558799402,
+              "return_1_observation": -0.036680301442578056,
+              "return_7_calendar_days": -0.036680301442578056,
+              "momentum_30_calendar_days": -0.2054175453972774,
+              "rolling_mean_5_observations": 0.8885309677419355,
+              "rolling_mean_20_observations": 0.9541358064516129,
+              "volatility_20_returns_annualized": 0.24915877216291815,
               "trend_above_trailing_mean20": 0,
               "high_vol_vs_prior_trailing_median": 1,
-              "lag_1_observation_value": 0.8725632258064517,
-              "max_available_at": "2026-12-01T19:43:29.429665+00:00",
+              "lag_1_observation_value": 0.8354664516129031,
+              "max_available_at": "2026-12-02T19:44:47.030765+00:00",
               "availability_basis": [
                 "capture_time_latest_vintage"
               ],
               "observation_ids": [
-                30721,
                 30720,
                 30719,
                 30718,
@@ -8028,14 +7889,15 @@
                 30452,
                 41110,
                 46056,
-                46076
+                46076,
+                46095
               ],
-              "mean3": 0.8798212903225806,
-              "mean4": 0.9094583870967742,
-              "mean5": 0.930143870967742,
-              "mean10": 0.9940954838709677,
-              "return3": -0.16316924430991708,
-              "return5": -0.2055248767924377,
+              "mean3": 0.8376169892473119,
+              "mean4": 0.8610712903225807,
+              "mean5": 0.8885309677419355,
+              "mean10": 0.9689341935483871,
+              "return3": -0.13593327805957223,
+              "return5": -0.2054175453972774,
               "short_window_convention": "trailing_observed_sessions_not_calendar_days"
             },
             "lbp_payment_fx": {
@@ -8073,15 +7935,15 @@
             }
           },
           "nyh_gasoline_minus_brent": {
-            "value": 2.1540000000000106,
+            "value": 0.29399999999999693,
             "unit": "USD/bbl",
             "role": "cross_region_gross_price_spread_NOT_refinery_profit",
-            "observation_date": "2026-11-24",
+            "observation_date": "2026-12-01",
             "observation_ids": [
-              46066,
-              46071
+              46086,
+              46090
             ],
-            "max_available_at": "2026-12-01T19:42:40.021007+00:00"
+            "max_available_at": "2026-12-02T19:44:16.889999+00:00"
           },
           "rbob_minus_brent": {
             "value": null,
@@ -8107,7 +7969,7 @@
         },
         "policy_headlines": {
           "status": "captured_headlines_only",
-          "retrieved_at": "2026-12-02T13:45:10.068975+00:00",
+          "retrieved_at": "2026-12-02T19:43:48.424915+00:00",
           "items": [
             {
               "url": "/ar/details/101238/%D9%82%D8%A7%D9%85-%D9%88%D8%B2%D9%8A%D8%B1-%D8%A7%D9%84%D8%B7%D8%A7%D9%82%D8%A9-%D9%88%D8%A7%D9%84%D9%85%D9%8A%D8%A7%D9%87-%D8%AC%D9%88-%D8%A7%D9%84%D8%B5%D8%AF%D9%8A-%D8%A8%D8%B2%D9%8A%D8%A7%D8%B1%D8%A9-%D8%B1%D8%B3%D9%85%D9%8A%D8%A9-%D8%A7%D9%84%D9%89-%D9%82%D8%A8%D8%B1%D8%B5",
@@ -8132,19 +7994,19 @@
         },
         "threshold_status": "operating_review_rules_not_statistical_certification"
       },
-      "seconds": 8.386014346999985
+      "seconds": 8.37183805699999
     },
     {
       "name": "analyst_report",
       "status": "success",
-      "result": "# Lebanon gasoline 95 analyst report\n\nGenerated 2026-12-02T13:46:19.138306+00:00\n\n## Executive summary\n\nThe latest corroborated gasoline 95 record is **2,135,000 LBP / 20 L** on 2026-12-01 (provisional · matching dated sources). It is -23,000 LBP versus the previous corroborated record on 2026-11-27. [Source record](https://www.iptgroup.com.lb/ipt/en/our-stations/fuel-prices)\n\n## Expected price movement\n\nQUANTITATIVE MODEL FORECAST: 2,115,519 LBP / 20 L, -19,481 LBP (-0.91%). Estimated announcement: 04 Dec 2026 (Fri cadence). A calibrated 90% interval is not supported for this issuance. Directional probabilities are awaiting calibrated live evidence.\n\n## Primary market drivers\n\nGasoline / Brent proxy contribution (combined): -1,824 LBP; Domestic lagged adjustment: -11,902 LBP; Fiscal shock indicator: +0 LBP; Other model features: -4,173 LBP; Model intercept: -1,583 LBP. Statistical attribution, not causation. Brent futures has no fresh stored observation. RBOB futures has no fresh stored observation. Brent spot proxy last printed 91.80 USD/bbl on 2026-11-24, -1.23% over the trailing seven-day comparison. [Source](https://www.eia.gov/dnav/pet/hist/RBRTED.htm) New York Harbor gasoline proxy last printed 93.95 USD/bbl on 2026-11-24, -3.91% over the trailing seven-day comparison. [Source](https://www.eia.gov/dnav/pet/hist/EER_EPMRU_PF4_Y35NY_DPGD.htm)\n\n## Commodity market conditions\n\nBrent futures has no fresh stored observation. RBOB futures has no fresh stored observation. Brent spot proxy last printed 91.80 USD/bbl on 2026-11-24, -1.23% over the trailing seven-day comparison. [Source](https://www.eia.gov/dnav/pet/hist/RBRTED.htm) New York Harbor gasoline proxy last printed 93.95 USD/bbl on 2026-11-24, -3.91% over the trailing seven-day comparison. [Source](https://www.eia.gov/dnav/pet/hist/EER_EPMRU_PF4_Y35NY_DPGD.htm)\n\n## Domestic regulatory factors\n\nThe current pricing formula and regulatory regime remain unresolved in the project evidence. The simulator uses a May 2025 cost scaffold and explicit tax and government-charge assumptions.\n\n## Risks and uncertainty\n\n90% interval coverage does not meet 80%–98% on every evaluated prediction. Fewer than 20 holdout origins; evidence too small for Tier 1. Official effective clocks and complete target sequence are uncertified. Sparse holdout outcomes and assumed historical availability limit reliability. This issuance used delayed market observations: nyh_gasoline, brent_spot.\n\n## What could change the forecast\n\nA verified official decision with timing, current tax and FX treatment, or a licensed Mediterranean product series would improve the information set. An approved model would also require a fresh holdout and acceptable calibration.\n\n## Historical model performance\n\nG_hybrid, next recorded update (decision_1). 2026 archive holdout used for model selection, with assumed availability. Across all scored origins from 2026-08-04 to 2026-11-07, MAE was 18,951 LBP / 20 L (n=4). On paired common origins from 2026-08-08 to 2026-11-07 (n=2 per method), MAE was G_hybrid 366 LBP / 20 L and Z_last_change 15,500 LBP / 20 L.\n\n## Operating alerts\n\n- 42 source dates remain quarantined for conflicting prices.\n- market_yahoo: last collection is partial.\n- market_fred: last collection is withdrawn_source_policy.\n- MOEW decision USD customer payment conversion: stale.\n- Yahoo BZ=F Brent last-day financial futures (NYMEX): no_available_observation.\n- Yahoo RB=F NYMEX RBOB gasoline futures: no_available_observation.\n- Yahoo HO=F NYMEX NY Harbor ULSD / heating oil futures: no_available_observation.\n- Cboe Crude Oil ETF Volatility Index (OVX): stale.\n- Current pricing policy needs a dated, evidence-backed human review.\n- No numerical prospective forecasts have verified settled outcomes. Live accuracy is unavailable.\n- Part 6 rejects production approval for all selected horizons.\n",
-      "seconds": 0.13735001200001307
+      "result": "# Lebanon gasoline 95 analyst report\n\nGenerated 2026-12-02T19:45:57.094586+00:00\n\n## Executive summary\n\nThe latest corroborated gasoline 95 record is **2,135,000 LBP / 20 L** on 2026-12-01 (📜 government archive). It is -23,000 LBP versus the previous corroborated record on 2026-11-27. [Source record](https://energyandwater.gov.lb/ar/prices)\n\n## Expected price movement\n\nQUANTITATIVE MODEL FORECAST: 2,117,685 LBP / 20 L, -17,315 LBP (-0.81%). Estimated announcement: 04 Dec 2026 (Fri cadence). A calibrated 90% interval is not supported for this issuance. Directional probabilities are awaiting calibrated live evidence.\n\n## Primary market drivers\n\nGasoline / Brent proxy contribution (combined): -32 LBP; Domestic lagged adjustment: -11,902 LBP; Fiscal shock indicator: +0 LBP; Other model features: -3,799 LBP; Model intercept: -1,583 LBP. Statistical attribution, not causation. Brent futures has no fresh stored observation. RBOB futures has no fresh stored observation. Brent spot proxy last printed 98.28 USD/bbl on 2026-12-01, +7.06% over the trailing seven-day comparison. [Source](https://www.eia.gov/dnav/pet/hist/RBRTED.htm) New York Harbor gasoline proxy last printed 98.57 USD/bbl on 2026-12-01, +4.92% over the trailing seven-day comparison. [Source](https://www.eia.gov/dnav/pet/hist/EER_EPMRU_PF4_Y35NY_DPGD.htm)\n\n## Commodity market conditions\n\nBrent futures has no fresh stored observation. RBOB futures has no fresh stored observation. Brent spot proxy last printed 98.28 USD/bbl on 2026-12-01, +7.06% over the trailing seven-day comparison. [Source](https://www.eia.gov/dnav/pet/hist/RBRTED.htm) New York Harbor gasoline proxy last printed 98.57 USD/bbl on 2026-12-01, +4.92% over the trailing seven-day comparison. [Source](https://www.eia.gov/dnav/pet/hist/EER_EPMRU_PF4_Y35NY_DPGD.htm)\n\n## Domestic regulatory factors\n\nThe current pricing formula and regulatory regime remain unresolved in the project evidence. The simulator uses a May 2025 cost scaffold and explicit tax and government-charge assumptions.\n\n## Risks and uncertainty\n\n90% interval coverage does not meet 80%–98% on every evaluated prediction. Fewer than 20 holdout origins; evidence too small for Tier 1. Official effective clocks and complete target sequence are uncertified. Sparse holdout outcomes and assumed historical availability limit reliability.\n\n## What could change the forecast\n\nA verified official decision with timing, current tax and FX treatment, or a licensed Mediterranean product series would improve the information set. An approved model would also require a fresh holdout and acceptable calibration.\n\n## Historical model performance\n\nG_hybrid, next recorded update (decision_1). 2026 archive holdout used for model selection, with assumed availability. Across all scored origins from 2026-08-04 to 2026-11-07, MAE was 18,951 LBP / 20 L (n=4). On paired common origins from 2026-08-08 to 2026-11-07 (n=2 per method), MAE was G_hybrid 366 LBP / 20 L and Z_last_change 15,500 LBP / 20 L.\n\n## Operating alerts\n\n- 42 source dates remain quarantined for conflicting prices.\n- market_yahoo: last collection is partial.\n- market_fred: last collection is withdrawn_source_policy.\n- MOEW decision USD customer payment conversion: stale.\n- Yahoo BZ=F Brent last-day financial futures (NYMEX): no_available_observation.\n- Yahoo RB=F NYMEX RBOB gasoline futures: no_available_observation.\n- Yahoo HO=F NYMEX NY Harbor ULSD / heating oil futures: no_available_observation.\n- Cboe Crude Oil ETF Volatility Index (OVX): stale.\n- Current pricing policy needs a dated, evidence-backed human review.\n- No numerical prospective forecasts have verified settled outcomes. Live accuracy is unavailable.\n- Part 6 rejects production approval for all selected horizons.\n",
+      "seconds": 0.11798676999998747
     },
     {
       "name": "integrity_and_financial_arithmetic",
       "status": "success",
       "result": {
-        "checked_at": "2026-12-02T13:46:32.693913+00:00",
+        "checked_at": "2026-12-02T19:46:09.634739+00:00",
         "databases": [
           {
             "database": "lebanon_fuel.sqlite",
@@ -8162,65 +8024,101 @@
             "foreign_key_errors": 0
           }
         ],
-        "raw_files_checked": 479,
+        "raw_files_checked": 500,
         "baseline_version": "audited-baseline-v1",
         "legacy_excluded_capture_rows": 68,
-        "normalized_market_rows_checked": 38528,
-        "snapshots_checked": 780,
+        "normalized_market_rows_checked": 38542,
+        "snapshots_checked": 781,
         "model_files_checked": 140,
         "evaluation_arithmetic_errors": 0,
-        "forecasts": 45739,
-        "evaluations": 45002,
+        "forecasts": 45747,
+        "evaluations": 45028,
         "hash_chain_valid": true,
         "legacy_signed_zero_matches": 62
       },
-      "seconds": 5.017693887999997
+      "seconds": 4.037195316000009
+    },
+    {
+      "name": "backup",
+      "status": "success",
+      "result": {
+        "created_at": "2026-12-02T19:46:19.811509+00:00",
+        "directory": "/home/runner/work/fuelb/fuelb/data/backups/20261202T194609640464Z",
+        "files": {
+          "lebanon_fuel.sqlite": "c2b726d7928b97b0834e590406cf5e1539a1a9aea0d4bf33d6f7418ab6c007bd",
+          "forecast_ledger.sqlite": "46aafe203169e3681e1e0e56c2842c9d6e4516c00ca829b5c6271609b5306aa6",
+          "operations.sqlite": "a76de46a56ee9e449065bcb3b8aec18a46c2c5f07575d190f59a11c776c80735",
+          "artifacts.tar.gz": "68ff181615c25853f6ce54766a28dd3c990feeff234ac4ffc86be51fddbdccc2"
+        },
+        "note": "SQLite online backups under the shared refresh lock. Retain this entire directory and copy off-device."
+      },
+      "seconds": 10.172012171999995
     }
   ],
   "source_results": {
     "ipt": {
       "status": "success",
       "returncode": 0,
-      "stdout": "{\"source\": \"ipt\", \"parsed_rows\": 1318, \"new_observations\": 0, \"capture_id\": 1393}\n",
+      "stdout": "{\"source\": \"ipt\", \"parsed_rows\": 1318, \"new_observations\": 0, \"capture_id\": 1406}\n",
       "stderr": "",
-      "seconds": 18.317527036,
+      "seconds": 17.003963573000007,
       "retry_not_before": null
     },
     "totalenergies": {
       "status": "success",
       "returncode": 0,
-      "stdout": "{\"source\": \"totalenergies\", \"parsed_rows\": 1, \"new_observations\": 0, \"capture_id\": 1397}\n",
+      "stdout": "{\"source\": \"totalenergies\", \"parsed_rows\": 1, \"new_observations\": 0, \"capture_id\": 1410}\n",
       "stderr": "",
-      "seconds": 8.810209931999992,
+      "seconds": 8.347571419999994,
       "retry_not_before": null
     },
     "ministry": {
       "status": "success",
       "returncode": 0,
-      "stdout": "{\"source\": \"ministry\", \"parsed_rows\": 7, \"new_observations\": 0, \"pages\": 1}\n",
+      "stdout": "{\"source\": \"ministry\", \"parsed_rows\": 11, \"new_observations\": 4, \"pages\": 1}\n",
       "stderr": "",
-      "seconds": 10.151069154999988,
+      "seconds": 9.83937598300001,
       "retry_not_before": null
     },
     "taqtek": {
-      "status": "skipped",
-      "reason": "source_minimum_interval_until_2026-12-02T19:42:16.457837+00:00"
+      "status": "success",
+      "returncode": 0,
+      "stdout": "{\"source\": \"taqtek\", \"parsed_rows\": 920, \"new_observations\": 1, \"capture_id\": 1416}\n",
+      "stderr": "",
+      "seconds": 4.085522978,
+      "retry_not_before": null
     },
     "thefuelprice": {
-      "status": "skipped",
-      "reason": "source_minimum_interval_until_2026-12-02T19:42:20.749948+00:00"
+      "status": "success",
+      "returncode": 0,
+      "stdout": "{\"source\": \"thefuelprice\", \"parsed_rows\": 1, \"new_observations\": 1, \"capture_id\": 1418}\n",
+      "stderr": "",
+      "seconds": 5.0931635580000005,
+      "retry_not_before": null
     },
     "eia": {
-      "status": "skipped",
-      "reason": "source_minimum_interval_until_2026-12-02T19:42:26.021101+00:00"
+      "status": "success",
+      "returncode": 0,
+      "stdout": "[{\"series\": \"brent_spot\", \"parsed_rows\": 9142, \"new_observations\": 5, \"capture_id\": 1421}, {\"series\": \"nyh_gasoline\", \"parsed_rows\": 9190, \"new_observations\": 4, \"capture_id\": 1423}, {\"series\": \"us_gasoline_stocks\", \"parsed_rows\": 1926, \"new_observations\": 1, \"capture_id\": 1425}, {\"series\": \"us_crude_stocks\", \"parsed_rows\": 2305, \"new_observations\": 1, \"capture_id\": 1427}, {\"series\": \"us_refinery_utilization\", \"parsed_rows\": 1883, \"new_observations\": 1, \"capture_id\": 1429}]\n",
+      "stderr": "",
+      "seconds": 35.335313258,
+      "retry_not_before": null
     },
     "ec": {
-      "status": "skipped",
-      "reason": "source_minimum_interval_until_2026-12-02T19:43:20.482917+00:00"
+      "status": "success",
+      "returncode": 0,
+      "stdout": "[{\"series\": \"italy_gasoline_ex_tax\", \"parsed_rows\": 1095, \"new_observations\": 1, \"capture_id\": 1432}, {\"series\": \"greece_gasoline_ex_tax\", \"parsed_rows\": 1095, \"new_observations\": 1, \"capture_id\": 1432}]\n",
+      "stderr": "",
+      "seconds": 9.288292029000019,
+      "retry_not_before": null
     },
     "fed": {
-      "status": "skipped",
-      "reason": "source_minimum_interval_until_2026-12-02T19:43:31.131986+00:00"
+      "status": "success",
+      "returncode": 0,
+      "stdout": "[{\"series\": \"eurusd\", \"parsed_rows\": 7280, \"new_observations\": 0, \"capture_id\": 1435}]\n",
+      "stderr": "",
+      "seconds": 7.73325505599999,
+      "retry_not_before": null
     },
     "fred": {
       "status": "skipped",
@@ -8228,7 +8126,7 @@
     }
   },
   "previous_interrupted_cycles": [],
-  "finished_at": "2026-12-02T13:46:32.699173+00:00",
+  "finished_at": "2026-12-02T19:46:19.817848+00:00",
   "status": "completed",
   "production_forecast_status": "withheld_pending_validation",
   "forecast_status": "issued",
