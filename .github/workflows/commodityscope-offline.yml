@@ -1,0 +1,35 @@
+name: CommodityScope offline verification
+on:
+  pull_request:
+    paths:
+      - 'research/commodityscope/**'
+      - '.github/workflows/commodityscope-offline.yml'
+permissions:
+  contents: read
+jobs:
+  synthetic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Run offline acquisition and checkpoint tests
+        run: python3 -m unittest discover -s research/commodityscope -p 'test_*.py' -v
+      - name: Verify untouched FuelB paths
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git diff --name-only "$BASE" HEAD | python3 -c '
+          import sys
+          paths = sys.stdin.read().splitlines()
+          assert paths and all(
+              path.startswith("research/commodityscope/")
+              or path == ".github/workflows/commodityscope-offline.yml"
+              for path in paths
+          ), paths
+          print("Forecast, dashboard, governance, and publication trees are unchanged.")
+          '
+      - name: Verify Scriptable widget offline
+        run: node --test Tests/widget/FuelB95.test.cjs
