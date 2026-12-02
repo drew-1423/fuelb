@@ -202,6 +202,42 @@ def fill_up(forecast):
     st.caption(f'For {liters} L if the estimate is realized{usd}.')
 
 
+def mediterranean_assessments():
+    with st.container(border=True):
+        st.subheader('Mediterranean gasoline assessments')
+        st.caption('Public CommodityScope prices in USD per metric tonne. Private API collection is verified separately.')
+        fob, cif = st.columns(2)
+        for column, basis, code in (
+            (fob, 'FOB', 'CS-MED-MOG10'),
+            (cif, 'CIF', 'CS-MED-MOG10-CIF'),
+        ):
+            # Run the official embed loader in a frame with an opaque origin.
+            widget = (
+                '<!doctype html><html lang="en"><meta charset="utf-8">'
+                '<meta name="viewport" content="width=device-width, initial-scale=1">'
+                '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; '
+                'script-src https://commodityscope.com; frame-src https://commodityscope.com; '
+                'style-src \'unsafe-inline\'; base-uri \'none\'">'
+                '<body style="margin:0">'
+                f'<script src="https://commodityscope.com/embed.js" data-series="{code}" async></script>'
+                '</body></html>'
+            )
+            with column:
+                st.markdown(
+                    f'<iframe title="CommodityScope {basis} assessment" '
+                    'sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" '
+                    'referrerpolicy="no-referrer" loading="lazy" '
+                    'style="display:block;width:100%;height:196px;border:0" '
+                    f'srcdoc="{escape(widget, quote=True)}"></iframe>',
+                    unsafe_allow_html=True,
+                )
+        st.markdown(
+            'Source pages · '
+            '[FOB](https://commodityscope.com/markets/gasoline-10ppm-mediterranean-fob) · '
+            '[CIF](https://commodityscope.com/markets/gasoline-10ppm-mediterranean-cif)'
+        )
+
+
 def overview(root, snap, settings, row, refresh_controls, open_workspace, price_history):
     current, reason = ux.current_price(snap['prices'], maximum_age_days=settings['collection']['stale_after_days'])
     health = build(root, snap, row)
@@ -227,6 +263,7 @@ def overview(root, snap, settings, row, refresh_controls, open_workspace, price_
         with utility, st.container(key='driver_utility'):
             fill_up(row)
             health_strip(health, row)
+    mediterranean_assessments()
     with st.expander('Validation details'):
         if row is not None:
             status = ux.freshness(row, settings)
