@@ -637,3 +637,28 @@ def test_fuel_page_reviews_have_all_ten_lightweight_portraits():
     assert "Mousa" in html and "Sadik Karting" in html
     assert "Fuel community" not in html
     assert 'dir="auto"' in html
+
+
+def test_mediterranean_assessments_use_official_sandboxed_widgets():
+    from bs4 import BeautifulSoup
+    from streamlit.testing.v1 import AppTest
+
+    app = AppTest.from_string(
+        "from lebanon_fuel.dashboard.driver import mediterranean_assessments\n"
+        "mediterranean_assessments()"
+    ).run()
+
+    assert not app.exception
+    assert "Private API collection" in app.caption[0].value
+    markup = "\n".join(element.value for element in app.markdown)
+    frames = BeautifulSoup(markup, "html.parser").find_all("iframe")
+    assert len(frames) == 2
+    for frame, basis, code in zip(frames, ("FOB", "CIF"), ("CS-MED-MOG10", "CS-MED-MOG10-CIF")):
+        assert frame["title"] == f"CommodityScope {basis} assessment"
+        assert "allow-scripts" in frame["sandbox"]
+        assert "allow-same-origin" not in frame["sandbox"]
+        scripts = BeautifulSoup(frame["srcdoc"], "html.parser").find_all("script")
+        assert len(scripts) == 1
+        assert scripts[0]["src"] == "https://commodityscope.com/embed.js"
+        assert scripts[0]["data-series"] == code
+    assert "commodityscope.com/desk/api/feed" not in markup
