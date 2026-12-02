@@ -1,7 +1,7 @@
 from datetime import date, datetime, time, timedelta, timezone
 
 from research.mediterranean_reassessment.study import (
-    block_result, cases, fit_changes, observed_window, release_lag_sensitivity,
+    CIF, block_result, cases, fit_changes, matched_basis, observed_window, release_lag_sensitivity,
 )
 
 
@@ -45,3 +45,16 @@ def test_tiny_dependent_samples_withhold_inference():
 
 def test_no_release_sensitivity_scores_when_no_common_cases():
     assert release_lag_sensitivity([], [], ("cif_5",))["cif_5"]["base"]["cif_5"]["n"] == 0
+
+
+def test_matched_window_ignores_different_observation_dates_and_units():
+    start = date(2026, 10, 1)
+    days = [start + timedelta(days=i) for i in range(9)]
+    med = {CIF: {day: (100+i) / 158.987294928 * 1000 / .755 for i, day in enumerate(days)}}
+    nyh = [dict(observation_date=day.isoformat(), value=100+i,
+                available_at=datetime.combine(day, time(), timezone.utc).isoformat())
+           for i, day in enumerate(days) if i != 2]
+    anchor = datetime(2026, 10, 8, 5, tzinfo=timezone.utc)
+    cutoff = datetime(2026, 10, 10, 5, tzinfo=timezone.utc)
+    assert abs(matched_basis(med, nyh, cutoff, anchor, 0)) < 1e-8
+    assert matched_basis(med, nyh, cutoff, anchor, 2) is None

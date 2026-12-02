@@ -30,7 +30,7 @@ FOB, CIF = "CS-MED-MOG10", "CS-MED-MOG10-CIF"
 SERIES = (FOB, CIF)
 CONTROLS = ("G_hybrid", "A_no_change", "Z_repeat_one_change", "Z_horizon_scaled_change", "R_simple_ridge")
 WINDOWS = (5, 10, 15, 20)
-FIXED = tuple(f"cif_{w}" for w in WINDOWS) + ("fob_5", "cif_accumulated", "hybrid_med_basis")
+FIXED = tuple(f"cif_{w}" for w in WINDOWS) + ("fob_5", "cif_accumulated", "hybrid_med_basis", "hybrid_same_window_basis")
 REFITS = ("legacy_distributed", "legacy_no_momentum", "legacy_recent_regime",
           "med_direct_ridge", "med_import_cost_ridge", "med_distributed_ridge")
 MIN_TRAIN = 24
@@ -117,6 +117,30 @@ def med_features(med, at, anchor_clock, previous_gap, extra_days, density=0.755,
     if current is not None and previous is not None:
         result["cif_accumulated"] = float((current.mean() - previous.mean()) * conversion)
     return result
+
+
+def matched_basis(med, nyh, at, anchor_clock, extra_days):
+    """Compare physical cost differences on the exact same available dates."""
+    sessions = [
+        (date.fromisoformat(row["observation_date"]), float(row["value"]), parse_time(row["available_at"]))
+        for row in nyh if finite(row["value"]) and date.fromisoformat(row["observation_date"]) in med[CIF]
+    ]
+
+    def cost_basis(cutoff):
+        chosen = [(day, value) for day, value, available in sessions
+                  if max(available, datetime.combine(day + timedelta(days=1 + extra_days),
+                                                    time(), timezone.utc)) < cutoff][-5:]
+        if len(chosen) != 5 or (cutoff.date()-chosen[-1][0]).days > 7:
+            return None
+        if any((b[0]-a[0]).days > 7 for a, b in zip(chosen, chosen[1:])):
+            return None
+        # Both terms convert to LBP/20 L under one FX and VAT assumption.
+        return 89700 * 1.11 * 20 * float(np.mean([
+            med[CIF][day] * .755 / 1000 - value / 158.987294928 for day, value in chosen
+        ]))
+
+    current, prior = cost_basis(at), cost_basis(anchor_clock)
+    return None if current is None or prior is None else current - prior
 
 
 def supported(row, mode, strict_status):
@@ -261,6 +285,10 @@ def evaluate(records, archive, training, med, market, cfg, bundle, seal, lag):
                 predictions["hybrid_med_basis"] = predictions["G_hybrid"] + .5 * (
                     predictions["cif_5"] - point["x_structural_delta_lbp_20l"]
                 )
+            aligned_basis = matched_basis(med, market.histories.get("nyh_gasoline", ()),
+                                           origin, anchor_clock, lag)
+            if aligned_basis is not None and finite(predictions["G_hybrid"]):
+                predictions["hybrid_same_window_basis"] = predictions["G_hybrid"] + .5 * aligned_basis
             predictions.update({name: fit_changes(train, case, name) for name in REFITS})
             for key, prediction in predictions.items():
                 if prediction is not None and (not finite(prediction) or base + prediction <= 0):
