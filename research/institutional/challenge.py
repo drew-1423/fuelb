@@ -100,12 +100,12 @@ def coerce(obj):
 
 def run(d):
     frame,_,_=build(d)
-    features=frame[["horizon","origin","weekday_cadence","wait","lag0","roll15","physical","timing"]]
+    features=frame[["horizon","origin","weekday_cadence"]]
     results={"common":[],"challenges":[],"segments":[],"uncertainty":[],"selection":{},"power":[],"independent":[],
              "press_counts":{}}
     for cohort in ("primary","supplier_sensitivity"):
         preds=pd.read_csv(d/(cohort+"_predictions.csv.gz"))
-        preds=preds.merge(features.drop(columns=["physical","timing"]),on=["horizon","origin"],validate="one_to_one")
+        preds=preds.merge(features,on=["horizon","origin"],validate="one_to_one")
         for h,raw in preds.groupby("horizon"):
             g=raw.sort_values("origin").copy()
             n=int(h.split("_")[1])
@@ -113,7 +113,7 @@ def run(d):
             g["timing_gate"]=g.event_model
             if calendar:
                 # The origin is 03:00. Only days through the previous local date can enter the endpoint archive.
-                days=pd.to_datetime(g.origin).dt.dayofweek.to_numpy()
+                days=pd.to_datetime(g.origin).dt.day_of_week.to_numpy()
                 no_scheduled=np.array([not any((w+j)%7 in (1,4) for j in range(n)) for w in days])
                 gate=g.weekday_cadence & no_scheduled
                 g.loc[gate,"timing_gate"]=0.

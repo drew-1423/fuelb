@@ -9,7 +9,7 @@ from research.institutional.walk import weighted_fit
 
 def test_projection_does_not_read_the_next_realized_quote(tmp_path):
     p=tmp_path/"nyh_gasoline.csv"
-    idx=pd.bdate_range("2026-01-01","2026-02-15")
+    idx=pd.bdate_range("2025-12-01","2026-02-15")
     def prices(shock):
         rows=pd.DataFrame({"day":idx.strftime("%Y-%m-%d"),"assumed_available":idx.strftime("%Y-%m-%dT23:59:59Z"),
                            "value":np.arange(len(idx),dtype=float)+50})
