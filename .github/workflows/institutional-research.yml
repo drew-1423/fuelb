@@ -31,6 +31,7 @@ jobs:
           set -euo pipefail
           python -m pip install -q -r requirements.txt matplotlib
           python research/institutional/archive.py authoritative public-research
+          python research/institutional/refit_audit.py public-research
           python research/institutional/walk.py public-research
           python research/institutional/press_replay.py authoritative public-research
           python research/institutional/challenge.py public-research
