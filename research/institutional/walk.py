@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 from scipy.optimize import lsq_linear
 from statsmodels.tsa.stattools import adfuller, coint
-from panel import build, HORIZONS
+from research.institutional.panel import build, HORIZONS
 
 DESIGNS = {
     "simple_ridge": (["delta","lag0","brent5","now5"], []),

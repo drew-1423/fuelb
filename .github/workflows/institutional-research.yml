@@ -32,6 +32,8 @@ jobs:
           python -m pip install -q -r requirements.txt matplotlib
           python research/institutional/archive.py authoritative public-research
           python research/institutional/walk.py public-research
+          python research/institutional/press_replay.py authoritative public-research
+          python research/institutional/challenge.py public-research
       - name: Preserve only public-source research on a new evidence ref
         run: |
           set -euo pipefail
