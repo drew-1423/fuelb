@@ -31,6 +31,7 @@ jobs:
           set -euo pipefail
           python -m pip install -q -r requirements.txt matplotlib
           python research/institutional/archive.py authoritative public-research
+          python research/institutional/walk.py public-research
       - name: Preserve only public-source research on a new evidence ref
         run: |
           set -euo pipefail
