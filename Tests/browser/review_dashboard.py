@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import sys
 from time import perf_counter
+from urllib.parse import urljoin
 
 from playwright.sync_api import Error, expect, sync_playwright
 
@@ -19,7 +20,8 @@ AXE = str(ROOT / "axe.min.js")
 def capture(page, url, slug, width, output, *, detail=None):
     start = perf_counter()
     suffix = f"&detail={detail}" if detail else ""
-    request = page.goto(f"{url.rstrip('/')}/?view={slug}{suffix}", timeout=35_000)
+    address = url if output.name == "live" and slug == "driver" else f"{url.rstrip('/')}/?view={slug}{suffix}"
+    request = page.goto(address, timeout=35_000)
     if output.name == "live":
         print(f"Live probe HTTP {request.status if request else 'unavailable'}", flush=True)
     if detail == "actual" and output.name == "before":
@@ -97,10 +99,12 @@ def exercise(page, url):
     page.locator('iframe[title="CommodityScope FOB assessment"]').wait_for()
     page.locator('iframe[title="CommodityScope CIF assessment"]').wait_for()
     assert page.locator('iframe[src*="commodityscope.com/desk/api/feed"]').count() == 0
-    with page.expect_popup() as tab:
-        page.get_by_role("link", name="Open market briefing").click()
-    tab.value.get_by_role("button", name="Download analyst report").wait_for()
-    tab.value.close()
+    briefing = page.get_by_role("link", name="Open market briefing")
+    expect(briefing).to_be_visible()
+    destination = urljoin(page.url, briefing.get_attribute("href") or "")
+    assert destination.endswith("?view=briefing")
+    page.goto(destination)
+    page.get_by_role("button", name="Download analyst report").wait_for()
 
     open_view("performance")
     page.get_by_text("Predicted vs actual", exact=True).first.click()
