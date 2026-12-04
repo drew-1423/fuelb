@@ -20,14 +20,14 @@ def capture(page, url, slug, width, output, *, detail=None):
     start = perf_counter()
     suffix = f"&detail={detail}" if detail else ""
     page.goto(f"{url.rstrip('/')}/?view={slug}{suffix}", timeout=45_000)
-    page.locator('[data-testid="stAppViewContainer"] h1').first.wait_for(timeout=65_000)
-    page.locator('[data-testid="stStatusWidget"]').wait_for(state="hidden", timeout=45_000)
+    page.locator('[data-testid="stAppViewContainer"] h1').first.wait_for(timeout=20_000)
+    page.locator('[data-testid="stStatusWidget"]').wait_for(state="hidden", timeout=10_000)
     ready_ms = round((perf_counter() - start) * 1000)
     page.evaluate("document.fonts.ready")
     tag = f"{slug}-{detail}-{width}" if detail else f"{slug}-{width}"
     if width in (375, 768, 1440):
         page.screenshot(path=output / f"{tag}.jpg", full_page=True, type="jpeg", quality=72)
-    if width in (375, 1440) and slug in ("driver", "markets", "performance") and not detail:
+    if width in (375, 1440) and slug in ("driver", "markets", "performance", "trajectory") and not detail:
         page.set_viewport_size({"width": width, "height": 900 if width == 1440 else 760})
         thumb = page.screenshot(type="jpeg", quality=34, scale="css")
         print(f"THUMB {output.name}/{tag} {base64.b64encode(thumb).decode()}", flush=True)
@@ -44,6 +44,7 @@ def capture(page, url, slug, width, output, *, detail=None):
           nativeExceptions: section.querySelectorAll('[data-testid="stException"]').length
         };
     }""")
+    shell["dom_nodes"] = page.locator("[data-testid=stMain] *").count()
     if width in (375, 1440):
         page.add_script_tag(path=AXE)
         shell["accessibility"] = page.evaluate("""async () => {
@@ -68,7 +69,7 @@ def exercise(page, url):
         page.locator('[data-testid="stMain"] h1').first.wait_for(timeout=45_000)
 
     open_view("trajectory")
-    horizon = page.get_by_role("combobox", name="Forecast horizon")
+    horizon = page.locator(".st-key-price_horizon [role=combobox]")
     horizon.click()
     page.get_by_role("option", name="7 days", exact=True).click()
     page.get_by_role("checkbox", name="Overlay saved retrospective predictions").check()
@@ -79,17 +80,23 @@ def exercise(page, url):
 
     open_view("markets")
     page.get_by_text("Comparison window", exact=True).wait_for()
-    page.get_by_role("button", name="30 days", exact=True).click()
+    page.locator(".st-key-market_compare_window").get_by_text("30 days", exact=True).click()
     page.get_by_text("Public CommodityScope assessments", exact=True).click()
     page.locator('iframe[title="CommodityScope FOB assessment"]').wait_for()
     page.locator('iframe[title="CommodityScope CIF assessment"]').wait_for()
     assert page.locator('iframe[src*="commodityscope.com/desk/api/feed"]').count() == 0
-    page.get_by_role("link", name="Open market briefing").click()
-    page.get_by_role("button", name="Download analyst report").wait_for()
+    with page.expect_popup() as tab:
+        page.get_by_role("link", name="Open market briefing").click()
+    tab.value.get_by_role("button", name="Download analyst report").wait_for()
+    tab.value.close()
 
     open_view("performance")
     page.get_by_text("Predicted vs actual", exact=True).first.click()
-    page.get_by_role("combobox", name="Forecast horizon").first.wait_for(timeout=12_000)
+    comparison = page.locator(".st-key-prospective_comparison_horizon [role=combobox]")
+    comparison.wait_for(timeout=12_000)
+    comparison.click()
+    page.get_by_role("option", name="7 days", exact=True).click()
+    page.get_by_role("checkbox", name="Show full details").check()
     page.get_by_text("Backtesting", exact=True).first.click()
     page.get_by_text("Backtest dataset", exact=True).wait_for()
 
@@ -119,10 +126,14 @@ def main():
                 try:
                     row = capture(page, url, slug, width, output, detail=detail)
                 except Error as error:
-                    row = {"view": slug, "detail": detail, "width": width, "error": str(error)[:250]}
+                    row = {"view": slug, "detail": detail, "width": width, "error": str(error)[:250],
+                           "body_preview": page.locator("body").inner_text(timeout=5000)[:400]}
+                    page.screenshot(path=output / f"error-{slug}-{detail}-{width}.jpg", type="jpeg")
                 rows.append(row)
                 (output / "audit.json").write_text(json.dumps(rows, indent=2), encoding="utf-8")
                 print("AUDIT", json.dumps(row), flush=True)
+                if label == "before" and len(rows) >= 2 and all("error" in r for r in rows):
+                    raise SystemExit("The deployed site did not render the first two views")
             page.close()
         if label == "after":
             page = browser.new_page(viewport={"width": 1440, "height": 900})

@@ -522,8 +522,10 @@ def markets_view(snap):
     title("Global energy markets", "International crude oil, wholesale gasoline, and currency benchmarks that drive Lebanon's pump price")
     st.subheader("Wholesale gasoline and crude oil")
     st.caption("Compare market moves on common observation dates. International price movements are one input into the local pump price.")
-    period = st.segmented_control("Comparison window", [30, 90, 365], default=90, 
-                                  format_func=lambda days: f"{days} days", key="market_compare_window")
+    period = st.segmented_control(
+        "Comparison window", [30, 90, 365], default=90,
+        format_func=lambda days: f"{days} days", key="market_compare_window",
+    )
     comparison = charts.market_comparison(snap["histories"], period or 90)
     if comparison is not None:
         show_chart(comparison, controls=False)
@@ -543,9 +545,17 @@ def markets_view(snap):
                      "Captured in Beirut": data.beirut_time(latest.get("retrieved_at")),
                      "Publication time": data.beirut_time(latest.get("publication_timestamp")),
                      "Source": latest.get("source_url", spec.url)})
-    st.dataframe(pd.DataFrame(rows), hide_index=True,
-                 column_config={"Source": st.column_config.LinkColumn("Source", display_text="Open source")})
-    st.caption("Daily close compares consecutive observations. Seven-day movement uses the latest available observation at or before the seven-day reference date within the existing gap limit.")
+    quote_columns = ["Instrument", "Last stored", "Unit", "Observation", "7-day %", "Freshness"]
+    quotes = pd.DataFrame(rows)
+    st.dataframe(quotes[quote_columns], hide_index=True, column_config={
+        "Last stored": st.column_config.NumberColumn(format="localized"),
+    })
+    with st.expander("Capture times and source links"):
+        st.dataframe(quotes, hide_index=True, column_config={
+            "Source": st.column_config.LinkColumn("Source", display_text="Open source"),
+            "Last stored": st.column_config.NumberColumn(format="localized"),
+        })
+    st.caption("Seven-day change uses the latest eligible price at or before the reference date. The source table also includes changes between consecutive closes.")
     failed = snap["runs"][snap["runs"].source_id.isin({"market_eia", "market_ec", "market_fed", "market_cboe", "market_fred_ovx"})
                           & snap["runs"].status.ne("success")]
     if not failed.empty:
@@ -560,7 +570,7 @@ def markets_view(snap):
         "NY Harbor gasoline minus Brent · USD/bbl",
         amount(spread["value"], 2),
         border=True,
-        help="Roughly the price gap between refined US wholesale gasoline and raw Brent crude oil. Larger positive gaps usually signal tighter refining supply and upward pressure on pump prices.",
+        help="The same-date difference between the US wholesale gasoline proxy and Brent. Refined products and crude can move differently even on the same day.",
     )
     a.caption(f"Same-date cross-region gross spread · {spread.get('observation_date', 'Unavailable')}")
     b.metric(
@@ -589,8 +599,12 @@ def markets_view(snap):
                         hovertemplate="%{x}<br>%{y:,.3f}<extra></extra>")
         show_chart(charts.style(fig, SERIES[sid].normalized_unit, 325))
     driver.mediterranean_assessments()
-    st.link_button("Open market briefing", "?view=briefing")
-    st.link_button("Open pricing decision timeline", "?view=timeline")
+    with st.container(key="market_followup"):
+        st.subheader("News and pricing decisions")
+        st.caption("The briefing summarizes the public market and pricing evidence. The timeline shows the recorded Lebanese decisions and date gaps.")
+        st.link_button("Open market briefing", "?view=briefing")
+        st.link_button("Open pricing decision timeline", "?view=timeline")
+        st.link_button("Read EIA short-term energy outlook", "https://www.eia.gov/outlooks/steo/")
     with st.expander("Unavailable benchmarks and rates"):
         st.link_button("View benchmark access options",
                        "https://www.spglobal.com/energy/en/products-solutions/fuels-refined-products/fuels-refining-market-data")
@@ -715,7 +729,10 @@ def volatility_view(snap):
 
 
 def model_view():
-    title("Model performance", "Hybrid forecasts scored against recorded prices")
+    title("Model performance", "Compare saved estimates with recorded Lebanon gasoline 95 prices.")
+    st.subheader('Prospective evidence')
+    st.caption('Forecasts are saved before the result. Official and supplier outcomes are tracked separately.')
+    decisions.performance(ROOT, st.session_state._ledger_path)
     st.subheader('Retrospective Hybrid research')
     try:
         scores, dates = forecast_evidence.retrospective_comparison(ROOT)
@@ -741,8 +758,6 @@ def model_view():
             st.dataframe(ranges, hide_index=True, width='stretch')
         else:
             st.caption("No saved ranges are available.")
-    st.subheader('Prospective outcomes · saved before the result')
-    decisions.performance(ROOT, st.session_state._ledger_path)
     with st.expander('Forecast availability and abstentions'):
         rows=experience.availability(ROOT,st.session_state._ledger_path)
         st.dataframe(rows,hide_index=True,width='stretch')
@@ -1018,7 +1033,6 @@ def main():
     except (OSError, ValueError):
         st.session_state._decision = {}
         st.warning("The validation decision file is unavailable. Production-approved forecasts are withheld.")
-    st.session_state._active_forecasts = current_forecasts(st.session_state._ledger_path, st.session_state._settings, st.session_state._decision, latest_record)
     slug=st.query_params.get('view')
     if slug and slug != st.session_state.get('_url_view'):
         perspective, view = experience.destination(slug)
@@ -1041,6 +1055,10 @@ def main():
                 st.text_input("Admin passcode", type="password", key="admin_passcode_entered",
                               help="Unlock live source collection on public cloud deployments.")
                 st.caption("Unlocked · live refresh enabled" if _refresh_authorized() else "Read-only public mode")
+    if view in {"Overview", "Price & forecasts", "Analyst report", "Alerts", "Data quality"}:
+        st.session_state._active_forecasts = current_forecasts(
+            st.session_state._ledger_path, st.session_state._settings, st.session_state._decision, latest_record
+        )
     if view == "Overview" and not st.session_state.get("overview_auto_refresh_attempted", False):
         st.session_state["overview_auto_refresh_attempted"] = True
         # AppTest must remain hermetic; an actual browser session starts one safe background refresh.

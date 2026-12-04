@@ -121,11 +121,14 @@ def price_panels(current, reason, prices, forecast, *, forecasting_enabled):
                         change = current["price_lbp_20l"] - previous["price_lbp_20l"]
                         st.caption(f"{change:+,} LBP / 20 L since the preceding eligible price on {previous['source_date']}.")
                 archive = current.get("previous_verified_price")
-                if archive and (not previous or previous["source_date"] != current.get("previous_verified_date")):
+                archive_date = current.get("previous_verified_date")
+                if archive and archive_date and current['verification_status'] == data.PROVISIONAL_PRICE:
+                    st.caption(f'Last government-backed record · {archive:,.0f} LBP / 20 L on {archive_date}.')
+                if archive and (not previous or previous["source_date"] != archive_date):
                     change = current["price_lbp_20l"] - archive
                     with st.expander("Earlier government-backed price"):
                         st.caption(f"{change:+,} LBP / 20 L since the government-backed record on "
-                                   f"{current['previous_verified_date']}. That span can cover multiple updates.")
+                                   f"{archive_date}. That span can cover multiple updates.")
 
             else:
                 st.caption(reason)
@@ -159,9 +162,6 @@ def price_panels(current, reason, prices, forecast, *, forecasting_enabled):
                 if not any(ux.released_bounds(forecast, level) for level in (80, 90)):
                     with st.container(key='forecast_range'):
                         st.caption("Validated prediction range pending.")
-                        progress = ux.readiness(forecast)
-                        st.caption(f"{progress['cases']}/{progress['minimum_cases']} matched outcomes · "
-                                   f"{progress['tests']}/{progress['minimum_tests']} chronological range tests.")
                 with st.container(key='forecast_details'):
                     st.caption("Issued · " + data.beirut_time(forecast.get("created_at") or forecast.get("origin")))
                     base_date = spec.get('base_source_date')

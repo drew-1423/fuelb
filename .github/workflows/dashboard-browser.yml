@@ -10,7 +10,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: fuelb-browser-${{ github.ref }}
+  group: fuelb-browser-${{ github.sha }}
   cancel-in-progress: true
 jobs:
   browser:
@@ -42,12 +42,13 @@ jobs:
           done
           cat /tmp/fuelb-streamlit.log
           exit 1
-      - name: Review deployed app
-        continue-on-error: true
-        run: python Tests/browser/review_dashboard.py https://fuelb95.streamlit.app before
       - name: Review candidate
         if: github.event_name == 'pull_request'
         run: python Tests/browser/review_dashboard.py http://127.0.0.1:8501 after
+      - name: Review deployed app
+        if: always()
+        continue-on-error: true
+        run: python Tests/browser/review_dashboard.py https://fuelb95.streamlit.app before
       - name: Upload review evidence
         if: always()
         uses: actions/upload-artifact@v4
