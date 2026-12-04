@@ -1,0 +1,19 @@
+name: Test FuelB fill-up controls
+on:
+  push:
+    branches: [codex/fuelb-overview-ci-diagnostics]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install test dependencies
+        run: python -m pip install -q -r requirements.txt 'pytest>=8,<10'
+      - name: Check dashboard calculators with synthetic prices
+        run: python -m pytest -q --tb=short Tests/fuel/test_dashboard.py -k fill_up
