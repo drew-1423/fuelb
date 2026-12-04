@@ -98,14 +98,18 @@ def change_metric(forecast):
                 delta_color='normal' if change else 'off')
 
 
+def quote_units(price):
+    units = data.currency_values(price)
+    st.caption(f'~${units["usd_20l"]:,.2f} USD / 20 L  ·  {units["lbp_liter"]:,.0f} LBP / L  ·  ~${units["usd_liter"]:,.2f} USD / L')
+
+
 def price_panels(current, reason, prices, forecast, *, forecasting_enabled):
     with st.container(key='driver_prices'):
-        recorded, estimate = st.columns([1, 1])
+        recorded, estimate = st.columns([1.35, 1])
         with recorded, st.container(key='recorded_quote'):
             st.metric('Current recorded price', f'{current["price_lbp_20l"]:,.0f} LBP' if current else 'Needs verification')
             if current:
-                with st.container(key='recorded_currency'):
-                    money(current['price_lbp_20l'])
+                quote_units(current['price_lbp_20l'])
                 with st.container(key='recorded_details'):
                     age = current['age_days']
                     observation = f'Observed {current["source_date"]} · {age} {"day" if age == 1 else "days"} old'
@@ -121,11 +125,14 @@ def price_panels(current, reason, prices, forecast, *, forecasting_enabled):
                         change = current["price_lbp_20l"] - previous["price_lbp_20l"]
                         st.caption(f"{change:+,} LBP / 20 L since the preceding eligible price on {previous['source_date']}.")
                 archive = current.get("previous_verified_price")
-                if archive and (not previous or previous["source_date"] != current.get("previous_verified_date")):
+                archive_date = current.get("previous_verified_date")
+                if archive and archive_date and current['verification_status'] == data.PROVISIONAL_PRICE:
+                    st.caption(f'Last government-backed record · {archive:,.0f} LBP / 20 L on {archive_date}.')
+                if archive and (not previous or previous["source_date"] != archive_date):
                     change = current["price_lbp_20l"] - archive
                     with st.expander("Earlier government-backed price"):
                         st.caption(f"{change:+,} LBP / 20 L since the government-backed record on "
-                                   f"{current['previous_verified_date']}. That span can cover multiple updates.")
+                                   f"{archive_date}. That span can cover multiple updates.")
 
             else:
                 st.caption(reason)
@@ -149,21 +156,17 @@ def price_panels(current, reason, prices, forecast, *, forecasting_enabled):
                 base = forecast['base_price']
                 change = forecast['predicted_change']
                 st.metric('Predicted price', f'{price:,.0f} LBP', **change_metric(forecast))
-                with st.container(key='forecast_currency'):
-                    money(price)
                 with st.container(key='forecast_schedule'):
                     label = 'Validated estimate' if tier == 1 else 'Research estimate'
                     st.caption(f'{label} · {view["schedule"]}')
+                if tier != 1:
+                    st.caption('Production approval pending.')
+                quote_units(price)
                 if not any(ux.released_bounds(forecast, level) for level in (80, 90)):
                     with st.container(key='forecast_range'):
                         st.caption("Validated prediction range pending.")
-                        progress = ux.readiness(forecast)
-                        st.caption(f"{progress['cases']}/{progress['minimum_cases']} matched outcomes · "
-                                   f"{progress['tests']}/{progress['minimum_tests']} chronological range tests.")
                 with st.container(key='forecast_details'):
                     st.caption("Issued · " + data.beirut_time(forecast.get("created_at") or forecast.get("origin")))
-                    if spec.get('schedule_estimated'):
-                        st.caption('Projected date · Announcement time unconfirmed')
                     base_date = spec.get('base_source_date')
                     date_note = f' on {base_date}' if base_date and (current is None or current['source_date'] != base_date) else ''
                     sign = '−' if change < 0 else '+' if change > 0 else ''
@@ -203,9 +206,29 @@ def fill_up(forecast):
 
 
 def mediterranean_assessments():
-    with st.container(border=True):
-        st.subheader('Mediterranean gasoline assessments')
-        st.caption('Public CommodityScope prices in USD per metric tonne. Private API collection is verified separately.')
+    st.subheader('Mediterranean gasoline')
+    st.markdown(
+        'Lebanon imports refined gasoline. Mediterranean cargo assessments help explain what buyers '
+        'in the region may pay. FOB reflects the price at loading. CIF includes cost, insurance and freight '
+        'to the destination port.'
+    )
+    st.caption(
+        'CommodityScope publishes FOB and CIF reference pages. FuelB collects licensed assessments privately '
+        'for research. The dashboard’s current estimate uses the active Hybrid model with public market proxies.'
+    )
+    st.markdown(
+        '[FOB assessment and publication date](https://commodityscope.com/markets/gasoline-10ppm-mediterranean-fob) · '
+        '[CIF assessment and publication date](https://commodityscope.com/markets/gasoline-10ppm-mediterranean-cif)'
+    )
+    public_widgets = st.expander('Public CommodityScope assessments', on_change='rerun', key='public_med_widgets')
+    if public_widgets.open:
+        with public_widgets:
+            _public_assessment_widgets()
+
+
+def _public_assessment_widgets():
+    with st.container(key='assessment_widgets'):
+        st.caption('Public provider embeds · USD per metric tonne. See the source pages if an embed is unavailable.')
         fob, cif = st.columns(2)
         for column, basis, code in (
             (fob, 'FOB', 'CS-MED-MOG10'),
@@ -231,39 +254,41 @@ def mediterranean_assessments():
                     f'srcdoc="{escape(widget, quote=True)}"></iframe>',
                     unsafe_allow_html=True,
                 )
-        st.markdown(
-            'Source pages · '
-            '[FOB](https://commodityscope.com/markets/gasoline-10ppm-mediterranean-fob) · '
-            '[CIF](https://commodityscope.com/markets/gasoline-10ppm-mediterranean-cif)'
-        )
 
 
 def overview(root, snap, settings, row, refresh_controls, open_workspace, price_history):
     current, reason = ux.current_price(snap['prices'], maximum_age_days=settings['collection']['stale_after_days'])
     health = build(root, snap, row)
     with st.container(key='driver_header'):
-        heading, actions = st.columns([2.25, 1], vertical_alignment='center')
-        with heading:
-            st.title('Lebanon gasoline 95')
-            st.caption('Prices in LBP per 20 L · Beirut time')
-        with actions:
-            refresh_controls(snap, row)
-            st.caption('Last successful capture · ' + data.beirut_time(snap.get('latest_capture')))
+        st.title('Lebanon gasoline 95')
+        st.caption('Pump price in LBP per 20 L · Last capture ' + data.beirut_time(snap.get('latest_capture')))
+    price_panels(current, reason, snap['prices'], row,
+                 forecasting_enabled=settings.get('forecasting', {}).get('enabled') is True)
+    with st.container(key='driver_context'):
+        if row is None:
+            st.markdown('**Planning a fill-up?** Check the price posted at your station.')
+        else:
+            change = float(row['predicted_change'])
+            if abs(change) > 3000:
+                direction = 'lower' if change < 0 else 'higher'
+                st.markdown(f'**Planning a fill-up?** The estimate points to a {direction} price after the next update. '
+                            'Use the calculator to see the difference for your tank.')
+            else:
+                st.markdown('**Planning a fill-up?** The estimate points to little change at the next update.')
         with st.container(key='driver_actions'):
             st.button('Price trajectory', on_click=open_workspace, args=('trajectory',), key='overview_trajectory', type='primary')
             st.button('Predicted vs actual', on_click=open_workspace, args=('performance', 'actual'), key='overview_comparison')
-    price_panels(current, reason, snap['prices'], row,
-                 forecasting_enabled=settings.get('forecasting', {}).get('enabled') is True)
-    st.caption(f'Approximate USD conversion uses {data.DISPLAY_FX:,.0f} LBP per USD.')
     with st.container(key='driver_workspace'):
-        chart, utility = st.columns([2.2, 1])
+        utility, chart = st.columns([1, 2.1])
+        with utility, st.container(key='driver_utility'):
+            fill_up(row)
         with chart, st.container(key='driver_chart'):
             st.subheader('Observed prices and next estimate')
             price_history()
-        with utility, st.container(key='driver_utility'):
-            fill_up(row)
-            health_strip(health, row)
-    mediterranean_assessments()
+    st.caption(f'Approximate USD conversion uses {data.DISPLAY_FX:,.0f} LBP per USD.')
+    health_strip(health, row)
+    refresh_controls(snap, row)
+    st.link_button('Mediterranean gasoline and global markets', '?view=markets')
     with st.expander('Validation details'):
         if row is not None:
             status = ux.freshness(row, settings)

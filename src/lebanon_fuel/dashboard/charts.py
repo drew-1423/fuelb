@@ -9,16 +9,16 @@ import plotly.graph_objects as go
 from .data import STATUS, forecast_bounds
 from .experience import released_bounds
 
-TEAL = "#20734F"
-AMBER = "#8B5B17"
-BLUE = "#515F83"
-FOREST = "#123F2E"
+TEAL = "#21665C"
+AMBER = "#8C5319"
+BLUE = "#504A83"
+FOREST = "#173637"
 SECTION = "#FFFFFF"
-TEXT = "#18251E"
-MUTED = "#53645B"
-GRID = "#E1E9E3"
-HAIRLINE = "#AFBEB4"
-GLASS = "#EDF4EE"
+TEXT = "#202A2F"
+MUTED = "#4F5C61"
+GRID = "#E1E8E9"
+HAIRLINE = "#A9B7BB"
+GLASS = "#EEF3F2"
 
 
 def style(fig, y_title, height=410):
@@ -185,7 +185,7 @@ def history_chart(prices, replay, current, *, compact=False):
             line=dict(color=FOREST, width=2.5, shape="hv"),
             marker=dict(color=TEAL, size=7, line=dict(color=SECTION, width=1)),
             fill="tonexty" if len(timeline) > 1 else None,
-            fillcolor="rgba(87,166,121,.16)",
+            fillcolor="rgba(33,102,92,.10)",
             customdata=[STATUS[row["verification_status"]] for row in timeline],
             hovertemplate="%{x}<br>%{y:,.0f} LBP / 20 L<br>%{customdata}<extra></extra>",
         )
@@ -200,7 +200,7 @@ def history_chart(prices, replay, current, *, compact=False):
         points["target_kind"] = points.endpoint.notna().map({True: "Calendar", False: "Decision"})
         for (label, kind), group in points.groupby(["forecast_label", "target_kind"], sort=False):
             symbol = "diamond-open" if kind == "Decision" else "square-open"
-            marker_label = ("Next estimate" if kind == "Decision" else "Calendar estimate") if compact else f"{label} · {kind}"
+            marker_label = f"{label} · {kind}"
             add_forecast_markers(fig, group, marker_label, BLUE, symbol)
     buttons = [dict(count=1, label="1M", step="month", stepmode="backward"),
                dict(count=3, label="3M", step="month", stepmode="backward"),
@@ -211,7 +211,7 @@ def history_chart(prices, replay, current, *, compact=False):
         buttons.insert(0, dict(count=7, label="1W", step="day", stepmode="backward"))
         buttons.insert(-1, dict(count=1, label="1Y", step="year", stepmode="backward"))
     fig.update_xaxes(type="date", rangeselector=dict(
-        x=0, y=1.015, bgcolor=GLASS, activecolor="#BFE0CC", bordercolor=HAIRLINE, borderwidth=1,
+        x=0, y=1.015, bgcolor=GLASS, activecolor="#D9E9E5", bordercolor=HAIRLINE, borderwidth=1,
         font=dict(color=TEXT, size=12), buttons=buttons))
     if not points.empty and replay.empty:
         origin = pd.to_datetime(points.origin, utc=True).min().tz_convert("Asia/Beirut").tz_localize(None)
@@ -223,6 +223,42 @@ def history_chart(prices, replay, current, *, compact=False):
     fig.update_layout(legend=dict(orientation="h", y=-.2, x=0, yanchor="top",
                                   font=dict(size=12, color=MUTED), bgcolor="rgba(0,0,0,0)"),
                       margin=dict(l=16, r=16, t=60 if compact else 74, b=82 if compact else 92))
+    return fig
+
+
+def market_comparison(histories, days):
+    """Index public market observations to the first date shared by both feeds."""
+    instruments = {"nyh_gasoline": "NY Harbor gasoline", "brent_spot": "Brent crude"}
+    series = {
+        key: {row["observation_date"]: float(row["value"]) for row in histories.get(key, ())
+              if row.get("value") is not None and math.isfinite(float(row["value"])) and row["value"] > 0}
+        for key in instruments
+    }
+    common = sorted(set.intersection(*(set(records) for records in series.values())))
+    if not common:
+        return None
+    start = (date.fromisoformat(common[-1]) - timedelta(days=days - 1)).isoformat()
+    visible = [day for day in common if day >= start]
+    if len(visible) < 2:
+        return None
+
+    fig = go.Figure()
+    for (key, label), color, dash in zip(instruments.items(), (TEAL, BLUE), ("solid", "dot")):
+        records = series[key]
+        baseline = records[visible[0]]
+        fig.add_scatter(
+            x=visible, y=[100 * records[day] / baseline for day in visible],
+            mode="lines", name=label, line=dict(color=color, width=2.5, dash=dash),
+            customdata=[records[day] for day in visible],
+            hovertemplate="%{y:.1f} index · %{customdata:,.2f} USD/bbl",
+        )
+    fig.add_hline(y=100, line_width=1, line_color=HAIRLINE)
+    style(fig, "Index (start = 100)", 350)
+    fig.update_layout(
+        legend=dict(orientation="h", y=-.22, x=0, yanchor="top"),
+        margin=dict(l=16, r=32, t=40, b=84),
+    )
+    fig.update_xaxes(nticks=5, tickangle=0, tickformat="%d %b", hoverformat="%d %b %Y")
     return fig
 
 
@@ -307,7 +343,7 @@ def ovx_history_chart(history):
                         y=y, mode='lines+markers',
                         line=dict(color=AMBER, width=2.4, shape='spline', smoothing=0.8),
                         fill='tonexty' if len(numeric) >= 2 else None,
-                        fillcolor='rgba(87,166,121,.16)',
+                        fillcolor='rgba(33,102,92,.10)',
                         marker=dict(size=5.5, color=TEAL, line=dict(color=SECTION, width=1)),
                         name='Cboe OVX close',
                         customdata=[row.get('source_url', '') for row in rows],

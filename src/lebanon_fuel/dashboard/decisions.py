@@ -52,20 +52,29 @@ def _legacy_score_table(comparisons):
 def _prospective_score_tables(cohorts):
     evidence = {"official_match": "Certified official", "provisional_match": "Provisional supplier agreement"}
     for cohort in cohorts:
-        st.markdown(f"**{evidence[cohort['evidence']]} · {cohort['horizon']}**")
+        st.markdown(f"**{evidence[cohort['evidence']]}**")
         st.caption(f"{cohort['anchor_cohort'].replace('_',' ').capitalize()} · "
                    f"{cohort['distinct_outcomes']} distinct outcomes · "
                    f"Origins {beirut_time(cohort['first_origin'])} to {beirut_time(cohort['last_origin'])}. "
                    "Coverage uses all selected issuances in this starting-price cohort.")
-        st.dataframe([{
-            "Model": model["model"], "Version": model["model_version"],
+        labels = {
+            "G_hybrid": "Hybrid", "A_no_change": "No change",
+            "Z_repeat_one_change": "Repeat last change", "Z_horizon_scaled_change": "Scale last change",
+        }
+        scores = pd.DataFrame([{
+            "Model": labels.get(model["model"], model["model"]), "Version": model["model_version"],
             "Attempted": model["attempted"], "Issued": model["issued"], "Abstained": model["abstained"],
             "Issuance coverage": model["coverage"], "Abstention rate": model["abstention_rate"],
             "Scored outcomes": model["n"], "First target": model["first_target"], "Last target": model["last_target"],
             "MAE · LBP / 20 L": model["mae"], "RMSE · LBP / 20 L": model["rmse"],
             "Median absolute error · LBP / 20 L": model["median_absolute_error"],
             "Signed bias · LBP / 20 L": model["bias"], "Direction accuracy": model["direction_accuracy"],
-        } for model in cohort["models"].values()], hide_index=True, width="stretch")
+        } for model in cohort["models"].values()])
+        if not scores.empty:
+            st.dataframe(scores[["Model", "Scored outcomes", "Issued", "Abstained", "MAE · LBP / 20 L"]],
+                         hide_index=True, width="stretch")
+            with st.expander(f"{evidence[cohort['evidence']]} model versions and error metrics"):
+                st.dataframe(scores, hide_index=True, width="stretch")
         if any(row["n"] for row in cohort["comparisons"].values()):
             st.caption(f"{cohort['common_origins']['n']} settled origins have predictions from all models in this cohort.")
             st.dataframe([{
@@ -95,7 +104,11 @@ def performance(root, ledger):
                  "expired": "Expired", "disputed": "Disputed", "coverage_gap": "Coverage gap",
                  "missed_entry": "Missed cutoff", "awaiting_eligible": "Awaiting eligible batch",
                  "duplicate_target": "Repeated outcome", "abstained": "Abstained"}
-        st.caption(" · ".join(f"{label} {score['counts'].get(key, 0)}" for key, label in names.items()))
+        primary = ("selected", "matched", "pending", "abstained")
+        st.caption(" · ".join(f"{names[key]} {score['counts'].get(key, 0)}" for key in primary))
+        with st.expander("All issuance and outcome counts"):
+            st.dataframe([{"State": name, "Count": score["counts"].get(key, 0)}
+                          for key, name in names.items()], hide_index=True, width="stretch")
         if "cohorts" in score:
             _prospective_score_tables(score["cohorts"])
             if not score["cohorts"]:
