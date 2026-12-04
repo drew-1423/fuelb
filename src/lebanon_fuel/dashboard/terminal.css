@@ -339,7 +339,7 @@ button:is([data-testid="stBaseButton-primary"], [data-testid="stBaseButton-prima
 .st-key-driver_tiles > [data-testid="stVerticalBlock"],
 .st-key-driver_tiles [data-testid="stHorizontalBlock"] { gap: var(--space-2); }
 .st-key-driver_tiles :is([data-testid="stPopoverButton"], [data-testid="stLinkButton"] a) {
-  min-height: 60px;
+  min-height: 88px;
   justify-content: flex-start;
   gap: .7rem;
   padding: .7rem .95rem;
@@ -410,13 +410,14 @@ button:is([data-testid="stBaseButton-primary"], [data-testid="stBaseButton-prima
 .comparison-outcome.matched { color: var(--forest); background: var(--surface-raised); }
 
 @media (max-width: 860px) {
-  :is(.st-key-driver_header, .st-key-driver_workspace) [data-testid="stHorizontalBlock"]:has(
-      > [data-testid="stColumn"] :is(.st-key-driver_heading, .st-key-driver_chart)) {
+  :is(.st-key-driver_header, .st-key-driver_workspace, .st-key-driver_lower) [data-testid="stHorizontalBlock"]:has(
+      > [data-testid="stColumn"] :is(.st-key-driver_heading, .st-key-driver_chart, .st-key-driver_mediterranean)) {
     flex-wrap: wrap;
     gap: .75rem;
   }
-  :is(.st-key-driver_header, .st-key-driver_workspace) [data-testid="stColumn"]:has(
-      :is(.st-key-driver_heading, .st-key-driver_actions, .st-key-driver_chart, .st-key-driver_utility)) {
+  :is(.st-key-driver_header, .st-key-driver_workspace, .st-key-driver_lower) [data-testid="stColumn"]:has(
+      :is(.st-key-driver_heading, .st-key-driver_actions, .st-key-driver_chart, .st-key-driver_utility,
+        .st-key-driver_resources, .st-key-driver_mediterranean)) {
     flex: 1 1 100%;
     width: 100%;
   }
@@ -438,6 +439,7 @@ button:is([data-testid="stBaseButton-primary"], [data-testid="stBaseButton-prima
     flex: 1 1 0;
     width: auto;
   }
+  .st-key-driver_tiles :is([data-testid="stPopoverButton"], [data-testid="stLinkButton"] a) { min-height: 64px; }
   .st-key-driver_tiles :is([data-testid="stPopoverButton"], [data-testid="stLinkButton"] a),
   .st-key-driver_actions button {
     padding-inline: .625rem;

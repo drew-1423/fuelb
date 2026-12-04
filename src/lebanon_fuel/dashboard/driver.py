@@ -347,13 +347,16 @@ def overview(root, snap, settings, row, refresh_controls, open_workspace, price_
         with chart, st.container(key='driver_chart'):
             st.subheader('Observed prices and next estimate')
             price_history()
-    _overview_tools(current, row, settings, snap['prices'], health)
-    with st.container(key='driver_mediterranean'):
-        st.subheader('Mediterranean gasoline')
-        _public_assessment_widgets()
-        _assessment_links()
-        st.link_button('Global energy markets', '?view=markets')
-    health_strip(health, row)
+    with st.container(key='driver_lower'):
+        tools, markets = st.columns([1, 1.8])
+        with tools, st.container(key='driver_resources'):
+            _overview_tools(current, row, settings, snap['prices'], health)
+            health_strip(health, row)
+        with markets, st.container(key='driver_mediterranean'):
+            st.subheader('Mediterranean gasoline')
+            _public_assessment_widgets()
+            _assessment_links()
+            st.link_button('Global energy markets', '?view=markets')
     refresh_controls(snap, row)
 
 
