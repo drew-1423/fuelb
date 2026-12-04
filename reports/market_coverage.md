@@ -1,6 +1,6 @@
 # International market coverage and quality
 
-Generated for 2026-12-03T19:37:34.533698+00:00. Counts below are actual stored observations, not estimates.
+Generated for 2026-12-04T01:54:18.066095+00:00. Counts below are actual stored observations, not estimates.
 
 | Series | Unique valid dates | Earliest | Latest | Latest normalized value | Stale |
 | --- | ---: | --- | --- | --- | --- |
@@ -23,9 +23,9 @@ Generated for 2026-12-03T19:37:34.533698+00:00. Counts below are actual stored o
 | Source | Result | Completed UTC | Detail |
 | --- | --- | --- | --- |
 | market_cboe | success | 2026-11-13T16:28:03.126952+00:00 | 4912 reviewed/imported rows |
-| market_ec | success | 2026-12-02T19:44:48.504714+00:00 | 2,190 rows parsed; 2 new observations |
-| market_eia | success | 2026-12-02T19:44:39.175422+00:00 | 24,446 rows parsed; 12 new observations |
-| market_fed | success | 2026-12-02T19:44:56.197656+00:00 | 7,280 rows parsed; 0 new observations |
+| market_ec | success | 2026-12-04T01:54:09.408877+00:00 | 2,190 rows parsed; 0 new observations |
+| market_eia | success | 2026-12-04T01:53:59.838984+00:00 | 24,446 rows parsed; 0 new observations |
+| market_fed | success | 2026-12-04T01:54:17.311318+00:00 | 7,280 rows parsed; 0 new observations |
 | market_official_review | success | 2026-11-14T20:06:38.456497+00:00 | 1 reviewed/imported rows |
 | market_yahoo | partial | 2026-11-12T11:01:09.971477+00:00 | rows parsed: unavailable; 0 new observations; brent_futures: unavailable — AccessStopped: Request denied by robots policy; Stored fallback: brent_spot (latest 2026-11-03); not newly collected futures; rbob_futures: unavailable — AccessStopped: Request denied by robots policy; Stored fallback: nyh_gasoline (latest 2026-11-03); not newly collected futures; gasoil_futures: unavailable — AccessStopped: Request denied by robots policy |
 
