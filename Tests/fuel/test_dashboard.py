@@ -649,8 +649,15 @@ def test_mediterranean_assessments_use_official_sandboxed_widgets():
     ).run()
 
     assert not app.exception
-    assert "Private API collection" in app.caption[0].value
-    markup = "\n".join(element.value for element in app.markdown)
+    assert "licensed assessments privately" in app.caption[0].value
+    assert not any("<iframe" in element.value for element in app.markdown)
+
+    embeds = AppTest.from_string(
+        "from lebanon_fuel.dashboard.driver import _public_assessment_widgets\n"
+        "_public_assessment_widgets()"
+    ).run()
+    assert not embeds.exception
+    markup = "\n".join(element.value for element in embeds.markdown)
     frames = BeautifulSoup(markup, "html.parser").find_all("iframe")
     assert len(frames) == 2
     for frame, basis, code in zip(frames, ("FOB", "CIF"), ("CS-MED-MOG10", "CS-MED-MOG10-CIF")):
