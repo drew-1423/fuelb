@@ -1,28 +1,45 @@
-name: Test FuelB overview release
+name: Verify hosted FuelB overview
 on:
   push:
     branches: [codex/fuelb-overview-ci-diagnostics]
 permissions:
   contents: read
 jobs:
-  check:
+  browser:
     runs-on: ubuntu-latest
-    timeout-minutes: 7
+    timeout-minutes: 5
     env:
-      LEBANON_FUEL_LOCAL_STORAGE: '1'
-      FUELB_TEST_PUBLISHED_SNAPSHOT: '1'
       PYTHONPATH: src
+      LEBANON_FUEL_LOCAL_STORAGE: '1'
+      PYTEST_CURRENT_TEST: browser-review
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: 'ff1858809dc06ed303d56f5ad358e6071b959256'
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
-      - name: Install test dependencies
-        run: python -m pip install -q -r requirements.txt 'pytest>=8,<10'
-      - name: Prepare frozen design and published data
+      - name: Start candidate
         run: |
-          python -m lebanon_fuel.automation.release create --base-commit "$GITHUB_SHA"
-          python -m lebanon_fuel.automation.release prepare-design
+          pip install -q 'playwright==1.55.0' -r requirements.txt
+          python -m playwright install chromium
           python -m lebanon_fuel.automation.publication hydrate
-      - name: Report test identifiers and result counts
-        run: python -m pytest -q --tb=no --disable-warnings Tests/fuel
+          python -m streamlit run streamlit_app.py --server.headless true --server.port 8501 > /tmp/fuelb-browser.log 2>&1 &
+          for attempt in {1..30}; do
+            if curl -fsS http://127.0.0.1:8501/_stcore/health; then exit 0; fi
+            sleep 1
+          done
+          exit 1
+      - name: Exercise rendered FuelB controls
+        run: |
+          mkdir -p /tmp/fuelb-review/evidence/after
+          python - <<'PY'
+          import runpy
+          from playwright.sync_api import sync_playwright
+          checks = runpy.run_path("Tests/browser/review_dashboard.py")
+          with sync_playwright() as p:
+              browser = p.chromium.launch()
+              page = browser.new_page(viewport={"width": 1440, "height": 900})
+              page.set_default_timeout(12000)
+              checks["exercise"](page, "http://127.0.0.1:8501")
+          PY
