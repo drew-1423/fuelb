@@ -1,4 +1,4 @@
-"""Root Streamlit Cloud entry point for the Lebanon Gasoline 95 Monitor."""
+"""Streamlit Cloud entry point for the FuelB gasoline 95 dashboard."""
 from pathlib import Path
 import sys
 
