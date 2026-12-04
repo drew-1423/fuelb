@@ -24,5 +24,5 @@ jobs:
         env:
           PYTHONPATH: src:.
         run: |
-          python -m lebanon_fuel.automation.publication hydrate --manifest reports/operations/published_storage.json --output "$RUNNER_TEMP/public-snapshot"
+          python -c 'import json,os; from pathlib import Path; from lebanon_fuel.automation.publication import hydrate; hydrate(json.loads(Path("reports/operations/published_storage.json").read_text()),Path(os.environ["RUNNER_TEMP"])/"public-snapshot")'
           python -m research.official_shadow.inventory "$RUNNER_TEMP/public-snapshot"
