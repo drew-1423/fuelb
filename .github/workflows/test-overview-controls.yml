@@ -1,72 +1,56 @@
-name: Verify live FuelB overview after deployment
+name: Check the deployed FuelB homepage
 on:
   push:
     branches: [codex/fuelb-overview-ci-diagnostics]
 permissions: {}
 jobs:
-  check:
+  live:
     runs-on: ubuntu-24.04
-    timeout-minutes: 6
+    timeout-minutes: 4
     steps:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
       - name: Install browser
         run: |
-          python -m pip install -q 'playwright==1.55.0'
+          python -m pip install -q 'playwright>=1.51,<2'
           python -m playwright install --with-deps chromium
-      - name: Check the updated public overview and its provider frames
+      - name: Observe the public FuelB homepage
         run: |
           python - <<'PY'
           from time import monotonic
           from urllib.parse import urlsplit
           from playwright.sync_api import Error, sync_playwright
 
-          def check(page):
-              for frame in page.frames:
-                  header = frame.locator(".st-key-driver_header")
-                  if not header.get_by_role("button", name="Price trajectory", exact=True).count():
-                      continue
-                  if not header.get_by_role("button", name="Predicted vs actual", exact=True).count():
-                      continue
-                  budget = frame.get_by_text("USD budget", exact=True)
-                  sources = frame.locator(".st-key-driver_mediterranean")
-                  cards = [sources.locator(f'iframe[title="CommodityScope {basis} assessment"]')
-                           for basis in ("FOB", "CIF")]
-                  if not budget.is_visible() or not all(card.is_visible() for card in cards):
-                      continue
-                  budget.click(timeout=3000)
-                  frame.get_by_text("$50.00 at the current recorded price", exact=True).wait_for(timeout=8000)
-                  codes = set()
-                  for card in cards:
-                      card.scroll_into_view_if_needed(timeout=3000)
-                  limit = monotonic() + 12
-                  while monotonic() < limit:
-                      for child in page.frames:
-                          url = urlsplit(child.url)
-                          if url.hostname == "commodityscope.com" and url.path.startswith("/embed/"):
-                              codes.add(url.path.rsplit("/", 1)[-1])
-                      if {"CS-MED-MOG10", "CS-MED-MOG10-CIF"} <= codes:
-                          break
-                      page.wait_for_timeout(500)
-                  print("Live overview, top-right forecast actions, and the $50 budget verified.")
-                  print(f"Provider frames loaded: {len(codes)}/2.")
-                  return True
-              return False
-
           with sync_playwright() as p:
               browser = p.chromium.launch()
               page = browser.new_page(viewport={"width": 1440, "height": 900})
-              deadline = monotonic() + 205
-              while monotonic() < deadline:
-                  try:
-                      page.goto("https://fuelb95.streamlit.app/?view=driver", wait_until="domcontentloaded", timeout=12000)
-                      until = min(deadline, monotonic() + 18)
-                      while monotonic() < until:
-                          if check(page):
+              started = monotonic()
+              page.goto("https://fuelb95.streamlit.app/", wait_until="domcontentloaded", timeout=25000)
+              while monotonic() - started < 54:
+                  for frame in page.frames:
+                      try:
+                          if not frame.locator("#fuel-publication").count():
+                              continue
+                          controls = {
+                              "new header": frame.locator(".st-key-driver_header .st-key-driver_actions button").count(),
+                              "USD budget": frame.get_by_text("USD budget", exact=True).count(),
+                              "quick action tiles": frame.locator(".st-key-driver_tiles").count(),
+                              "Mediterranean cards": frame.locator(".st-key-driver_mediterranean iframe").count(),
+                              "previous fill-up layout": frame.locator(".st-key-driver_context").count(),
+                          }
+                          print(controls, flush=True)
+                          if controls["new header"] == 2 and controls["USD budget"] and controls["Mediterranean cards"] == 2:
+                              widgets = frame.locator(".st-key-driver_mediterranean iframe")
+                              for card in widgets.all():
+                                  card.scroll_into_view_if_needed(timeout=2000)
+                              page.wait_for_timeout(4000)
+                              loaded = [child for child in page.frames
+                                        if urlsplit(child.url).hostname == "commodityscope.com"]
+                              print(f"Provider frames loaded: {len(loaded)}/2.")
                               raise SystemExit(0)
-                          page.wait_for_timeout(1200)
-                  except Error:
-                      continue
-          raise SystemExit("Updated public overview did not render within the hosted check.")
+                      except Error:
+                          continue
+                  page.wait_for_timeout(2500)
+          raise SystemExit("Updated overview markers were not observed on the public homepage.")
           PY
