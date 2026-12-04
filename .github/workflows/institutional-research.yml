@@ -1,0 +1,45 @@
+name: Institutional forecast research
+on:
+  push:
+    branches: [codex/institutional-forecast-research]
+    paths: ['research/institutional/**', '.github/workflows/institutional-research.yml']
+permissions:
+  contents: read
+jobs:
+  public-archive:
+    if: github.repository == 'drew-1423/fuelb' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 199d4df80ba24a401804a5f50a823ed2ba00bc43
+          path: authoritative
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Reproduce public archive research
+        env:
+          PYTHONPATH: src:.
+          OPENBLAS_NUM_THREADS: 1
+          OMP_NUM_THREADS: 1
+        run: |
+          set -euo pipefail
+          python -m pip install -q -r requirements.txt matplotlib
+          python research/institutional/archive.py authoritative public-research
+          python research/institutional/refit_audit.py public-research
+          python research/institutional/walk.py public-research
+          python research/institutional/press_replay.py authoritative public-research
+          python research/institutional/challenge.py public-research
+      - name: Preserve only public-source research on a new evidence ref
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f -- public-research
+          git commit -m 'Preserve public archive research evidence'
+          git push origin "HEAD:refs/heads/institutional-evidence-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
