@@ -105,7 +105,7 @@ def quote_units(price):
 
 def price_panels(current, reason, prices, forecast, *, forecasting_enabled):
     with st.container(key='driver_prices'):
-        recorded, estimate = st.columns([1.35, 1])
+        recorded, estimate = st.columns(2)
         with recorded, st.container(key='recorded_quote'):
             st.metric('Current recorded price', f'{current["price_lbp_20l"]:,.0f} LBP' if current else 'Needs verification')
             if current:
@@ -183,26 +183,59 @@ def _submit_fill_up(*, add_can=False):
     st.session_state.fill_up_draft = liters
 
 
-def fill_up(forecast):
+def fill_up(forecast, *, current_price=None):
     st.subheader('Your fill-up')
-    if forecast is None:
-        st.caption('A fill-up comparison needs a current price estimate.')
+    if current_price is None and forecast is None:
+        st.caption('An eligible pump price is needed to calculate a fill-up.')
         return
-    with st.form('fill_up_volume', border=False, enter_to_submit=False):
-        st.number_input('Fill-up size · liters', min_value=1, max_value=200,
-                        value=st.session_state.get('fill_up_draft', 20), key='tank_liters')
-        add, calculate = st.columns([1, 1])
-        with add, st.container(key='fill_up_add'):
-            st.form_submit_button('+20 L', width='stretch', on_click=_submit_fill_up,
-                                  kwargs={'add_can': True})
-        with calculate:
-            st.form_submit_button('Calculate', width='stretch', type='primary', on_click=_submit_fill_up)
-    liters = st.session_state.get('calculated_tank_liters', 20)
-    change = float(forecast['predicted_change']) * liters / 20
-    direction = 'less' if change < 0 else 'more'
-    st.markdown(f'**{abs(change):,.0f} LBP {direction}**' if change else '**No estimated change**')
-    usd = f' · about ${abs(change) / data.DISPLAY_FX:,.2f} USD {direction}' if change else ''
-    st.caption(f'For {liters} L if the estimate is realized{usd}.')
+    mode = st.radio('Fill-up by', ['Liters', 'USD budget'], horizontal=True,
+                    label_visibility='collapsed', key='fill_up_mode')
+    if mode == 'USD budget':
+        if current_price is None:
+            st.caption('A current recorded pump price is needed to convert a USD budget to liters.')
+            return
+        with st.form('fill_up_budget', border=False):
+            amount = st.number_input('Budget · USD', min_value=0.01, step=5.0, format='%.2f',
+                                     value=st.session_state.get('calculated_tank_budget', 50.0),
+                                     key='tank_budget_usd')
+            if st.form_submit_button('Calculate', type='primary', width='stretch'):
+                st.session_state.calculated_tank_budget = amount
+        budget = st.session_state.get('calculated_tank_budget', 50.0)
+        liters = budget / data.currency_values(current_price)['usd_liter']
+    else:
+        with st.form('fill_up_volume', border=False, enter_to_submit=False):
+            st.number_input('Fill-up size · liters', min_value=1, max_value=200,
+                            value=st.session_state.get('fill_up_draft', 20), key='tank_liters')
+            add, calculate = st.columns(2)
+            with add, st.container(key='fill_up_add'):
+                st.form_submit_button('+20 L', width='stretch', on_click=_submit_fill_up,
+                                      kwargs={'add_can': True})
+            with calculate:
+                st.form_submit_button('Calculate', width='stretch', type='primary', on_click=_submit_fill_up)
+        liters = st.session_state.get('calculated_tank_liters', 20)
+
+    with st.container(key='fill_up_result'):
+        if mode == 'USD budget':
+            st.markdown(f'<p class="fill-up-total">{liters:,.1f} L</p>', unsafe_allow_html=True)
+            st.caption(f'${budget:,.2f} at the current recorded price')
+        elif current_price is not None:
+            cost = current_price * liters / 20
+            st.markdown(f'<p class="fill-up-total">${cost / data.DISPLAY_FX:,.2f}</p>', unsafe_allow_html=True)
+            st.caption(f'For {liters} L at the current recorded price · {cost:,.0f} LBP')
+
+        if forecast is None:
+            st.caption('Next-price comparison is awaiting an eligible forecast.')
+        elif current_price is not None:
+            next_cost = forecast['predicted_price'] * liters / 20
+            delta = next_cost - current_price * liters / 20
+            change = 'no estimated change' if abs(delta) < 1 else f'${abs(delta) / data.DISPLAY_FX:,.2f} {"less" if delta < 0 else "more"}'
+            st.markdown(f'**~${next_cost / data.DISPLAY_FX:,.2f} next** ({change})')
+            st.caption(f'{next_cost:,.0f} LBP for the same {liters:,.1f} L if the estimate is realized.')
+        else:
+            change = float(forecast['predicted_change']) * liters / 20
+            direction = 'less' if change < 0 else 'more'
+            st.markdown(f'**{abs(change):,.0f} LBP {direction}**' if change else '**No estimated change**')
+            st.caption(f'For {liters} L if the estimate is realized.')
 
 
 def mediterranean_assessments():
@@ -216,14 +249,18 @@ def mediterranean_assessments():
         'CommodityScope publishes FOB and CIF reference pages. FuelB collects licensed assessments privately '
         'for research. The dashboard’s current estimate uses the active Hybrid model with public market proxies.'
     )
-    st.markdown(
-        '[FOB assessment and publication date](https://commodityscope.com/markets/gasoline-10ppm-mediterranean-fob) · '
-        '[CIF assessment and publication date](https://commodityscope.com/markets/gasoline-10ppm-mediterranean-cif)'
-    )
+    _assessment_links()
     public_widgets = st.expander('Public CommodityScope assessments', on_change='rerun', key='public_med_widgets')
     if public_widgets.open:
         with public_widgets:
             _public_assessment_widgets()
+
+
+def _assessment_links():
+    st.markdown(
+        '[FOB assessment and publication date](https://commodityscope.com/markets/gasoline-10ppm-mediterranean-fob) · '
+        '[CIF assessment and publication date](https://commodityscope.com/markets/gasoline-10ppm-mediterranean-cif)'
+    )
 
 
 def _public_assessment_widgets():
@@ -242,7 +279,7 @@ def _public_assessment_widgets():
                 'script-src https://commodityscope.com; frame-src https://commodityscope.com; '
                 'style-src \'unsafe-inline\'; base-uri \'none\'">'
                 '<body style="margin:0">'
-                f'<script src="https://commodityscope.com/embed.js" data-series="{code}" async></script>'
+                f'<script src="https://commodityscope.com/embed.js" data-series="{code}" data-theme="light" async></script>'
                 '</body></html>'
             )
             with column:
@@ -256,57 +293,71 @@ def _public_assessment_widgets():
                 )
 
 
+def _source_evidence(prices):
+    cadence=data.decree_hazard_context(prices)
+    if cadence['sample_size']:
+        st.caption(f"{cadence['tue_fri_share']:.0%} of the latest {cadence['sample_size']} dated price observations fall on Tuesday or Friday. This is a historical source-date pattern, not an announcement probability or a verified publication time.")
+    for record in reversed(prices[-8:]):
+        st.write(f"{record['source_date']} · {record.get('price_lbp_20l') or 'Unresolved'} LBP / 20 L · {data.STATUS.get(record['verification_status'],'Under review')}")
+        if (record.get('source_url') or '').startswith('https://'):st.link_button('View source · '+record['source_date'],record['source_url'])
+    st.caption('Older quotes are evidence history, not competing current prices. Gaps between records may contain unobserved decisions.')
+
+
+def _overview_tools(current, row, settings, prices, health):
+    with st.container(key='driver_tiles', gap='small'):
+        outlook, evidence = st.columns(2, gap='small')
+        with outlook, st.popover('Fuel outlook', icon=':material/content_copy:', width='stretch'):
+            share(current, row, settings)
+        with evidence, st.popover('Source evidence', icon=':material/description:', width='stretch'):
+            _source_evidence(prices)
+        validation, alerts = st.columns(2, gap='small')
+        with validation, st.popover('Validation details', icon=':material/verified:', width='stretch'):
+            if row is not None:
+                status = ux.freshness(row, settings)
+                st.caption(f'Issued {data.beirut_time(status["issued"])} · Expires {data.beirut_time(status["expires"])}')
+                if json.loads(row['target_json']).get('tier') != 1:
+                    st.caption('Production approval pending.')
+            range_status(row)
+            st.json(health)
+        with alerts:
+            st.link_button('Alert center', '?view=alerts', icon=':material/notifications:', width='stretch')
+
+
 def overview(root, snap, settings, row, refresh_controls, open_workspace, price_history):
     current, reason = ux.current_price(snap['prices'], maximum_age_days=settings['collection']['stale_after_days'])
     health = build(root, snap, row)
     with st.container(key='driver_header'):
-        st.title('Lebanon gasoline 95')
-        st.caption('Pump price in LBP per 20 L · Last capture ' + data.beirut_time(snap.get('latest_capture')))
+        heading, shortcuts = st.columns([1.1, 1], vertical_alignment='center')
+        with heading, st.container(key='driver_heading'):
+            st.title('Lebanon gasoline 95')
+            st.caption('Pump price in LBP per 20 L · Last capture ' + data.beirut_time(snap.get('latest_capture')))
+        with shortcuts, st.container(key='driver_actions'):
+            st.button('Price trajectory', on_click=open_workspace, args=('trajectory',), key='overview_trajectory',
+                      icon=':material/show_chart:', width='stretch')
+            st.button('Predicted vs actual', on_click=open_workspace, args=('performance', 'actual'),
+                      key='overview_comparison', icon=':material/compare_arrows:', width='stretch')
+
     price_panels(current, reason, snap['prices'], row,
                  forecasting_enabled=settings.get('forecasting', {}).get('enabled') is True)
-    with st.container(key='driver_context'):
-        if row is None:
-            st.markdown('**Planning a fill-up?** Check the price posted at your station.')
-        else:
-            change = float(row['predicted_change'])
-            if abs(change) > 3000:
-                direction = 'lower' if change < 0 else 'higher'
-                st.markdown(f'**Planning a fill-up?** The estimate points to a {direction} price after the next update. '
-                            'Use the calculator to see the difference for your tank.')
-            else:
-                st.markdown('**Planning a fill-up?** The estimate points to little change at the next update.')
-        with st.container(key='driver_actions'):
-            st.button('Price trajectory', on_click=open_workspace, args=('trajectory',), key='overview_trajectory', type='primary')
-            st.button('Predicted vs actual', on_click=open_workspace, args=('performance', 'actual'), key='overview_comparison')
     with st.container(key='driver_workspace'):
-        utility, chart = st.columns([1, 2.1])
+        utility, chart = st.columns([1, 1.8])
         with utility, st.container(key='driver_utility'):
-            fill_up(row)
+            fill_up(row, current_price=current['price_lbp_20l'] if current else None)
+            st.caption(f'Approximate USD conversion uses {data.DISPLAY_FX:,.0f} LBP per USD.')
         with chart, st.container(key='driver_chart'):
             st.subheader('Observed prices and next estimate')
             price_history()
-    st.caption(f'Approximate USD conversion uses {data.DISPLAY_FX:,.0f} LBP per USD.')
-    health_strip(health, row)
+    with st.container(key='driver_lower'):
+        tools, markets = st.columns([1, 1.8])
+        with tools, st.container(key='driver_resources'):
+            _overview_tools(current, row, settings, snap['prices'], health)
+            health_strip(health, row)
+        with markets, st.container(key='driver_mediterranean'):
+            st.subheader('Mediterranean gasoline')
+            _public_assessment_widgets()
+            _assessment_links()
+            st.link_button('Global energy markets', '?view=markets')
     refresh_controls(snap, row)
-    st.link_button('Mediterranean gasoline and global markets', '?view=markets')
-    with st.expander('Validation details'):
-        if row is not None:
-            status = ux.freshness(row, settings)
-            st.caption(f'Issued {data.beirut_time(status["issued"])} · Expires {data.beirut_time(status["expires"])}')
-            if json.loads(row['target_json']).get('tier') != 1:
-                st.caption('Production approval pending.')
-        range_status(row)
-        st.json(health)
-    share(current, row, settings)
-    with st.expander('Source evidence and older comparisons'):
-        cadence=data.decree_hazard_context(snap['prices'])
-        if cadence['sample_size']:
-            st.caption(f"{cadence['tue_fri_share']:.0%} of the latest {cadence['sample_size']} dated price observations fall on Tuesday or Friday. This is a historical source-date pattern, not an announcement probability or a verified publication time.")
-        for record in reversed(snap['prices'][-8:]):
-            st.write(f"{record['source_date']} · {record.get('price_lbp_20l') or 'Unresolved'} LBP / 20 L · {data.STATUS.get(record['verification_status'],'Under review')}")
-            if (record.get('source_url') or '').startswith('https://'):st.link_button('View source · '+record['source_date'],record['source_url'])
-        st.caption('Older quotes are evidence history, not competing current prices. Gaps between records may contain unobserved decisions.')
-    st.link_button('Open alert center','?view=alerts')
 
 
 def forecast_page(root,ledger_path,record_hash,settings,show_chart):

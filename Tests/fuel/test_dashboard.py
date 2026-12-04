@@ -612,6 +612,40 @@ def test_fill_up_requires_calculate_after_adding_a_can():
     assert not app.exception
 
 
+def test_fill_up_usd_budget_uses_current_price_even_when_forecast_base_differs():
+    from streamlit.testing.v1 import AppTest
+
+    app = AppTest.from_string(
+        "from lebanon_fuel.dashboard.driver import fill_up\n"
+        "fill_up({'predicted_price': 1611000, 'predicted_change': -358000}, current_price=1790000)"
+    ).run()
+    app.radio(key="fill_up_mode").set_value("USD budget").run()
+    assert app.number_input(key="tank_budget_usd").value == 50.0
+    assert any("50.0 L" in block.value for block in app.markdown)
+    assert any("$45.00 next" in block.value and "$5.00 less" in block.value for block in app.markdown)
+    app.number_input(key="tank_budget_usd").set_value(30.5)
+    next(b for b in app.button if b.label == "Calculate").click().run()
+    assert any("$30.50 at the current" in item.value for item in app.caption)
+    assert any("$27.45 next" in block.value for block in app.markdown)
+    app.radio(key="fill_up_mode").set_value("Liters").run()
+    app.radio(key="fill_up_mode").set_value("USD budget").run()
+    assert app.number_input(key="tank_budget_usd").value == 30.5
+    assert not app.exception
+
+
+def test_fill_up_usd_remains_available_without_forecast():
+    from streamlit.testing.v1 import AppTest
+
+    app = AppTest.from_string(
+        "from lebanon_fuel.dashboard.driver import fill_up\n"
+        "fill_up(None, current_price=1790000)"
+    ).run()
+    app.radio(key="fill_up_mode").set_value("USD budget").run()
+    assert any("50.0 L" in block.value for block in app.markdown)
+    assert any("awaiting an eligible forecast" in item.value for item in app.caption)
+    assert not app.exception
+
+
 def test_fuel_page_reviews_have_all_ten_lightweight_portraits():
     from lebanon_fuel.dashboard import page_reviews
 
