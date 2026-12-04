@@ -1,4 +1,4 @@
-name: Test FuelB fill-up controls
+name: Test FuelB overview release
 on:
   push:
     branches: [codex/fuelb-overview-ci-diagnostics]
@@ -7,7 +7,11 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 7
+    env:
+      LEBANON_FUEL_LOCAL_STORAGE: '1'
+      FUELB_TEST_PUBLISHED_SNAPSHOT: '1'
+      PYTHONPATH: src
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -15,5 +19,10 @@ jobs:
           python-version: '3.13'
       - name: Install test dependencies
         run: python -m pip install -q -r requirements.txt 'pytest>=8,<10'
-      - name: Check dashboard calculators with synthetic prices
-        run: python -m pytest -q --tb=short Tests/fuel/test_dashboard.py -k fill_up
+      - name: Prepare frozen design and published data
+        run: |
+          python -m lebanon_fuel.automation.release create --base-commit "$GITHUB_SHA"
+          python -m lebanon_fuel.automation.release prepare-design
+          python -m lebanon_fuel.automation.publication hydrate
+      - name: Report test identifiers and result counts
+        run: python -m pytest -q --tb=no --disable-warnings Tests/fuel
