@@ -1,11 +1,13 @@
 {
-  "created_at": "2026-12-04T12:59:44.704104+00:00",
+  "created_at": "2026-12-04T18:51:25.098363+00:00",
   "hash_algorithm": "sha256",
-  "commit_sha": "9ded5cf40e76874347fb35a4e12439beb3a76ea2",
-  "base_commit": "9ded5cf40e76874347fb35a4e12439beb3a76ea2",
+  "commit_sha": "4e0543a75a734c03a926ec8f2e0184d3776ec4a6",
+  "base_commit": "4e0543a75a734c03a926ec8f2e0184d3776ec4a6",
   "binding": "exact CI commit",
   "source_sha256": {
     ".github/workflows/commodityscope-offline.yml": "e4099703378291cf549fb890a65f01aaccd0a76e1844bd4e1b64e1d3ebf12256",
+    ".github/workflows/institutional-research.yml": "9e29f20661edba125ad37f145024c3522ccd2ba4a2f4c8ce83a09feb1d0e18bc",
+    ".github/workflows/official-shadow-evidence.yml": "7e7084cbb6249a746078a829ed5097b5798495f30097cc7b199ed8713ce20e00",
     ".github/workflows/refresh.yml": "d2623c488124119298dda12520c810c57c901e24fe2f072a9c792b9b62e45592",
     ".github/workflows/shadow-competition.yml": "930923f346d93ae2260cb8c61e8beec486ac9a22ef56885b96631e585d55faf1",
     ".github/workflows/sync-streamlit.yml": "b173cb4ea5bc51f5851564fc6d9581948e127f281f2e77ada4b94769fd0174c1",
@@ -20,8 +22,10 @@
     "Tests/fuel/test_forecast_evidence.py": "ad3290826b3db4e42e7112052525486ca1c4ef3aa9d9b750939fc12736c96e03",
     "Tests/fuel/test_forecasting.py": "ce2ebae218bba2b6fdef2efd79ed764ae72f4b7cc231aa8bc1f5da4c41802ba0",
     "Tests/fuel/test_hurdle.py": "772ef9e87a93115a69917a33fe55f21e8e5474cc2c891230ee3c684b017a877b",
+    "Tests/fuel/test_institutional_forecast.py": "2d852abafe42d2f68ac316739aa69300274e00fee4343dbaeb8b60bbaeeff236",
     "Tests/fuel/test_live_forecasting.py": "b2404e1da867c125f584d3a7fda0a004a1de393455c9515cea3fd3c6a040d6ec",
     "Tests/fuel/test_market.py": "d4e00c145aa7ec83190ca43bd873c9769885331d9a61c4b335a6b34b2eb73e99",
+    "Tests/fuel/test_mediterranean_reassessment.py": "80a613a339128d6e2ea36b84d6e8bb5208da6a4e5c68ae3eb67b2f29dbb700a4",
     "Tests/fuel/test_news.py": "6a9498914c5a991500e94bb4856cde72cd8b7aaf6d61e36b995adc5e924c3075",
     "Tests/fuel/test_pdf_parser.py": "f1d885be97aed3a71295041e9ad2bb5f05601644b9476f7170b06c50abd499b7",
     "Tests/fuel/test_pipeline.py": "563d47631961fa70178c7b09b0ba466c2df78f6cf173974f66d3cc66b562e502",
@@ -162,7 +166,7 @@
     "src/lebanon_fuel/validation/shadow.py": "f5fd968de3dc9712c459f0bae97220c08553f8edd3df4b5f3856c755e2d8daee",
     "src/lebanon_fuel/validation/stress.py": "c598eea1fc6e2fe4a01685346a67939b6469d77238cead5e8270c74f7527a865"
   },
-  "source_identity": "9531b4ae8ca4afc41ab530820fa3172d6b130dc99f4d1366effb2bada6037a7b",
+  "source_identity": "5435fca91b89f862dd1ef4057c9ecde09d89841aef0df0e680723954b8129efb",
   "model_sha256": {
     "data/models/part5/pre_crisis/day_1/E_lightgbm.txt": "a167094ad5062279e788c5161df57b8990a4bf7a5335d40812303239e448be65",
     "data/models/part5/pre_crisis/day_1/F_catboost.cbm": "d47aaaa5cb5b7d75f965a1b313e7d79d6ab31fae6c757de08d0df30cb03fbdef",
