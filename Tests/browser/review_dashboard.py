@@ -73,6 +73,38 @@ def capture(page, url, slug, width, output, *, detail=None):
     return shell
 
 
+def check_overview_layout(page):
+    cards = [
+        page.locator(f".st-key-{key}").first.bounding_box()
+        for key in ("recorded_quote", "forecast_quote", "driver_utility", "driver_chart")
+    ]
+    assert all(cards), "the four overview panels must be visible"
+    current, predicted, fill_up, chart = cards
+    assert abs(current["width"] - predicted["width"]) < 2, cards
+    assert abs(current["height"] - predicted["height"]) < 2, cards
+    assert abs(fill_up["height"] - chart["height"]) < 2, cards
+
+    shortcuts = page.locator(".st-key-driver_actions").first.bounding_box()
+    heading = page.get_by_role("heading", name="Lebanon gasoline 95", exact=True).bounding_box()
+    assert heading and shortcuts and shortcuts["x"] > heading["x"]
+
+    for width in (1440, 375):
+        page.set_viewport_size({"width": width, "height": 900})
+        tiles = [
+            page.get_by_role(role, name=name, exact=True).bounding_box()
+            for role, name in (
+                ("button", "Fuel outlook"), ("button", "Source evidence"),
+                ("button", "Validation details"), ("link", "Alert center"),
+            )
+        ]
+        assert all(tiles), tiles
+        one, two, three, four = tiles
+        assert abs(one["y"] - two["y"]) < 2 and abs(three["y"] - four["y"]) < 2, tiles
+        assert abs(one["x"] - three["x"]) < 2 and abs(two["x"] - four["x"]) < 2, tiles
+        assert two["x"] > one["x"] and three["y"] > one["y"], tiles
+    page.set_viewport_size({"width": 1440, "height": 900})
+
+
 def exercise(page, url):
     """Use the same rendered controls a visitor uses. This run never requests refresh."""
     def open_view(slug):
@@ -136,6 +168,25 @@ def exercise(page, url):
     assert packet.value.suggested_filename == "fuel-forecast-review-day_7.json"
 
     open_view("driver")
+    page.locator(".st-key-driver_chart .js-plotly-plot").wait_for()
+    check_overview_layout(page)
+    for basis in ("FOB", "CIF"):
+        widget = page.locator(f'.st-key-driver_mediterranean iframe[title="CommodityScope {basis} assessment"]')
+        expect(widget).to_be_visible()
+    page.get_by_role("button", name="Fuel outlook", exact=True).click()
+    expect(page.get_by_role("button", name="Copy fuel outlook", exact=True)).to_be_visible()
+    page.keyboard.press("Escape")
+    page.get_by_role("button", name="Source evidence", exact=True).click()
+    expect(page.get_by_text("Older quotes are evidence history", exact=False)).to_be_visible()
+    page.keyboard.press("Escape")
+    budget = page.get_by_text("USD budget", exact=True)
+    if budget.is_visible():
+        budget.click()
+        amount = page.get_by_role("spinbutton", name="Budget · USD")
+        if amount.is_visible():
+            amount.fill("50")
+            page.get_by_role("button", name="Calculate", exact=True).click()
+            expect(page.get_by_text("$50.00 at the current recorded price", exact=True)).to_be_visible()
     page.get_by_role("button", name="Price trajectory", exact=True).focus()
     page.keyboard.press("Enter")
     page.get_by_text("Forecast horizon", exact=True).wait_for()
