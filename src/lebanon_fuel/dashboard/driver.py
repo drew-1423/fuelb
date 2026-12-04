@@ -100,7 +100,7 @@ def change_metric(forecast):
 
 def price_panels(current, reason, prices, forecast, *, forecasting_enabled):
     with st.container(key='driver_prices'):
-        recorded, estimate = st.columns([1, 1])
+        recorded, estimate = st.columns([1.35, 1])
         with recorded, st.container(key='recorded_quote'):
             st.metric('Current recorded price', f'{current["price_lbp_20l"]:,.0f} LBP' if current else 'Needs verification')
             if current:
@@ -154,6 +154,8 @@ def price_panels(current, reason, prices, forecast, *, forecasting_enabled):
                 with st.container(key='forecast_schedule'):
                     label = 'Validated estimate' if tier == 1 else 'Research estimate'
                     st.caption(f'{label} · {view["schedule"]}')
+                    if tier != 1:
+                        st.caption('Production approval pending.')
                 if not any(ux.released_bounds(forecast, level) for level in (80, 90)):
                     with st.container(key='forecast_range'):
                         st.caption("Validated prediction range pending.")
@@ -162,8 +164,6 @@ def price_panels(current, reason, prices, forecast, *, forecasting_enabled):
                                    f"{progress['tests']}/{progress['minimum_tests']} chronological range tests.")
                 with st.container(key='forecast_details'):
                     st.caption("Issued · " + data.beirut_time(forecast.get("created_at") or forecast.get("origin")))
-                    if spec.get('schedule_estimated'):
-                        st.caption('Projected date · Announcement time unconfirmed')
                     base_date = spec.get('base_source_date')
                     date_note = f' on {base_date}' if base_date and (current is None or current['source_date'] != base_date) else ''
                     sign = '−' if change < 0 else '+' if change > 0 else ''
@@ -203,9 +203,29 @@ def fill_up(forecast):
 
 
 def mediterranean_assessments():
-    with st.container(border=True):
-        st.subheader('Mediterranean gasoline assessments')
-        st.caption('Public CommodityScope prices in USD per metric tonne. Private API collection is verified separately.')
+    st.subheader('Mediterranean gasoline')
+    st.markdown(
+        'Lebanon imports refined gasoline. Mediterranean cargo assessments help explain what buyers '
+        'in the region may pay. FOB reflects the price at loading. CIF includes cost, insurance and freight '
+        'to the destination port.'
+    )
+    st.caption(
+        'CommodityScope publishes FOB and CIF reference pages. FuelB collects licensed assessments privately '
+        'for research. The dashboard’s current estimate uses the active Hybrid model with public market proxies.'
+    )
+    st.markdown(
+        '[FOB assessment and publication date](https://commodityscope.com/markets/gasoline-10ppm-mediterranean-fob) · '
+        '[CIF assessment and publication date](https://commodityscope.com/markets/gasoline-10ppm-mediterranean-cif)'
+    )
+    public_widgets = st.expander('Public CommodityScope assessments', on_change='rerun', key='public_med_widgets')
+    if public_widgets.open:
+        with public_widgets:
+            _public_assessment_widgets()
+
+
+def _public_assessment_widgets():
+    with st.container(key='assessment_widgets'):
+        st.caption('Public provider embeds · USD per metric tonne. See the source pages if an embed is unavailable.')
         fob, cif = st.columns(2)
         for column, basis, code in (
             (fob, 'FOB', 'CS-MED-MOG10'),
@@ -231,39 +251,45 @@ def mediterranean_assessments():
                     f'srcdoc="{escape(widget, quote=True)}"></iframe>',
                     unsafe_allow_html=True,
                 )
-        st.markdown(
-            'Source pages · '
-            '[FOB](https://commodityscope.com/markets/gasoline-10ppm-mediterranean-fob) · '
-            '[CIF](https://commodityscope.com/markets/gasoline-10ppm-mediterranean-cif)'
-        )
 
 
 def overview(root, snap, settings, row, refresh_controls, open_workspace, price_history):
     current, reason = ux.current_price(snap['prices'], maximum_age_days=settings['collection']['stale_after_days'])
     health = build(root, snap, row)
     with st.container(key='driver_header'):
-        heading, actions = st.columns([2.25, 1], vertical_alignment='center')
+        heading, actions = st.columns([2.4, 1], vertical_alignment='center')
         with heading:
             st.title('Lebanon gasoline 95')
-            st.caption('Prices in LBP per 20 L · Beirut time')
+            st.caption('Pump price in LBP per 20 L')
         with actions:
             refresh_controls(snap, row)
             st.caption('Last successful capture · ' + data.beirut_time(snap.get('latest_capture')))
+    price_panels(current, reason, snap['prices'], row,
+                 forecasting_enabled=settings.get('forecasting', {}).get('enabled') is True)
+    with st.container(key='driver_context'):
+        if row is None:
+            st.markdown('**Planning a fill-up?** Check the price posted at your station.')
+        else:
+            change = float(row['predicted_change'])
+            if abs(change) > 3000:
+                direction = 'lower' if change < 0 else 'higher'
+                st.markdown(f'**Planning a fill-up?** The estimate points to a {direction} price after the next update. '
+                            'Use the calculator to see the difference for your tank.')
+            else:
+                st.markdown('**Planning a fill-up?** The estimate points to little change at the next update.')
         with st.container(key='driver_actions'):
             st.button('Price trajectory', on_click=open_workspace, args=('trajectory',), key='overview_trajectory', type='primary')
             st.button('Predicted vs actual', on_click=open_workspace, args=('performance', 'actual'), key='overview_comparison')
-    price_panels(current, reason, snap['prices'], row,
-                 forecasting_enabled=settings.get('forecasting', {}).get('enabled') is True)
-    st.caption(f'Approximate USD conversion uses {data.DISPLAY_FX:,.0f} LBP per USD.')
     with st.container(key='driver_workspace'):
-        chart, utility = st.columns([2.2, 1])
+        utility, chart = st.columns([1, 2.1])
+        with utility, st.container(key='driver_utility'):
+            fill_up(row)
         with chart, st.container(key='driver_chart'):
             st.subheader('Observed prices and next estimate')
             price_history()
-        with utility, st.container(key='driver_utility'):
-            fill_up(row)
-            health_strip(health, row)
-    mediterranean_assessments()
+    st.caption(f'Approximate USD conversion uses {data.DISPLAY_FX:,.0f} LBP per USD.')
+    health_strip(health, row)
+    st.link_button('Mediterranean gasoline and global markets', '?view=markets')
     with st.expander('Validation details'):
         if row is not None:
             status = ux.freshness(row, settings)

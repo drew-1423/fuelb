@@ -3,7 +3,7 @@ from datetime import date, datetime, timezone
 from decimal import Decimal, DecimalException
 from pathlib import Path
 from html import escape
-from base64 import b64encode
+from functools import lru_cache
 import json
 from hmac import compare_digest
 import logging
@@ -145,7 +145,7 @@ def table_file(path):
 def show_chart(fig, *, controls=True):
     st.plotly_chart(
         fig, width="stretch", theme=None,
-        config={"displaylogo": False, "scrollZoom": True, "doubleClick": "reset",
+        config={"displaylogo": False, "scrollZoom": controls, "doubleClick": "reset",
                 "displayModeBar": True,
                 "modeBarButtonsToRemove": ["select2d", "lasso2d", "autoScale2d"]},
     )
@@ -481,13 +481,18 @@ def price_view(snap):
         if not rows.empty:
             replay = rows[rows.family.eq("G_hybrid")]
             st.caption("Saved research predictions use previously examined periods. Candidate intervals have unresolved calibration failures.")
-    trajectory=[active(h) for h in data.EXPECTED_HORIZONS]
-    trajectory=pd.concat([r for r in trajectory if not r.empty],ignore_index=True) if any(not r.empty for r in trajectory) else pd.DataFrame()
-    show_chart(charts.history_chart(snap['prices'], replay, trajectory, compact=True), controls=False)
+    show_all = st.checkbox('Show all forecast horizons on chart', key='trajectory_all')
+    chart_forecasts = st.session_state._active_forecasts if show_all else production
+    st.caption('Solid step line: observed prices. Outlined markers: forecast targets.')
+    show_chart(charts.history_chart(snap['prices'], replay, chart_forecasts, compact=True), controls=False)
     with st.expander('How to read this chart'):
         st.write('Dots mark dated price records. The step line carries the last observed price between reports. '
                  'Timing is indicative where official effective dates are undocumented. Diamonds and squares are forecast targets.')
-        st.caption('Released 80% and 90% prediction bands apply at forecast targets. Pinch or scroll to zoom, drag to pan, or use Reset axes.')
+        st.caption('Prediction ranges appear where released for the selected estimate. Use the toolbar to zoom or reset the axes.')
+        st.dataframe(pd.DataFrame(snap['prices']).reindex(
+            columns=['source_date', 'price_lbp_20l', 'verification_status']
+        ).tail(90).rename(columns={'source_date': 'Date', 'price_lbp_20l': 'LBP / 20 L',
+                                   'verification_status': 'Source status'}), hide_index=True)
     if production.empty:
         with st.expander('Why the estimate is unavailable'):
             unavailable_forecast()
@@ -515,14 +520,17 @@ def price_view(snap):
 
 def markets_view(snap):
     title("Global energy markets", "International crude oil, wholesale gasoline, and currency benchmarks that drive Lebanon's pump price")
-    st.caption("Mediterranean benchmark trial · awaiting licensed daily CIF Med AAWZB00 data with publication timestamps.")
-    st.link_button("View benchmark access options",
-                   "https://www.spglobal.com/energy/en/products-solutions/fuels-refined-products/fuels-refining-market-data")
-    st.markdown(
-        '<div class="plain-guide"><strong>Why global markets matter:</strong> Lebanon imports all of its refined gasoline in US dollars. '
-        'When international crude oil (Brent) or wholesale gasoline rises overseas, Lebanon\'s official 20-liter pump price typically follows within 1–2 decisions.</div>',
-        unsafe_allow_html=True,
-    )
+    st.subheader("Wholesale gasoline and crude oil")
+    st.caption("Compare market moves on common observation dates. International price movements are one input into the local pump price.")
+    period = st.segmented_control("Comparison window", [30, 90, 365], default=90, 
+                                  format_func=lambda days: f"{days} days", key="market_compare_window")
+    comparison = charts.market_comparison(snap["histories"], period or 90)
+    if comparison is not None:
+        show_chart(comparison, controls=False)
+        st.caption("Both series start at 100 on the first shared date. The chart shows relative moves, before freight, exchange rates, taxes and local charges.")
+    else:
+        st.info("Two shared observation dates are needed for a market comparison. Individual instrument history is available below.")
+    st.subheader("Quotes and source dates")
     rows = []
     for sid, spec in SERIES.items():
         history = snap["histories"][sid]
@@ -542,6 +550,10 @@ def markets_view(snap):
                           & snap["runs"].status.ne("success")]
     if not failed.empty:
         st.warning("Latest collection incomplete · " + ", ".join(failed.source_id.str.replace("market_", "").str.upper()))
+    st.subheader("From wholesale to pump")
+    st.caption("The local 20 L price reflects imported product costs, the conversion to LBP and domestic charges. "
+               "Use the forecast attribution to see the contribution estimated by the model.")
+    st.link_button("Open forecast attribution", "?view=trajectory")
     spread = snap["market"]["nyh_gasoline_minus_brent"]
     a, b = st.columns(2)
     a.metric(
@@ -576,7 +588,12 @@ def markets_view(snap):
                                     line=dict(color=charts.SECTION, width=1)), name=SERIES[sid].title,
                         hovertemplate="%{x}<br>%{y:,.3f}<extra></extra>")
         show_chart(charts.style(fig, SERIES[sid].normalized_unit, 325))
-    with st.expander("Unavailable benchmarks and rates", expanded=True):
+    driver.mediterranean_assessments()
+    st.link_button("Open market briefing", "?view=briefing")
+    st.link_button("Open pricing decision timeline", "?view=timeline")
+    with st.expander("Unavailable benchmarks and rates"):
+        st.link_button("View benchmark access options",
+                       "https://www.spglobal.com/energy/en/products-solutions/fuels-refined-products/fuels-refining-market-data")
         for label, key in [("Platts FOB Mediterranean 95", "platts_AAWZA00"),
                            ("Platts CIF Mediterranean 95", "platts_AAWZB00"),
                            ("Mediterranean freight", "med_clean_freight"),
@@ -969,10 +986,14 @@ def backtest_view():
                            FAMILIES, REGIMES, show_chart, only_family="G_hybrid")
 
 
+@lru_cache(maxsize=1)
+def terminal_styles():
+    return Path(__file__).with_name("terminal.css").read_text(encoding="utf-8")
+
+
 def main():
-    st.set_page_config(page_title="Lebanon Energy Terminal", layout="wide", initial_sidebar_state="auto")
-    stylesheet = Path(__file__).with_name("terminal.css").read_text(encoding="utf-8")
-    st.markdown(f"<style>{stylesheet}</style>", unsafe_allow_html=True)
+    st.set_page_config(page_title="FuelB | Lebanon Gasoline 95", layout="wide", initial_sidebar_state="auto")
+    st.html(f"<style>{terminal_styles()}</style>")
     try:
         st.session_state._settings = data.config(ROOT)
         storage = served.select_snapshot(ROOT)
@@ -1005,18 +1026,8 @@ def main():
         if view == 'Model performance' and st.query_params.get('detail') == 'actual':
             st.session_state['quant_detail'] = 'Predicted vs actual'
     with st.sidebar:
-        illustration = Path(__file__).with_name("station-illustration.webp")
-        encoded_image = b64encode(illustration.read_bytes()).decode("ascii")
-        st.html(
-            '<div class="terminal-brand">'
-            '<div class="terminal-brand-copy">'
-            '<strong>Lebanon<br>Energy</strong>'
-            '<span>Fuel terminal</span>'
-            '</div>'
-            f'<img src="data:image/webp;base64,{encoded_image}" width="480" height="480" '
-            'alt="Illustration of a boy at a Lebanese gas station">'
-            '</div>'
-        )
+        st.html('<div class="terminal-brand"><div class="terminal-brand-copy">'
+                '<strong>FuelB</strong><span>Lebanon gasoline 95</span></div></div>')
         perspective = st.radio("Perspective", list(PERSPECTIVES), format_func=lambda name: name.split(' ', 1)[1],
                                key="perspective", on_change=_perspective_changed)
         choices = PERSPECTIVES[perspective]
@@ -1062,6 +1073,7 @@ def main():
     elif view == "Forecast review":
         review.render(ROOT, st.session_state._ledger_path)
     elif view == "Model performance":
+        st.caption('Performance and backtesting use previously examined periods. Predicted vs actual tracks the outcomes of saved live estimates.')
         section = st.radio('Research view', ['Performance', 'Predicted vs actual', 'Backtesting'], horizontal=True, key='quant_detail')
         if section == 'Performance':
             model_view()

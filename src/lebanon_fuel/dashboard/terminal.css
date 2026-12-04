@@ -1,22 +1,22 @@
 :root {
   color-scheme: light;
-  --canvas: #f3f5f3;
+  --canvas: #f4f6f6;
   --surface: #fff;
-  --sidebar-surface: #f9fbf9;
-  --surface-raised: #edf4ee;
-  --text: #18251e;
-  --muted: #53645b;
-  --forest: #123f2e;
-  --accent: #20734f;
-  --accent-hover: #16583a;
-  --border: #cddbd1;
-  --border-hover: #819e8b;
-  --focus: #287549;
+  --sidebar-surface: #eef2f2;
+  --surface-raised: #eaf1f0;
+  --text: #202a2f;
+  --muted: #4f5c61;
+  --forest: #173637;
+  --accent: #21665c;
+  --accent-hover: #174a43;
+  --border: #cdd8da;
+  --border-hover: #789395;
+  --focus: #21665c;
   --warning: #79510e;
   --warning-surface: #fbf0d8;
   --error: #972d32;
   --error-surface: #fbecef;
-  --radius: 16px;
+  --radius: 12px;
   --space-1: .375rem;
   --space-2: .625rem;
   --space-3: .875rem;
@@ -29,13 +29,13 @@
 }
 
 .stApp { background: var(--canvas); color: var(--text); }
-::selection { color: var(--forest); background: #c8e3d0; }
+::selection { color: var(--forest); background: #d4e9e5; }
 .stApp a:not([role="button"]) { text-underline-offset: .17em; }
 [data-testid="stHeader"] { background: var(--canvas); }
 [data-testid="stDeployButton"], [data-testid="stAppDeployButton"] { display: none; }
 .block-container {
   max-width: 1370px;
-  padding: 3.875rem var(--content-gutter) 4rem;
+  padding: 3.375rem var(--content-gutter) 4rem;
 }
 [data-testid="stMain"] [data-testid="stVerticalBlock"] { gap: var(--space-4); }
 [data-testid="stHorizontalBlock"] { gap: var(--space-4); }
@@ -55,40 +55,25 @@
 [data-testid="stSidebar"] { background: var(--sidebar-surface); border-right: 1px solid var(--border); }
 [data-testid="stSidebar"] [data-testid="stVerticalBlock"] { gap: var(--space-4); }
 .terminal-brand {
-  display: grid;
-  grid-template-columns: max-content minmax(0, 1fr);
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-1) 0 var(--space-3);
+  padding: var(--space-3) 0 var(--space-4);
   border-bottom: 1px solid var(--border);
-  isolation: isolate;
-  background: radial-gradient(ellipse 30% 44% at 70% 56%, #e5f0e8, transparent), var(--sidebar-surface);
 }
 .terminal-brand-copy strong {
   display: block;
   color: var(--forest);
-  font: 750 1.4rem/1.03 var(--sans);
-  letter-spacing: -.045em;
+  font: 790 1.75rem/1 var(--sans);
+  letter-spacing: -.035em;
 }
 .terminal-brand-copy span {
   display: block;
   margin-top: .45rem;
   color: var(--muted);
-  font-size: .75rem;
-}
-.terminal-brand img {
-  display: block;
-  width: min(100%, 9.25rem);
-  height: auto;
-  justify-self: end;
-  mix-blend-mode: multiply;
-  /* Fade the off-white corners into the surrounding sidebar. */
-  mask-image: radial-gradient(ellipse 74% 74% at center, #000 84%, transparent);
+  font-size: .8125rem;
 }
 
 [data-testid="stMain"] :is(h1, h2, h3) { color: var(--text); font-family: var(--sans); overflow-wrap: anywhere; }
 [data-testid="stMain"] h1 {
-  font-size: clamp(1.85rem, 3vw, 2.5rem);
+  font-size: 2.0625rem;
   font-weight: 720;
   line-height: 1.13;
   letter-spacing: -.035em;
@@ -269,13 +254,13 @@ button:is([data-testid="stBaseButton-primary"], [data-testid="stBaseButton-prima
 :is(.st-key-recorded_quote, .st-key-forecast_quote) { height: 100%; }
 .st-key-recorded_quote {
   --text: #fff;
-  --muted: #dceee3;
-  --accent: #bfead0;
-  --focus: #c5f7d8;
-  background: linear-gradient(140deg, var(--forest), #19563b);
+  --muted: #dcecea;
+  --accent: #c1e9df;
+  --focus: #d0f5ee;
+  background: var(--forest);
   border-color: var(--forest);
 }
-.st-key-recorded_quote [data-testid="stMetricLabel"] p { color: #e3f2e7; }
+.st-key-recorded_quote [data-testid="stMetricLabel"] p { color: #e3f0ee; }
 :is(.st-key-recorded_quote, .st-key-forecast_quote) [data-testid="stMetric"] { background: transparent; border: 0; padding: 0; }
 .st-key-driver_prices [data-testid="stMetricValue"] > div {
   font-size: clamp(1.75rem, 3.2vw, 2.8rem);
@@ -509,3 +494,45 @@ button:is([data-testid="stBaseButton-primary"], [data-testid="stBaseButton-prima
 .fuel-review-rating .fuel-review-stars { margin: 0; }
 
 .fuel-review-rating small { color: var(--muted); }
+
+/* The price summary and market workspaces share a quiet surface and a single accent. */
+.st-key-driver_context {
+  padding: var(--space-3) 0;
+  border-block: 1px solid var(--border);
+}
+.st-key-forecast_quote {
+  border-color: var(--border-hover);
+}
+.st-key-forecast_quote [data-testid="stMetricValue"] > div {
+  font-size: clamp(1.55rem, 2.6vw, 2.35rem);
+}
+.st-key-driver_prices .st-key-recorded_quote [data-testid="stMetricValue"] > div {
+  font-size: clamp(2rem, 4vw, 3.35rem);
+}
+.st-key-driver_prices [data-testid="stMetricValue"] > div {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.trust-strip {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+}
+.trust-item {
+  padding-block: .375rem;
+}
+.stApp :is([data-testid="stMetricValue"], [data-testid="stMetricDelta"], td) {
+  font-variant-numeric: tabular-nums;
+}
+[data-testid="stSidebar"] label {
+  min-height: 44px;
+}
+@media (max-width: 640px) {
+  [data-testid="stMain"] h1 { font-size: 1.6875rem; }
+  .st-key-driver_header { margin-block: 0; }
+  .st-key-driver_prices :is(.st-key-recorded_quote, .st-key-forecast_quote)[data-testid="stVerticalBlock"],
+  .st-key-driver_prices :is(.st-key-recorded_quote, .st-key-forecast_quote) > [data-testid="stVerticalBlock"] {
+    gap: var(--space-2);
+  }
+  .st-key-driver_prices .st-key-recorded_quote [data-testid="stMetricValue"] > div {
+    font-size: 2.0625rem;
+  }
+}
