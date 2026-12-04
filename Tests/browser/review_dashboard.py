@@ -182,7 +182,25 @@ def exercise(page, url):
     open_view("forecast-review")
     review = page.locator(".st-key-forecast_review_horizon [role=combobox]")
     review.click()
+    root = page.locator("[data-test-script-state]")
+    expect(root).to_have_attribute("data-test-script-state", "notRunning")
+    root.evaluate("""app => {
+        window.reviewRerunFinished = false;
+        const watcher = new MutationObserver(changes => {
+            if (changes.some(change => change.oldValue === "running") &&
+                app.getAttribute("data-test-script-state") === "notRunning") {
+                watcher.disconnect();
+                window.reviewRerunFinished = true;
+            }
+        });
+        watcher.observe(app, {
+            attributes: true,
+            attributeOldValue: true,
+            attributeFilter: ["data-test-script-state"],
+        });
+    }""")
     page.get_by_role("option", name="7 days", exact=True).click()
+    page.wait_for_function("() => window.reviewRerunFinished")
     page.get_by_text("Export for model review", exact=True).click()
     download = page.get_by_role("button", name="Download research packet")
     expect(download).to_be_enabled()
