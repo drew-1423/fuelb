@@ -1,0 +1,56 @@
+name: FuelB browser review
+on:
+  push:
+    branches: [codex/fuelb-dashboard-audit]
+  pull_request:
+    paths:
+      - 'src/lebanon_fuel/dashboard/**'
+      - 'Tests/browser/**'
+      - '.streamlit/config.toml'
+permissions:
+  contents: read
+concurrency:
+  group: fuelb-browser-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install browser review tools
+        run: |
+          pip install 'playwright==1.55.0'
+          python -m playwright install --with-deps chromium
+          mkdir -p /tmp/fuelb-review
+          curl -fsSL https://unpkg.com/axe-core@4.10.3/axe.min.js -o /tmp/fuelb-review/axe.min.js
+      - name: Start candidate
+        if: github.event_name == 'pull_request'
+        env:
+          PYTHONPATH: src
+          LEBANON_FUEL_LOCAL_STORAGE: '1'
+        run: |
+          pip install -r requirements.txt
+          python -m lebanon_fuel.automation.publication hydrate
+          python -m streamlit run streamlit_app.py --server.headless true --server.port 8501 > /tmp/fuelb-streamlit.log 2>&1 &
+          for attempt in {1..45}; do
+            if curl -fsS http://127.0.0.1:8501/_stcore/health; then exit 0; fi
+            sleep 2
+          done
+          cat /tmp/fuelb-streamlit.log
+          exit 1
+      - name: Review deployed app
+        run: python Tests/browser/review_dashboard.py https://fuelb95.streamlit.app before
+      - name: Review candidate
+        if: github.event_name == 'pull_request'
+        run: python Tests/browser/review_dashboard.py http://127.0.0.1:8501 after
+      - name: Upload review evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fuelb-browser-review-${{ github.run_id }}
+          retention-days: 3
+          path: /tmp/fuelb-review/evidence
