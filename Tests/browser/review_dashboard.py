@@ -111,6 +111,30 @@ def exercise(page, url):
         page.goto(f"{url}/?view={slug}", timeout=45_000)
         page.locator('[data-testid="stMain"] h1').first.wait_for(timeout=45_000)
 
+    open_view("driver")
+    page.locator(".st-key-driver_chart .js-plotly-plot").wait_for()
+    check_overview_layout(page)
+    for basis in ("FOB", "CIF"):
+        widget = page.locator(f'.st-key-driver_mediterranean iframe[title="CommodityScope {basis} assessment"]')
+        expect(widget).to_be_visible()
+    page.get_by_role("button", name="Fuel outlook", exact=True).click()
+    expect(page.get_by_role("button", name="Copy fuel outlook", exact=True)).to_be_visible()
+    page.keyboard.press("Escape")
+    page.get_by_role("button", name="Source evidence", exact=True).click()
+    expect(page.get_by_text("Older quotes are evidence history", exact=False)).to_be_visible()
+    page.keyboard.press("Escape")
+    budget = page.get_by_text("USD budget", exact=True)
+    if budget.is_visible():
+        budget.click()
+        amount = page.get_by_role("spinbutton", name="Budget · USD")
+        if amount.is_visible():
+            amount.fill("50")
+            page.get_by_role("button", name="Calculate", exact=True).click()
+            expect(page.get_by_text("$50.00 at the current recorded price", exact=True)).to_be_visible()
+    page.get_by_role("button", name="Price trajectory", exact=True).focus()
+    page.keyboard.press("Enter")
+    page.get_by_text("Forecast horizon", exact=True).wait_for()
+
     open_view("trajectory")
     horizon = page.locator(".st-key-price_horizon [role=combobox]")
     horizon.click()
@@ -163,33 +187,13 @@ def exercise(page, url):
     review.click()
     page.get_by_role("option", name="7 days", exact=True).click()
     page.get_by_text("Export for model review", exact=True).click()
+    download = page.get_by_role("button", name="Download research packet")
+    expect(download).to_be_enabled()
+    download.focus()
     with page.expect_download() as packet:
-        page.get_by_role("button", name="Download research packet").click()
+        page.keyboard.press("Enter")
     assert packet.value.suggested_filename == "fuel-forecast-review-day_7.json"
 
-    open_view("driver")
-    page.locator(".st-key-driver_chart .js-plotly-plot").wait_for()
-    check_overview_layout(page)
-    for basis in ("FOB", "CIF"):
-        widget = page.locator(f'.st-key-driver_mediterranean iframe[title="CommodityScope {basis} assessment"]')
-        expect(widget).to_be_visible()
-    page.get_by_role("button", name="Fuel outlook", exact=True).click()
-    expect(page.get_by_role("button", name="Copy fuel outlook", exact=True)).to_be_visible()
-    page.keyboard.press("Escape")
-    page.get_by_role("button", name="Source evidence", exact=True).click()
-    expect(page.get_by_text("Older quotes are evidence history", exact=False)).to_be_visible()
-    page.keyboard.press("Escape")
-    budget = page.get_by_text("USD budget", exact=True)
-    if budget.is_visible():
-        budget.click()
-        amount = page.get_by_role("spinbutton", name="Budget · USD")
-        if amount.is_visible():
-            amount.fill("50")
-            page.get_by_role("button", name="Calculate", exact=True).click()
-            expect(page.get_by_text("$50.00 at the current recorded price", exact=True)).to_be_visible()
-    page.get_by_role("button", name="Price trajectory", exact=True).focus()
-    page.keyboard.press("Enter")
-    page.get_by_text("Forecast horizon", exact=True).wait_for()
 
 
 def main():
