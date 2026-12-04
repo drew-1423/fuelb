@@ -221,7 +221,7 @@ def fill_up(forecast, *, current_price=None):
         elif current_price is not None:
             cost = current_price * liters / 20
             st.markdown(f'<p class="fill-up-total">${cost / data.DISPLAY_FX:,.2f}</p>', unsafe_allow_html=True)
-            st.caption(f'{cost:,.0f} LBP for {liters} L at the current recorded price')
+            st.caption(f'For {liters} L at the current recorded price · {cost:,.0f} LBP')
 
         if forecast is None:
             st.caption('Next-price comparison is awaiting an eligible forecast.')
