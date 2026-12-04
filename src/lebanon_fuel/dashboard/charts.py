@@ -253,7 +253,13 @@ def market_comparison(histories, days):
             hovertemplate="%{y:.1f} index · %{customdata:,.2f} USD/bbl",
         )
     fig.add_hline(y=100, line_width=1, line_color=HAIRLINE)
-    return style(fig, "Index", 330)
+    style(fig, "Index (start = 100)", 350)
+    fig.update_layout(
+        legend=dict(orientation="h", y=-.18, x=0, yanchor="top"),
+        margin=dict(l=16, r=32, t=40, b=80),
+    )
+    fig.update_xaxes(nticks=6)
+    return fig
 
 
 def paired_chart(rows):

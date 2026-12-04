@@ -228,8 +228,8 @@ button:is([data-testid="stBaseButton-primary"], [data-testid="stBaseButton-prima
 
 /* Quote panels and utility rail */
 .st-key-driver_header { margin-block: var(--space-1) var(--space-2); }
-.st-key-driver_header :is([data-testid="stColumn"] [data-testid="stVerticalBlock"],
-    .st-key-driver_actions[data-testid="stVerticalBlock"]) { gap: var(--space-2); }
+.st-key-driver_header[data-testid="stVerticalBlock"],
+.st-key-driver_header > [data-testid="stVerticalBlock"] { gap: .25rem; }
 .st-key-driver_header [data-testid="stSubheader"], .st-key-driver_header h1 { margin-bottom: 0; }
 .st-key-driver_actions > [data-testid="stVerticalBlock"],
 .st-key-driver_actions[data-testid="stVerticalBlock"] {
@@ -275,7 +275,7 @@ button:is([data-testid="stBaseButton-primary"], [data-testid="stBaseButton-prima
 .st-key-driver_workspace { margin-block-start: var(--space-2); }
 .st-key-driver_prices :is(.st-key-recorded_quote, .st-key-forecast_quote)[data-testid="stVerticalBlock"],
 .st-key-driver_prices :is(.st-key-recorded_quote, .st-key-forecast_quote) > [data-testid="stVerticalBlock"] {
-  gap: var(--space-4);
+  gap: var(--space-2);
 }
 .st-key-driver_prices [data-testid="stMetric"] { gap: var(--space-1); }
 .st-key-driver_prices [data-testid="stMetricLabel"] p { font-size: .9375rem; font-weight: 600; }
@@ -530,9 +530,18 @@ button:is([data-testid="stBaseButton-primary"], [data-testid="stBaseButton-prima
   .st-key-driver_header { margin-block: 0; }
   .st-key-driver_prices :is(.st-key-recorded_quote, .st-key-forecast_quote)[data-testid="stVerticalBlock"],
   .st-key-driver_prices :is(.st-key-recorded_quote, .st-key-forecast_quote) > [data-testid="stVerticalBlock"] {
-    gap: var(--space-2);
+    gap: .4rem;
+  }
+  .st-key-driver_prices :is(.st-key-recorded_quote, .st-key-forecast_quote) {
+    padding: .875rem 1rem;
   }
   .st-key-driver_prices .st-key-recorded_quote [data-testid="stMetricValue"] > div {
     font-size: 2.0625rem;
   }
+}
+[data-testid="stPlotlyChart"] .modebar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  max-width: calc(100% - .5rem);
 }

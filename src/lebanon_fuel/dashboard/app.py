@@ -483,8 +483,8 @@ def price_view(snap):
             st.caption("Saved research predictions use previously examined periods. Candidate intervals have unresolved calibration failures.")
     show_all = st.checkbox('Show all forecast horizons on chart', key='trajectory_all')
     chart_forecasts = st.session_state._active_forecasts if show_all else production
-    st.caption('Solid step line: observed prices. Outlined markers: forecast targets.')
     show_chart(charts.history_chart(snap['prices'], replay, chart_forecasts, compact=True), controls=False)
+    st.caption('Solid step line: observed prices. Outlined markers: forecast targets.')
     with st.expander('How to read this chart'):
         st.write('Dots mark dated price records. The step line carries the last observed price between reports. '
                  'Timing is indicative where official effective dates are undocumented. Diamonds and squares are forecast targets.')
@@ -550,11 +550,13 @@ def markets_view(snap):
     st.dataframe(quotes[quote_columns], hide_index=True, column_config={
         "Last stored": st.column_config.NumberColumn(format="localized"),
     })
-    with st.expander("Capture times and source links"):
-        st.dataframe(quotes, hide_index=True, column_config={
-            "Source": st.column_config.LinkColumn("Source", display_text="Open source"),
-            "Last stored": st.column_config.NumberColumn(format="localized"),
-        })
+    source_details = st.expander("Capture times and source links", on_change="rerun", key="market_source_details")
+    if source_details.open:
+        with source_details:
+            st.dataframe(quotes, hide_index=True, column_config={
+                "Source": st.column_config.LinkColumn("Source", display_text="Open source"),
+                "Last stored": st.column_config.NumberColumn(format="localized"),
+            })
     st.caption("Seven-day change uses the latest eligible price at or before the reference date. The source table also includes changes between consecutive closes.")
     failed = snap["runs"][snap["runs"].source_id.isin({"market_eia", "market_ec", "market_fed", "market_cboe", "market_fred_ovx"})
                           & snap["runs"].status.ne("success")]
@@ -729,7 +731,6 @@ def volatility_view(snap):
 
 
 def model_view():
-    title("Model performance", "Compare saved estimates with recorded Lebanon gasoline 95 prices.")
     st.subheader('Prospective evidence')
     st.caption('Forecasts are saved before the result. Official and supplier outcomes are tracked separately.')
     decisions.performance(ROOT, st.session_state._ledger_path)
@@ -982,8 +983,12 @@ def quality_view(snap):
                 st.dataframe(result.tail(200), hide_index=True)
 
 
-def backtest_view():
-    title("Backtesting", "Historical forecasts and observed Lebanon gasoline 95 prices")
+def backtest_view(*, standalone=True):
+    if standalone:
+        title("Backtesting", "Historical forecasts and observed Lebanon gasoline 95 prices")
+    else:
+        st.subheader("Historical backtesting")
+        st.caption("Historical forecasts and observed Lebanon gasoline 95 prices.")
     archive_path = ROOT / "reports/research/expanded_coverage/dashboard_predictions.csv"
     archived = archive_path.is_file()
     dataset = st.radio("Backtest dataset", ["Current validation report", "Expanded archive research"],
@@ -1091,14 +1096,14 @@ def main():
     elif view == "Forecast review":
         review.render(ROOT, st.session_state._ledger_path)
     elif view == "Model performance":
-        st.caption('Performance and backtesting use previously examined periods. Predicted vs actual tracks the outcomes of saved live estimates.')
+        title("Model performance", "Follow live outcomes and compare the Hybrid with historical benchmarks.")
         section = st.radio('Research view', ['Performance', 'Predicted vs actual', 'Backtesting'], horizontal=True, key='quant_detail')
         if section == 'Performance':
             model_view()
         elif section == 'Predicted vs actual':
             decisions.predicted_vs_actual(ROOT, st.session_state._ledger_path)
         else:
-            backtest_view()
+            backtest_view(standalone=False)
     elif view == "Backtesting":
         backtest_view()
 

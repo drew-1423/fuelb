@@ -98,14 +98,18 @@ def change_metric(forecast):
                 delta_color='normal' if change else 'off')
 
 
+def quote_units(price):
+    units = data.currency_values(price)
+    st.caption(f'~${units["usd_20l"]:,.2f} USD / 20 L  ·  {units["lbp_liter"]:,.0f} LBP / L  ·  ~${units["usd_liter"]:,.2f} USD / L')
+
+
 def price_panels(current, reason, prices, forecast, *, forecasting_enabled):
     with st.container(key='driver_prices'):
         recorded, estimate = st.columns([1.35, 1])
         with recorded, st.container(key='recorded_quote'):
             st.metric('Current recorded price', f'{current["price_lbp_20l"]:,.0f} LBP' if current else 'Needs verification')
             if current:
-                with st.container(key='recorded_currency'):
-                    money(current['price_lbp_20l'])
+                quote_units(current['price_lbp_20l'])
                 with st.container(key='recorded_details'):
                     age = current['age_days']
                     observation = f'Observed {current["source_date"]} · {age} {"day" if age == 1 else "days"} old'
@@ -152,13 +156,12 @@ def price_panels(current, reason, prices, forecast, *, forecasting_enabled):
                 base = forecast['base_price']
                 change = forecast['predicted_change']
                 st.metric('Predicted price', f'{price:,.0f} LBP', **change_metric(forecast))
-                with st.container(key='forecast_currency'):
-                    money(price)
                 with st.container(key='forecast_schedule'):
                     label = 'Validated estimate' if tier == 1 else 'Research estimate'
                     st.caption(f'{label} · {view["schedule"]}')
-                    if tier != 1:
-                        st.caption('Production approval pending.')
+                if tier != 1:
+                    st.caption('Production approval pending.')
+                quote_units(price)
                 if not any(ux.released_bounds(forecast, level) for level in (80, 90)):
                     with st.container(key='forecast_range'):
                         st.caption("Validated prediction range pending.")
@@ -257,13 +260,8 @@ def overview(root, snap, settings, row, refresh_controls, open_workspace, price_
     current, reason = ux.current_price(snap['prices'], maximum_age_days=settings['collection']['stale_after_days'])
     health = build(root, snap, row)
     with st.container(key='driver_header'):
-        heading, actions = st.columns([2.4, 1], vertical_alignment='center')
-        with heading:
-            st.title('Lebanon gasoline 95')
-            st.caption('Pump price in LBP per 20 L')
-        with actions:
-            refresh_controls(snap, row)
-            st.caption('Last successful capture · ' + data.beirut_time(snap.get('latest_capture')))
+        st.title('Lebanon gasoline 95')
+        st.caption('Pump price in LBP per 20 L · Last capture ' + data.beirut_time(snap.get('latest_capture')))
     price_panels(current, reason, snap['prices'], row,
                  forecasting_enabled=settings.get('forecasting', {}).get('enabled') is True)
     with st.container(key='driver_context'):
@@ -289,6 +287,7 @@ def overview(root, snap, settings, row, refresh_controls, open_workspace, price_
             price_history()
     st.caption(f'Approximate USD conversion uses {data.DISPLAY_FX:,.0f} LBP per USD.')
     health_strip(health, row)
+    refresh_controls(snap, row)
     st.link_button('Mediterranean gasoline and global markets', '?view=markets')
     with st.expander('Validation details'):
         if row is not None:
