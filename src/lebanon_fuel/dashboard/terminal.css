@@ -230,7 +230,7 @@ button:is([data-testid="stBaseButton-primary"], [data-testid="stBaseButton-prima
 .st-key-driver_header { margin-block: var(--space-1) var(--space-2); }
 .st-key-driver_header[data-testid="stVerticalBlock"],
 .st-key-driver_header > [data-testid="stVerticalBlock"] { gap: .25rem; }
-.st-key-driver_header [data-testid="stSubheader"], .st-key-driver_header h1 { margin-bottom: 0; }
+.st-key-driver_header [data-testid="stSubheader"], .st-key-driver_header h1 { margin-bottom: .3rem; }
 .st-key-driver_actions > [data-testid="stVerticalBlock"],
 .st-key-driver_actions[data-testid="stVerticalBlock"] {
   display: flex;

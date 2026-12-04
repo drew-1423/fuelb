@@ -255,10 +255,10 @@ def market_comparison(histories, days):
     fig.add_hline(y=100, line_width=1, line_color=HAIRLINE)
     style(fig, "Index (start = 100)", 350)
     fig.update_layout(
-        legend=dict(orientation="h", y=-.18, x=0, yanchor="top"),
-        margin=dict(l=16, r=32, t=40, b=80),
+        legend=dict(orientation="h", y=-.22, x=0, yanchor="top"),
+        margin=dict(l=16, r=32, t=40, b=84),
     )
-    fig.update_xaxes(nticks=6)
+    fig.update_xaxes(nticks=5, tickangle=0, tickformat="%d %b", hoverformat="%d %b %Y")
     return fig
 
 

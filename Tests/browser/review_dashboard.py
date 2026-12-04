@@ -19,9 +19,14 @@ AXE = str(ROOT / "axe.min.js")
 def capture(page, url, slug, width, output, *, detail=None):
     start = perf_counter()
     suffix = f"&detail={detail}" if detail else ""
-    page.goto(f"{url.rstrip('/')}/?view={slug}{suffix}", timeout=35_000)
-    heading = "h2" if detail == "actual" and output.name == "before" else "h1"
-    page.locator(f'[data-testid="stMain"] {heading}').first.wait_for(timeout=20_000)
+    request = page.goto(f"{url.rstrip('/')}/?view={slug}{suffix}", timeout=35_000)
+    if output.name == "live":
+        print(f"Live probe HTTP {request.status if request else 'unavailable'}", flush=True)
+    if detail == "actual" and output.name == "before":
+        heading = page.get_by_role("heading", name="Predicted vs actual", exact=True)
+    else:
+        heading = page.locator('[data-testid="stMain"] h1').first
+    heading.wait_for(timeout=20_000)
     page.locator('[data-testid="stStatusWidget"]').wait_for(state="hidden", timeout=10_000)
     ready_ms = round((perf_counter() - start) * 1000)
     page.evaluate("document.fonts.ready")
@@ -116,6 +121,12 @@ def exercise(page, url):
     page.get_by_role("button", name="Calculate scenario", exact=True).click()
     page.get_by_text("Scenario calculation", exact=True).wait_for()
     page.get_by_text("Hypothetical price", exact=False).first.wait_for()
+
+    open_view("forecast-review")
+    review = page.locator(".st-key-forecast_review_horizon [role=combobox]")
+    review.click()
+    page.get_by_role("option", name="7 days", exact=True).click()
+    page.get_by_role("button", name="Download research packet").wait_for()
 
     open_view("driver")
     page.get_by_role("button", name="Price trajectory", exact=True).focus()
