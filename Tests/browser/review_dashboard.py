@@ -126,7 +126,10 @@ def exercise(page, url):
     review = page.locator(".st-key-forecast_review_horizon [role=combobox]")
     review.click()
     page.get_by_role("option", name="7 days", exact=True).click()
-    page.get_by_role("button", name="Download research packet").wait_for()
+    page.get_by_text("Export for model review", exact=True).click()
+    with page.expect_download() as packet:
+        page.get_by_role("button", name="Download research packet").click()
+    assert packet.value.suggested_filename == "fuel-forecast-review-day_7.json"
 
     open_view("driver")
     page.get_by_role("button", name="Price trajectory", exact=True).focus()
