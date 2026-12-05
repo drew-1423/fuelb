@@ -1,6 +1,6 @@
 # Lebanon gasoline 95 analyst report
 
-Generated 2026-12-05T12:47:35.288818+00:00
+Generated 2026-12-05T18:39:21.064233+00:00
 
 ## Executive summary
 
