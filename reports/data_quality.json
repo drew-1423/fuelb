@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-05T06:53:55.228118+00:00",
+  "generated_at": "2026-12-05T12:46:42.034152+00:00",
   "as_of_beirut": "2026-12-05",
   "timezone": "Asia/Beirut",
   "ledger_unique_dates": 1378,
@@ -101,14 +101,14 @@
         "2025-09-30"
       ],
       "duplicate_date_extra_observations": 4,
-      "exact_duplicate_rows_in_captures": 71,
+      "exact_duplicate_rows_in_captures": 72,
       "last_successful_run": {
-        "id": 384,
-        "finished_at": "2026-12-05T06:52:30.492772+00:00",
+        "id": 392,
+        "finished_at": "2026-12-05T12:46:23.342525+00:00",
         "details": {
           "parsed_rows": 1319,
           "new_observations": 0,
-          "capture_id": 1578
+          "capture_id": 1612
         }
       }
     },
@@ -171,8 +171,8 @@
       "duplicate_date_extra_observations": 32,
       "exact_duplicate_rows_in_captures": 0,
       "last_successful_run": {
-        "id": 386,
-        "finished_at": "2026-12-05T06:52:49.449230+00:00",
+        "id": 394,
+        "finished_at": "2026-12-05T12:46:41.440253+00:00",
         "details": {
           "parsed_rows": 11,
           "new_observations": 0,
@@ -255,12 +255,12 @@
       "duplicate_date_extra_observations": 0,
       "exact_duplicate_rows_in_captures": 0,
       "last_successful_run": {
-        "id": 385,
-        "finished_at": "2026-12-05T06:52:39.125411+00:00",
+        "id": 393,
+        "finished_at": "2026-12-05T12:46:31.137711+00:00",
         "details": {
           "parsed_rows": 1,
           "new_observations": 0,
-          "capture_id": 1582
+          "capture_id": 1616
         }
       }
     }
@@ -3385,6 +3385,30 @@
       "finished_at": "2026-12-05T06:53:54.621052+00:00",
       "status": "success",
       "details": "{\"results\": [{\"series\": \"eurusd\", \"parsed_rows\": 7280, \"new_observations\": 0, \"capture_id\": 1607}]}"
+    },
+    {
+      "id": 392,
+      "source_id": "ipt",
+      "started_at": "2026-12-05T12:46:07.182068+00:00",
+      "finished_at": "2026-12-05T12:46:23.342525+00:00",
+      "status": "success",
+      "details": "{\"parsed_rows\": 1319, \"new_observations\": 0, \"capture_id\": 1612}"
+    },
+    {
+      "id": 393,
+      "source_id": "totalenergies",
+      "started_at": "2026-12-05T12:46:23.670659+00:00",
+      "finished_at": "2026-12-05T12:46:31.137711+00:00",
+      "status": "success",
+      "details": "{\"parsed_rows\": 1, \"new_observations\": 0, \"capture_id\": 1616}"
+    },
+    {
+      "id": 394,
+      "source_id": "ministry",
+      "started_at": "2026-12-05T12:46:31.478165+00:00",
+      "finished_at": "2026-12-05T12:46:41.440253+00:00",
+      "status": "success",
+      "details": "{\"parsed_rows\": 11, \"new_observations\": 0, \"pages\": 1}"
     }
   ],
   "readiness": "Adequate for source reconciliation and exploratory target analysis. Not ready for an institutional as-of forecasting backtest: effective/release times, unresolved conflicts, coverage and regimes need review."
