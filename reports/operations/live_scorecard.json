@@ -1558,9 +1558,9 @@
     "version": "2026-live-score-v4",
     "starts_at": "2026-11-30T00:00:00+02:00",
     "counts": {
-      "selected": 4,
+      "selected": 5,
       "missed_entry": 1,
-      "pending": 4
+      "pending": 5
     },
     "comparisons": [],
     "entries": [
@@ -1651,6 +1651,28 @@
           "Z_horizon_scaled_change": 2129250.0,
           "Z_repeat_one_change": 2112000
         }
+      },
+      {
+        "forecast_id": 45815,
+        "issued_at": "2026-12-05T00:56:12.001275+00:00",
+        "expected_date": "2026-12-06",
+        "recorded_date": null,
+        "status": "pending",
+        "reason": "no_match_attempt",
+        "model_version": "part3-34aaede583a9d2fb6290-day_1-G_hybrid-experimental",
+        "snapshot_id": "ec89cd7114f35246d8c8c86b03d077dfe95e17d4977a05e4dec9414db57f470c",
+        "base_price": 2121000.0,
+        "forecast": 2116643.5946632,
+        "actual": null,
+        "evidence": null,
+        "evidence_url": null,
+        "outcome_id": null,
+        "outcome_known_at": null,
+        "baseline_prices": {
+          "A_no_change": 2121000,
+          "Z_horizon_scaled_change": 2117000.0,
+          "Z_repeat_one_change": 2107000
+        }
       }
     ],
     "cohorts": [
@@ -1665,8 +1687,8 @@
           "G_hybrid": {
             "model": "G_hybrid",
             "model_version": "part3-34aaede583a9d2fb6290-day_1-G_hybrid",
-            "attempted": 2,
-            "issued": 2,
+            "attempted": 3,
+            "issued": 3,
             "abstained": 0,
             "coverage": 1.0,
             "abstention_rate": 0.0,
@@ -1683,8 +1705,8 @@
           "A_no_change": {
             "model": "A_no_change",
             "model_version": "last-change-2026-v1",
-            "attempted": 2,
-            "issued": 2,
+            "attempted": 3,
+            "issued": 3,
             "abstained": 0,
             "coverage": 1.0,
             "abstention_rate": 0.0,
@@ -1701,8 +1723,8 @@
           "Z_repeat_one_change": {
             "model": "Z_repeat_one_change",
             "model_version": "last-change-2026-v1",
-            "attempted": 2,
-            "issued": 2,
+            "attempted": 3,
+            "issued": 3,
             "abstained": 0,
             "coverage": 1.0,
             "abstention_rate": 0.0,
@@ -1719,8 +1741,8 @@
           "Z_horizon_scaled_change": {
             "model": "Z_horizon_scaled_change",
             "model_version": "last-change-2026-v1",
-            "attempted": 2,
-            "issued": 2,
+            "attempted": 3,
+            "issued": 3,
             "abstained": 0,
             "coverage": 1.0,
             "abstention_rate": 0.0,
@@ -1881,7 +1903,7 @@
         },
         "anchor_cohort": "provisional_corroborated",
         "first_origin": "2026-12-01T01:03:27.786401+00:00",
-        "last_origin": "2026-12-02T01:30:29.841786+00:00"
+        "last_origin": "2026-12-05T00:56:00.610324+00:00"
       },
       {
         "horizon": "day_1",
@@ -1894,8 +1916,8 @@
           "G_hybrid": {
             "model": "G_hybrid",
             "model_version": "part3-34aaede583a9d2fb6290-day_1-G_hybrid",
-            "attempted": 2,
-            "issued": 2,
+            "attempted": 3,
+            "issued": 3,
             "abstained": 0,
             "coverage": 1.0,
             "abstention_rate": 0.0,
@@ -1912,8 +1934,8 @@
           "A_no_change": {
             "model": "A_no_change",
             "model_version": "last-change-2026-v1",
-            "attempted": 2,
-            "issued": 2,
+            "attempted": 3,
+            "issued": 3,
             "abstained": 0,
             "coverage": 1.0,
             "abstention_rate": 0.0,
@@ -1930,8 +1952,8 @@
           "Z_repeat_one_change": {
             "model": "Z_repeat_one_change",
             "model_version": "last-change-2026-v1",
-            "attempted": 2,
-            "issued": 2,
+            "attempted": 3,
+            "issued": 3,
             "abstained": 0,
             "coverage": 1.0,
             "abstention_rate": 0.0,
@@ -1948,8 +1970,8 @@
           "Z_horizon_scaled_change": {
             "model": "Z_horizon_scaled_change",
             "model_version": "last-change-2026-v1",
-            "attempted": 2,
-            "issued": 2,
+            "attempted": 3,
+            "issued": 3,
             "abstained": 0,
             "coverage": 1.0,
             "abstention_rate": 0.0,
@@ -2110,7 +2132,7 @@
         },
         "anchor_cohort": "provisional_corroborated",
         "first_origin": "2026-12-01T01:03:27.786401+00:00",
-        "last_origin": "2026-12-02T01:30:29.841786+00:00"
+        "last_origin": "2026-12-05T00:56:00.610324+00:00"
       },
       {
         "horizon": "day_1",
@@ -2576,9 +2598,9 @@
     "version": "2026-live-score-v4",
     "starts_at": "2026-11-30T00:00:00+02:00",
     "counts": {
-      "selected": 4,
+      "selected": 5,
       "missed_entry": 1,
-      "pending": 4
+      "pending": 5
     },
     "comparisons": [],
     "entries": [
@@ -2669,6 +2691,28 @@
           "Z_horizon_scaled_change": 2117750.0,
           "Z_repeat_one_change": 2112000
         }
+      },
+      {
+        "forecast_id": 45816,
+        "issued_at": "2026-12-05T00:56:12.001275+00:00",
+        "expected_date": "2026-12-08",
+        "recorded_date": null,
+        "status": "pending",
+        "reason": "no_match_attempt",
+        "model_version": "part3-d0289ebedc304dcc4de7-day_3-G_hybrid-experimental",
+        "snapshot_id": "ec89cd7114f35246d8c8c86b03d077dfe95e17d4977a05e4dec9414db57f470c",
+        "base_price": 2121000.0,
+        "forecast": 2109551.0582737457,
+        "actual": null,
+        "evidence": null,
+        "evidence_url": null,
+        "outcome_id": null,
+        "outcome_known_at": null,
+        "baseline_prices": {
+          "A_no_change": 2121000,
+          "Z_horizon_scaled_change": 2109000.0,
+          "Z_repeat_one_change": 2107000
+        }
       }
     ],
     "cohorts": [
@@ -2683,8 +2727,8 @@
           "G_hybrid": {
             "model": "G_hybrid",
             "model_version": "part3-d0289ebedc304dcc4de7-day_3-G_hybrid",
-            "attempted": 2,
-            "issued": 2,
+            "attempted": 3,
+            "issued": 3,
             "abstained": 0,
             "coverage": 1.0,
             "abstention_rate": 0.0,
@@ -2701,8 +2745,8 @@
           "A_no_change": {
             "model": "A_no_change",
             "model_version": "last-change-2026-v1",
-            "attempted": 2,
-            "issued": 2,
+            "attempted": 3,
+            "issued": 3,
             "abstained": 0,
             "coverage": 1.0,
             "abstention_rate": 0.0,
@@ -2719,8 +2763,8 @@
           "Z_repeat_one_change": {
             "model": "Z_repeat_one_change",
             "model_version": "last-change-2026-v1",
-            "attempted": 2,
-            "issued": 2,
+            "attempted": 3,
+            "issued": 3,
             "abstained": 0,
             "coverage": 1.0,
             "abstention_rate": 0.0,
@@ -2737,8 +2781,8 @@
           "Z_horizon_scaled_change": {
             "model": "Z_horizon_scaled_change",
             "model_version": "last-change-2026-v1",
-            "attempted": 2,
-            "issued": 2,
+            "attempted": 3,
+            "issued": 3,
             "abstained": 0,
             "coverage": 1.0,
             "abstention_rate": 0.0,
@@ -2899,7 +2943,7 @@
         },
         "anchor_cohort": "provisional_corroborated",
         "first_origin": "2026-12-01T01:03:27.786401+00:00",
-        "last_origin": "2026-12-02T01:30:29.841786+00:00"
+        "last_origin": "2026-12-05T00:56:00.610324+00:00"
       },
       {
         "horizon": "day_3",
@@ -2912,8 +2956,8 @@
           "G_hybrid": {
             "model": "G_hybrid",
             "model_version": "part3-d0289ebedc304dcc4de7-day_3-G_hybrid",
-            "attempted": 2,
-            "issued": 2,
+            "attempted": 3,
+            "issued": 3,
             "abstained": 0,
             "coverage": 1.0,
             "abstention_rate": 0.0,
@@ -2930,8 +2974,8 @@
           "A_no_change": {
             "model": "A_no_change",
             "model_version": "last-change-2026-v1",
-            "attempted": 2,
-            "issued": 2,
+            "attempted": 3,
+            "issued": 3,
             "abstained": 0,
             "coverage": 1.0,
             "abstention_rate": 0.0,
@@ -2948,8 +2992,8 @@
           "Z_repeat_one_change": {
             "model": "Z_repeat_one_change",
             "model_version": "last-change-2026-v1",
-            "attempted": 2,
-            "issued": 2,
+            "attempted": 3,
+            "issued": 3,
             "abstained": 0,
             "coverage": 1.0,
             "abstention_rate": 0.0,
@@ -2966,8 +3010,8 @@
           "Z_horizon_scaled_change": {
             "model": "Z_horizon_scaled_change",
             "model_version": "last-change-2026-v1",
-            "attempted": 2,
-            "issued": 2,
+            "attempted": 3,
+            "issued": 3,
             "abstained": 0,
             "coverage": 1.0,
             "abstention_rate": 0.0,
@@ -3128,7 +3172,7 @@
         },
         "anchor_cohort": "provisional_corroborated",
         "first_origin": "2026-12-01T01:03:27.786401+00:00",
-        "last_origin": "2026-12-02T01:30:29.841786+00:00"
+        "last_origin": "2026-12-05T00:56:00.610324+00:00"
       },
       {
         "horizon": "day_3",
@@ -3594,9 +3638,9 @@
     "version": "2026-live-score-v4",
     "starts_at": "2026-11-30T00:00:00+02:00",
     "counts": {
-      "selected": 4,
+      "selected": 5,
       "missed_entry": 1,
-      "pending": 4
+      "pending": 5
     },
     "comparisons": [],
     "entries": [
@@ -3687,6 +3731,28 @@
           "Z_horizon_scaled_change": 2094750.0,
           "Z_repeat_one_change": 2112000
         }
+      },
+      {
+        "forecast_id": 45817,
+        "issued_at": "2026-12-05T00:56:12.001275+00:00",
+        "expected_date": "2026-12-12",
+        "recorded_date": null,
+        "status": "pending",
+        "reason": "no_match_attempt",
+        "model_version": "part3-f0afdf92c8244b3ee4d9-day_7-G_hybrid-experimental",
+        "snapshot_id": "ec89cd7114f35246d8c8c86b03d077dfe95e17d4977a05e4dec9414db57f470c",
+        "base_price": 2121000.0,
+        "forecast": 2096443.8209118457,
+        "actual": null,
+        "evidence": null,
+        "evidence_url": null,
+        "outcome_id": null,
+        "outcome_known_at": null,
+        "baseline_prices": {
+          "A_no_change": 2121000,
+          "Z_horizon_scaled_change": 2093000.0,
+          "Z_repeat_one_change": 2107000
+        }
       }
     ],
     "cohorts": [
@@ -3701,8 +3767,8 @@
           "G_hybrid": {
             "model": "G_hybrid",
             "model_version": "part3-f0afdf92c8244b3ee4d9-day_7-G_hybrid",
-            "attempted": 2,
-            "issued": 2,
+            "attempted": 3,
+            "issued": 3,
             "abstained": 0,
             "coverage": 1.0,
             "abstention_rate": 0.0,
@@ -3719,8 +3785,8 @@
           "A_no_change": {
             "model": "A_no_change",
             "model_version": "last-change-2026-v1",
-            "attempted": 2,
-            "issued": 2,
+            "attempted": 3,
+            "issued": 3,
             "abstained": 0,
             "coverage": 1.0,
             "abstention_rate": 0.0,
@@ -3737,8 +3803,8 @@
           "Z_repeat_one_change": {
             "model": "Z_repeat_one_change",
             "model_version": "last-change-2026-v1",
-            "attempted": 2,
-            "issued": 2,
+            "attempted": 3,
+            "issued": 3,
             "abstained": 0,
             "coverage": 1.0,
             "abstention_rate": 0.0,
@@ -3755,8 +3821,8 @@
           "Z_horizon_scaled_change": {
             "model": "Z_horizon_scaled_change",
             "model_version": "last-change-2026-v1",
-            "attempted": 2,
-            "issued": 2,
+            "attempted": 3,
+            "issued": 3,
             "abstained": 0,
             "coverage": 1.0,
             "abstention_rate": 0.0,
@@ -3917,7 +3983,7 @@
         },
         "anchor_cohort": "provisional_corroborated",
         "first_origin": "2026-12-01T01:03:27.786401+00:00",
-        "last_origin": "2026-12-02T01:30:29.841786+00:00"
+        "last_origin": "2026-12-05T00:56:00.610324+00:00"
       },
       {
         "horizon": "day_7",
@@ -3930,8 +3996,8 @@
           "G_hybrid": {
             "model": "G_hybrid",
             "model_version": "part3-f0afdf92c8244b3ee4d9-day_7-G_hybrid",
-            "attempted": 2,
-            "issued": 2,
+            "attempted": 3,
+            "issued": 3,
             "abstained": 0,
             "coverage": 1.0,
             "abstention_rate": 0.0,
@@ -3948,8 +4014,8 @@
           "A_no_change": {
             "model": "A_no_change",
             "model_version": "last-change-2026-v1",
-            "attempted": 2,
-            "issued": 2,
+            "attempted": 3,
+            "issued": 3,
             "abstained": 0,
             "coverage": 1.0,
             "abstention_rate": 0.0,
@@ -3966,8 +4032,8 @@
           "Z_repeat_one_change": {
             "model": "Z_repeat_one_change",
             "model_version": "last-change-2026-v1",
-            "attempted": 2,
-            "issued": 2,
+            "attempted": 3,
+            "issued": 3,
             "abstained": 0,
             "coverage": 1.0,
             "abstention_rate": 0.0,
@@ -3984,8 +4050,8 @@
           "Z_horizon_scaled_change": {
             "model": "Z_horizon_scaled_change",
             "model_version": "last-change-2026-v1",
-            "attempted": 2,
-            "issued": 2,
+            "attempted": 3,
+            "issued": 3,
             "abstained": 0,
             "coverage": 1.0,
             "abstention_rate": 0.0,
@@ -4146,7 +4212,7 @@
         },
         "anchor_cohort": "provisional_corroborated",
         "first_origin": "2026-12-01T01:03:27.786401+00:00",
-        "last_origin": "2026-12-02T01:30:29.841786+00:00"
+        "last_origin": "2026-12-05T00:56:00.610324+00:00"
       },
       {
         "horizon": "day_7",
@@ -4612,9 +4678,9 @@
     "version": "2026-live-score-v4",
     "starts_at": "2026-11-30T00:00:00+02:00",
     "counts": {
-      "selected": 4,
+      "selected": 5,
       "missed_entry": 1,
-      "pending": 4
+      "pending": 5
     },
     "comparisons": [],
     "entries": [
@@ -4705,6 +4771,28 @@
           "Z_horizon_scaled_change": 2054500.0,
           "Z_repeat_one_change": 2112000
         }
+      },
+      {
+        "forecast_id": 45818,
+        "issued_at": "2026-12-05T00:56:12.001275+00:00",
+        "expected_date": "2026-12-19",
+        "recorded_date": null,
+        "status": "pending",
+        "reason": "no_match_attempt",
+        "model_version": "part3-461e1fe1925f7c456b9a-day_14-G_hybrid-experimental",
+        "snapshot_id": "ec89cd7114f35246d8c8c86b03d077dfe95e17d4977a05e4dec9414db57f470c",
+        "base_price": 2121000.0,
+        "forecast": 2059231.680445961,
+        "actual": null,
+        "evidence": null,
+        "evidence_url": null,
+        "outcome_id": null,
+        "outcome_known_at": null,
+        "baseline_prices": {
+          "A_no_change": 2121000,
+          "Z_horizon_scaled_change": 2065000.0,
+          "Z_repeat_one_change": 2107000
+        }
       }
     ],
     "cohorts": [
@@ -4719,8 +4807,8 @@
           "G_hybrid": {
             "model": "G_hybrid",
             "model_version": "part3-461e1fe1925f7c456b9a-day_14-G_hybrid",
-            "attempted": 2,
-            "issued": 2,
+            "attempted": 3,
+            "issued": 3,
             "abstained": 0,
             "coverage": 1.0,
             "abstention_rate": 0.0,
@@ -4737,8 +4825,8 @@
           "A_no_change": {
             "model": "A_no_change",
             "model_version": "last-change-2026-v1",
-            "attempted": 2,
-            "issued": 2,
+            "attempted": 3,
+            "issued": 3,
             "abstained": 0,
             "coverage": 1.0,
             "abstention_rate": 0.0,
@@ -4755,8 +4843,8 @@
           "Z_repeat_one_change": {
             "model": "Z_repeat_one_change",
             "model_version": "last-change-2026-v1",
-            "attempted": 2,
-            "issued": 2,
+            "attempted": 3,
+            "issued": 3,
             "abstained": 0,
             "coverage": 1.0,
             "abstention_rate": 0.0,
@@ -4773,8 +4861,8 @@
           "Z_horizon_scaled_change": {
             "model": "Z_horizon_scaled_change",
             "model_version": "last-change-2026-v1",
-            "attempted": 2,
-            "issued": 2,
+            "attempted": 3,
+            "issued": 3,
             "abstained": 0,
             "coverage": 1.0,
             "abstention_rate": 0.0,
@@ -4935,7 +5023,7 @@
         },
         "anchor_cohort": "provisional_corroborated",
         "first_origin": "2026-12-01T01:03:27.786401+00:00",
-        "last_origin": "2026-12-02T01:30:29.841786+00:00"
+        "last_origin": "2026-12-05T00:56:00.610324+00:00"
       },
       {
         "horizon": "day_14",
@@ -4948,8 +5036,8 @@
           "G_hybrid": {
             "model": "G_hybrid",
             "model_version": "part3-461e1fe1925f7c456b9a-day_14-G_hybrid",
-            "attempted": 2,
-            "issued": 2,
+            "attempted": 3,
+            "issued": 3,
             "abstained": 0,
             "coverage": 1.0,
             "abstention_rate": 0.0,
@@ -4966,8 +5054,8 @@
           "A_no_change": {
             "model": "A_no_change",
             "model_version": "last-change-2026-v1",
-            "attempted": 2,
-            "issued": 2,
+            "attempted": 3,
+            "issued": 3,
             "abstained": 0,
             "coverage": 1.0,
             "abstention_rate": 0.0,
@@ -4984,8 +5072,8 @@
           "Z_repeat_one_change": {
             "model": "Z_repeat_one_change",
             "model_version": "last-change-2026-v1",
-            "attempted": 2,
-            "issued": 2,
+            "attempted": 3,
+            "issued": 3,
             "abstained": 0,
             "coverage": 1.0,
             "abstention_rate": 0.0,
@@ -5002,8 +5090,8 @@
           "Z_horizon_scaled_change": {
             "model": "Z_horizon_scaled_change",
             "model_version": "last-change-2026-v1",
-            "attempted": 2,
-            "issued": 2,
+            "attempted": 3,
+            "issued": 3,
             "abstained": 0,
             "coverage": 1.0,
             "abstention_rate": 0.0,
@@ -5164,7 +5252,7 @@
         },
         "anchor_cohort": "provisional_corroborated",
         "first_origin": "2026-12-01T01:03:27.786401+00:00",
-        "last_origin": "2026-12-02T01:30:29.841786+00:00"
+        "last_origin": "2026-12-05T00:56:00.610324+00:00"
       },
       {
         "horizon": "day_14",
@@ -5630,9 +5718,9 @@
     "version": "2026-live-score-v4",
     "starts_at": "2026-11-30T00:00:00+02:00",
     "counts": {
-      "selected": 4,
+      "selected": 5,
       "missed_entry": 1,
-      "pending": 4
+      "pending": 5
     },
     "comparisons": [],
     "entries": [
@@ -5723,6 +5811,28 @@
           "Z_horizon_scaled_change": 1962500.0,
           "Z_repeat_one_change": 2112000
         }
+      },
+      {
+        "forecast_id": 45819,
+        "issued_at": "2026-12-05T00:56:12.001275+00:00",
+        "expected_date": "2027-01-04",
+        "recorded_date": null,
+        "status": "pending",
+        "reason": "no_match_attempt",
+        "model_version": "part3-a0207757c08a2f4b4e4f-day_30-G_hybrid-experimental",
+        "snapshot_id": "ec89cd7114f35246d8c8c86b03d077dfe95e17d4977a05e4dec9414db57f470c",
+        "base_price": 2121000.0,
+        "forecast": 2012897.4562890923,
+        "actual": null,
+        "evidence": null,
+        "evidence_url": null,
+        "outcome_id": null,
+        "outcome_known_at": null,
+        "baseline_prices": {
+          "A_no_change": 2121000,
+          "Z_horizon_scaled_change": 2001000.0,
+          "Z_repeat_one_change": 2107000
+        }
       }
     ],
     "cohorts": [
@@ -5737,8 +5847,8 @@
           "G_hybrid": {
             "model": "G_hybrid",
             "model_version": "part3-a0207757c08a2f4b4e4f-day_30-G_hybrid",
-            "attempted": 2,
-            "issued": 2,
+            "attempted": 3,
+            "issued": 3,
             "abstained": 0,
             "coverage": 1.0,
             "abstention_rate": 0.0,
@@ -5755,8 +5865,8 @@
           "A_no_change": {
             "model": "A_no_change",
             "model_version": "last-change-2026-v1",
-            "attempted": 2,
-            "issued": 2,
+            "attempted": 3,
+            "issued": 3,
             "abstained": 0,
             "coverage": 1.0,
             "abstention_rate": 0.0,
@@ -5773,8 +5883,8 @@
           "Z_repeat_one_change": {
             "model": "Z_repeat_one_change",
             "model_version": "last-change-2026-v1",
-            "attempted": 2,
-            "issued": 2,
+            "attempted": 3,
+            "issued": 3,
             "abstained": 0,
             "coverage": 1.0,
             "abstention_rate": 0.0,
@@ -5791,8 +5901,8 @@
           "Z_horizon_scaled_change": {
             "model": "Z_horizon_scaled_change",
             "model_version": "last-change-2026-v1",
-            "attempted": 2,
-            "issued": 2,
+            "attempted": 3,
+            "issued": 3,
             "abstained": 0,
             "coverage": 1.0,
             "abstention_rate": 0.0,
@@ -5953,7 +6063,7 @@
         },
         "anchor_cohort": "provisional_corroborated",
         "first_origin": "2026-12-01T01:03:27.786401+00:00",
-        "last_origin": "2026-12-02T01:30:29.841786+00:00"
+        "last_origin": "2026-12-05T00:56:00.610324+00:00"
       },
       {
         "horizon": "day_30",
@@ -5966,8 +6076,8 @@
           "G_hybrid": {
             "model": "G_hybrid",
             "model_version": "part3-a0207757c08a2f4b4e4f-day_30-G_hybrid",
-            "attempted": 2,
-            "issued": 2,
+            "attempted": 3,
+            "issued": 3,
             "abstained": 0,
             "coverage": 1.0,
             "abstention_rate": 0.0,
@@ -5984,8 +6094,8 @@
           "A_no_change": {
             "model": "A_no_change",
             "model_version": "last-change-2026-v1",
-            "attempted": 2,
-            "issued": 2,
+            "attempted": 3,
+            "issued": 3,
             "abstained": 0,
             "coverage": 1.0,
             "abstention_rate": 0.0,
@@ -6002,8 +6112,8 @@
           "Z_repeat_one_change": {
             "model": "Z_repeat_one_change",
             "model_version": "last-change-2026-v1",
-            "attempted": 2,
-            "issued": 2,
+            "attempted": 3,
+            "issued": 3,
             "abstained": 0,
             "coverage": 1.0,
             "abstention_rate": 0.0,
@@ -6020,8 +6130,8 @@
           "Z_horizon_scaled_change": {
             "model": "Z_horizon_scaled_change",
             "model_version": "last-change-2026-v1",
-            "attempted": 2,
-            "issued": 2,
+            "attempted": 3,
+            "issued": 3,
             "abstained": 0,
             "coverage": 1.0,
             "abstention_rate": 0.0,
@@ -6182,7 +6292,7 @@
         },
         "anchor_cohort": "provisional_corroborated",
         "first_origin": "2026-12-01T01:03:27.786401+00:00",
-        "last_origin": "2026-12-02T01:30:29.841786+00:00"
+        "last_origin": "2026-12-05T00:56:00.610324+00:00"
       },
       {
         "horizon": "day_30",
