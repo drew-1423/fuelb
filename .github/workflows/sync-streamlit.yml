@@ -17,11 +17,12 @@ concurrency:
 jobs:
   sync:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: main
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: '3.13'
       - name: Verify the release manifest and sync Streamlit
@@ -40,40 +41,18 @@ jobs:
           # The checkout can differ from the commit that triggered this workflow.
           # An existing manifest can also legitimately refer to an earlier data refresh.
           env -u GITHUB_SHA python - "$source" "$deployed" <<'PYTHON'
-          import json
-          import os
           from pathlib import Path
           import subprocess
           import sys
 
           from lebanon_fuel.automation import release
 
-          root = Path.cwd()
           source, deployed = sys.argv[1:]
-          manifest = Path("reports/releases/current.json")
-          published = json.loads(manifest.read_text())
-          current_source = release.files(root)
-          if published["source_sha256"] != current_source:
-              if published["source_identity"] != release.identity(published["source_sha256"]):
-                  raise ValueError("Published source identity mismatch")
-              if (published["model_sha256"] != release.models(root)
-                      or published["model_identity"] != release.identity(published["model_sha256"])):
-                  raise ValueError("Published model identity mismatch")
-              if published["frozen_references_sha256"] != release.digest(
-                  root / "reports/releases/frozen_references.json"
-              ):
-                  raise ValueError("Published frozen provenance mismatch")
-
-              previous = subprocess.run(
-                  ["git", "show", f"{deployed}:{manifest}"], capture_output=True, check=False
-              )
-              if previous.returncode == 0 and json.loads(previous.stdout).get("commit_sha") == source:
-                  manifest.write_bytes(previous.stdout)
-              else:
-                  os.environ["GITHUB_SHA"] = source
-                  release.create(root, base_commit=source)
-
-          release.verify(root)
+          previous = subprocess.run(
+              ["git", "show", f"{deployed}:reports/releases/current.json"],
+              capture_output=True, check=False,
+          )
+          release.prepare_sync(Path.cwd(), source, previous=previous.stdout if previous.returncode == 0 else None)
           PYTHON
           git add -- "$manifest"
           # Verification hashes workflow files too, so preserve the rest of the tree.
