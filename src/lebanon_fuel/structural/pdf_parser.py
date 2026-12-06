@@ -6,12 +6,14 @@ digital decrees, and extracts embedded raster images and hashes from scanned dec
 from datetime import date, datetime
 from decimal import Decimal as D
 from hashlib import sha256
+from io import BytesIO
 from pathlib import Path
 import re
 from typing import Any, Dict, List, Optional, Tuple
 
 try:
     from pypdf import PdfReader
+    from pypdf.errors import PdfReadError
     PYPDF_AVAILABLE = True
 except ImportError:
     PYPDF_AVAILABLE = False
@@ -106,37 +108,37 @@ def extract_pdf_content(pdf_path: Path) -> Dict[str, Any]:
     raw_bytes = pdf_path.read_bytes()
     file_sha256 = sha256(raw_bytes).hexdigest()
 
+    failure = {
+        "path": str(pdf_path), "sha256": file_sha256, "page_count": 0,
+        "is_scanned_raster": None, "total_text_length": 0, "pages": [],
+    }
     if not PYPDF_AVAILABLE:
-        return {
-            "path": str(pdf_path),
-            "sha256": file_sha256,
-            "page_count": 0,
-            "pages": [],
-            "error": "pypdf is not installed",
-        }
+        return dict(failure, error="pypdf is not installed")
 
-    reader = PdfReader(pdf_path)
     pages = []
     total_text_length = 0
-
-    for i, page in enumerate(reader.pages):
-        page_text = page.extract_text() or ""
-        total_text_length += len(page_text)
-        image_info = []
-        if hasattr(page, "images"):
-            for img in page.images:
-                img_bytes = img.data
-                image_info.append({
-                    "name": img.name,
-                    "sha256": sha256(img_bytes).hexdigest(),
-                    "size_bytes": len(img_bytes),
-                })
-        pages.append({
-            "page_number": i + 1,
-            "text": page_text,
-            "text_length": len(page_text),
-            "images": image_info,
-        })
+    try:
+        reader = PdfReader(BytesIO(raw_bytes))
+        for i, page in enumerate(reader.pages):
+            page_text = page.extract_text() or ""
+            total_text_length += len(page_text)
+            image_info = []
+            if hasattr(page, "images"):
+                for img in page.images:
+                    img_bytes = img.data
+                    image_info.append({
+                        "name": img.name,
+                        "sha256": sha256(img_bytes).hexdigest(),
+                        "size_bytes": len(img_bytes),
+                    })
+            pages.append({
+                "page_number": i + 1,
+                "text": page_text,
+                "text_length": len(page_text),
+                "images": image_info,
+            })
+    except PdfReadError:
+        return dict(failure, error="PDF is unreadable or unsupported")
 
     is_scanned = total_text_length < 50 and any(p["images"] for p in pages)
 
@@ -196,7 +198,7 @@ def parse_official_pdf(pdf_path: Path, source_url: Optional[str] = None) -> Dict
     full_text = "\n\n".join(p["text"] for p in content["pages"])
     parsed = parse_decree_table(full_text)
 
-    return {
+    result = {
         "file_sha256": content["sha256"],
         "file_path": str(pdf_path),
         "source_url": source_url,
@@ -205,7 +207,13 @@ def parse_official_pdf(pdf_path: Path, source_url: Optional[str] = None) -> Dict
         "date": parsed["date"],
         "decision_number": parsed["decision_number"],
         "products": parsed["products"],
-        "extraction_status": "success_digital_text" if parsed["gasoline_95_found"] else (
-            "scanned_raster_requires_ocr_or_visual_transcription" if content["is_scanned_raster"] else "no_pricing_table_matched"
-        ),
     }
+    if "error" in content:
+        result.update(extraction_status="pdf_extraction_failed", error=content["error"])
+    elif parsed["gasoline_95_found"]:
+        result["extraction_status"] = "success_digital_text"
+    elif content["is_scanned_raster"]:
+        result["extraction_status"] = "scanned_raster_requires_ocr_or_visual_transcription"
+    else:
+        result["extraction_status"] = "no_pricing_table_matched"
+    return result

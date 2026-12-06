@@ -112,3 +112,37 @@ def test_structural_cli_parse_pdf():
     payload = json.loads(buf.getvalue())
     assert payload["date"] == "2010-10-27"
     assert payload["products"]["gasoline_95"]["consumer_price_lbp_20l"] == 33300
+
+
+def test_official_pdf_preserves_evidence_when_optional_reader_is_unavailable(tmp_path, monkeypatch):
+    from hashlib import sha256
+    from lebanon_fuel.structural import pdf_parser
+
+    document = tmp_path / "decree.pdf"
+    raw = b"%PDF-1.4\n"
+    document.write_bytes(raw)
+    monkeypatch.setattr(pdf_parser, "PYPDF_AVAILABLE", False)
+
+    result = parse_official_pdf(document, source_url="https://example.org/decree")
+    assert result["file_sha256"] == sha256(raw).hexdigest()
+    assert result["source_url"] == "https://example.org/decree"
+    assert result["extraction_status"] == "pdf_extraction_failed"
+    assert result["error"] == "pypdf is not installed"
+    assert result["products"] == {}
+    assert result["is_scanned_raster"] is None
+
+
+def test_structural_cli_reports_unreadable_pdf_with_nonzero_status(tmp_path, capsys):
+    from hashlib import sha256
+    from lebanon_fuel.structural.cli import main
+
+    document = tmp_path / "decree.pdf"
+    raw = b"%PDF-1.4\ntruncated document\n"
+    document.write_bytes(raw)
+
+    assert main(["parse-pdf", str(document)]) == 1
+    result = json.loads(capsys.readouterr().out)
+    assert result["file_sha256"] == sha256(raw).hexdigest()
+    assert result["extraction_status"] == "pdf_extraction_failed"
+    assert result["products"] == {}
+    assert "unreadable" in result["error"]
