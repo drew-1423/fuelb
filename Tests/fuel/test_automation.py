@@ -353,3 +353,18 @@ def test_ledger_readonly_integrity_does_not_initialize_or_mutate(tmp_path):
         with pytest.raises(sqlite3.OperationalError, match="readonly"):
             ledger.model("disallowed", {})
     assert digest(path) == before
+
+
+def test_monitoring_probability_labels_use_recorded_tolerance_only():
+    rows = pd.DataFrame([
+        dict(actual_change=3000., predicted_change=0., interval_low=float("nan"), interval_high=float("nan"),
+             probabilities_json="[0,1,0]", origin="a", decision_key="A",
+             target_json='{"probability_deadband_lbp":3000}'),
+        dict(actual_change=3000., predicted_change=0., interval_low=float("nan"), interval_high=float("nan"),
+             probabilities_json="[0,0,1]", origin="b", decision_key="B", target_json='{}'),
+    ])
+    result = monitoring.metric_group(rows)
+    assert result["brier_multiclass"] == 0
+    assert result["maximum_class_ece"] == 0
+    assert result["directional_accuracy"] == 0
+    assert result["mae_lbp"] == 3000

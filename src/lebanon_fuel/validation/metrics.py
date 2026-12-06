@@ -2,6 +2,14 @@
 import numpy as np
 import pandas as pd
 
+from lebanon_fuel.forecasting.uncertainty import direction_class
+
+
+def _probability_classes(frame):
+    # Older probability outputs used exact sign and did not carry a tolerance.
+    deadband = frame['deadband_lbp'].fillna(0).to_numpy(float) if 'deadband_lbp' in frame else 0
+    return direction_class(frame.target_change_lbp_20l, deadband)
+
 
 def score(frame):
     y=frame.target_change_lbp_20l.to_numpy(float);p=frame.prediction.to_numpy(float);e=p-y
@@ -14,9 +22,10 @@ def score(frame):
         no_change_recall=float(np.mean(p[y==0]==0)) if np.any(y==0) else np.nan,
         no_change_precision=float(np.mean(y[p==0]==0)) if np.any(p==0) else np.nan)
     probability=frame[['p_decrease','p_unchanged_price','p_increase']].to_numpy(float)
-    good=np.isfinite(probability).all(axis=1);q=probability[good];classes=np.sign(y[good]).astype(int)+1
+    good=np.isfinite(probability).all(axis=1) & np.isfinite(y)
+    q=probability[good];classes=_probability_classes(frame)[good]+1
     out.update(probability_n=int(good.sum()),brier_multiclass=float(np.mean(np.sum((q-np.eye(3)[classes])**2,axis=1))) if len(q) else np.nan,
-        brier_no_change=float(np.mean((q[:,1]-(y[good]==0))**2)) if len(q) else np.nan,
+        brier_no_change=float(np.mean((q[:,1]-(classes==1))**2)) if len(q) else np.nan,
         probability_direction_accuracy=float(np.mean(q.argmax(axis=1)==classes)) if len(q) else np.nan,
         probability_no_change_accuracy=float(np.mean((q.argmax(axis=1)==1)==(classes==1))) if len(q) else np.nan,
         log_loss=float(np.mean(-np.log(np.clip(q[np.arange(len(q)),classes],1e-12,1)))) if len(q) else np.nan)
@@ -38,6 +47,7 @@ def reliability(frame):
     unique=frame.drop_duplicates(['regime','horizon','origin'])
     for (regime,horizon),g in unique.groupby(['regime','horizon']):
         for model,prefix in [('shared_direction','p_'),('training_class_frequency','prior_p_')]:
+            classes = _probability_classes(g) if prefix == 'p_' else np.sign(g.target_change_lbp_20l)
             for name,code in [('decrease',-1),('unchanged_price',0),('increase',1)]:
                 p=g[prefix+name];valid=p.notna();bins=np.minimum((p.fillna(0)*5).astype(int),4)
                 for b in range(5):
@@ -45,7 +55,7 @@ def reliability(frame):
                     if not use.any():continue
                     result.append(dict(regime=regime,horizon=horizon,probability_model=model,event=name,bin_lower=b/5,bin_upper=(b+1)/5,
                         n=int(use.sum()),base_decisions=g.loc[use,'base_revision_id'].nunique(),mean_predicted=float(p[use].mean()),
-                        observed_frequency=float((np.sign(g.loc[use,'target_change_lbp_20l'])==code).mean())))
+                        observed_frequency=float((classes[use]==code).mean())))
     return pd.DataFrame(result)
 
 
