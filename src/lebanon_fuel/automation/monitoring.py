@@ -11,6 +11,7 @@ from bs4 import BeautifulSoup
 
 from lebanon_fuel.dashboard.data import anchors, market_and_prices
 from lebanon_fuel.domain import BEIRUT, utc_timestamp
+from lebanon_fuel.forecasting.uncertainty import direction_class
 from lebanon_fuel.market.catalog import SERIES
 from lebanon_fuel.storage.baseline import BASELINE_CONFIG
 from lebanon_fuel.validation.decision_tracking import protocol_start
@@ -28,10 +29,12 @@ def metric_group(rows):
     errors = predicted - actual
     intervals = rows.interval_low.notna() & rows.interval_high.notna()
     bounded = rows[intervals]
-    distributions = [(json.loads(row.probabilities_json), int(np.sign(row.actual_change)) + 1)
+    distributions = [(json.loads(row.probabilities_json), row.actual_change,
+                      json.loads(row.target_json).get("probability_deadband_lbp", 0))
                      for row in rows.itertuples() if row.probabilities_json]
     q = np.array([r[0] for r in distributions])
-    y = np.array([r[1] for r in distributions], dtype=int)
+    deadbands = np.asarray([r[2] if r[2] is not None else 0 for r in distributions], dtype=float)
+    y = direction_class([r[1] for r in distributions], deadbands) + 1
     reliability = []
     if len(q):
         for k, label in enumerate(("decrease", "no_change", "increase")):

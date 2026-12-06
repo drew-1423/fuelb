@@ -124,7 +124,8 @@ def test_calendar_late_quote_cannot_extend_early_beirut_endpoint(monkeypatch):
                                      as_of=endpoint + timedelta(days=2))[0] == 'invalid_endpoint'
 
 
-def test_first_abstention_owns_target_and_retains_benchmark_outcome(tmp_path, monkeypatch):
+@pytest.mark.parametrize("prediction", [None, -50_000])
+def test_first_issue_retains_both_evidence_channels(tmp_path, monkeypatch, prediction):
     ledger = ForecastLedger(tmp_path/'ledger.sqlite')
     cfg = live_score.protocol(ROOT, ORIGIN)
     anchor = dict(price_lbp_20l=2_158_000, verification_status='document_verified',
@@ -147,39 +148,60 @@ def test_first_abstention_owns_target_and_retains_benchmark_outcome(tmp_path, mo
                 target=spec, base_price=2_158_000, prediction=price))
         return ledger.issue_batch(items)[0][0]
 
-    first = issue(ORIGIN, None, 'first')
+    first = issue(ORIGIN, prediction, 'first')
     issue(ORIGIN + timedelta(hours=1), -50_000, 'second')
-    later = ORIGIN + timedelta(hours=6)
+    later = ORIGIN + timedelta(days=1, hours=6)
+    publication = later - timedelta(hours=3)
     monkeypatch.setattr('lebanon_fuel.validation.ledger.now', lambda: later.isoformat())
     for key, clock, price in [('anchor', ORIGIN-timedelta(days=1), 2_158_000),
-                              ('actual', ORIGIN+timedelta(hours=3), 2_110_000)]:
+                              ('actual', publication, 2_110_000)]:
         ledger.outcome(key, later.isoformat(), price, 'https://dgo.gov.lb/source', 'document_verified', key,
                        {'source_date': clock.astimezone(BEIRUT).date().isoformat()}, clock.isoformat(), clock.isoformat())
     coverage = {'certified': True, 'evidence_url': 'https://dgo.gov.lb/archive',
                 'from': (ORIGIN-timedelta(days=2)).isoformat(), 'through': (later-timedelta(seconds=1)).isoformat()}
+    outcome_day = publication.astimezone(BEIRUT).date().isoformat()
+    supplier_price = 2_112_000
+    sources = [dict(source_id=sid, price_lbp_20l=supplier_price, first_retrieved_at=later.isoformat())
+               for sid in ('ipt', 'totalenergies')]
+    supplier = ledger.outcome(f'supplier:{outcome_day}', later.isoformat(), supplier_price,
+                             'https://example.org/supplier', 'supplier_agreement', 'supplier-fixture',
+                             {'source_date': outcome_day, 'sources': sources})
+    if prediction is not None:
+        ledger._score(first, supplier, 'provisional_match')
+    with ledger.db:
+        ledger.db.execute(
+            'INSERT INTO match_attempts(created_at,forecast_id,status,details_json) VALUES (?,?,?,?)',
+            (later.isoformat(), first, 'supplier_match',
+             json.dumps(dict(channel='supplier_next_update', outcome_id=supplier))),
+        )
     assert ledger.match(first, coverage) == ledger.match(first, coverage) == 'matched_verified_outcome'
-    assert ledger.db.execute('SELECT count(*) FROM match_attempts').fetchone()[0] == 1
-    assert ledger.integrity()['evaluations'] == 0
+    evaluations = 0 if prediction is None else 2
+    assert ledger.integrity()['evaluations'] == evaluations
     assessed = later + timedelta(seconds=1)
     scored = live_score.report(ledger.db, cfg, assessed)
+    assert scored['counts'] == {'selected': 1, 'matched': 1}
+    assert len(scored['entries']) == 1
     assert scored['entries'][0]['forecast_id'] == first
-    official = next(c for c in scored['cohorts'] if c['evidence'] == 'official_match')
-    assert official['distinct_outcomes'] == 1
-    assert official['models']['G_hybrid']['coverage'] == 0
+    assert scored['entries'][0]['evidence'] == 'official_match'
+    official, supplier_cohort = scored['cohorts']
+    assert official['distinct_outcomes'] == supplier_cohort['distinct_outcomes'] == 1
+    assert official['models']['G_hybrid']['coverage'] == int(prediction is not None)
     assert official['models'][PERSISTENCE]['mae'] == 48_000
-    assert official['comparisons']['G_hybrid']['n'] == 0
+    assert supplier_cohort['models'][PERSISTENCE]['mae'] == 46_000
+    assert official['comparisons']['G_hybrid']['n'] == int(prediction is not None)
     assert scored['entries'][0]['baseline_prices'].keys() == set(BENCHMARKS)
     assert live_score.report(ledger.db, live_score.protocol(ROOT), assessed)['entries'] == []
 
     revised_at = later + timedelta(hours=1)
     monkeypatch.setattr('lebanon_fuel.validation.ledger.now', lambda: revised_at.isoformat())
-    clock = ORIGIN+timedelta(hours=3)
+    clock = publication
     ledger.outcome('actual', revised_at.isoformat(), 2_115_000, 'https://dgo.gov.lb/source',
-                   'document_verified', 'revised-actual', {'source_date': '2026-12-01'},
+                   'document_verified', 'revised-actual', {'source_date': outcome_day},
                    clock.isoformat(), clock.isoformat())
     assert ledger.match(first, coverage) == 'conflicting_official_editions'
     unscored = live_score.report(ledger.db, cfg, revised_at + timedelta(seconds=1))
     assert unscored['entries'][0]['status'] == 'disputed'
+    assert all(cohort['distinct_outcomes'] == 0 for cohort in unscored['cohorts'])
     assert live_score.report(ledger.db, cfg, assessed) == scored
-    assert ledger.integrity()['evaluations'] == 0
+    assert ledger.integrity()['evaluations'] == evaluations
     ledger.close()

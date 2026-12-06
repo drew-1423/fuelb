@@ -319,3 +319,27 @@ def test_select_horizon_uses_unique_base_decisions_and_common_origins_ignores_sp
         *[dict(family='Z_last_change',origin=f'2026-11-0{i}') for i in (2,4)],
     ])
     assert common_origins(pred, protocol['quantitative_families']+protocol['required_baselines'])=={f'2026-11-0{i}' for i in (1,2,3,4)}
+
+
+def test_probability_scores_and_reliability_use_the_declared_deadband():
+    from lebanon_fuel.validation.metrics import reliability
+
+    outcomes = [-3001, -3000, 0, 3000, 3001]
+    frame = pd.DataFrame(dict(regime='fixture', horizon='decision_1', target_change_lbp_20l=outcomes,
+        prediction=outcomes, base_price_lbp_20l=100_000, deadband_lbp=3000,
+        origin=[f'2026-01-0{i}' for i in range(1, 6)], base_revision_id=range(5),
+        p_decrease=[.98, .01, .01, .01, .01], p_unchanged_price=[.01, .98, .98, .98, .01],
+        p_increase=[.01, .01, .01, .01, .98], interval_low=np.nan, interval_high=np.nan))
+    for name in ('decrease', 'unchanged_price', 'increase'):
+        frame['prior_p_' + name] = frame['p_' + name]
+
+    result = score(frame)
+    assert result['probability_direction_accuracy'] == 1
+    assert result['brier_multiclass'] == pytest.approx(.0006)
+    assert result['log_loss'] == pytest.approx(-np.log(.98))
+    assert result['actual_no_change_n'] == 1
+    unchanged = reliability(frame).query("event == 'unchanged_price' and bin_lower == 0.8")
+    assert unchanged.set_index('probability_model').observed_frequency.to_dict() == {
+        'shared_direction': 1., 'training_class_frequency': 1/3,
+    }
+    assert score(frame.drop(columns=['deadband_lbp']))['probability_direction_accuracy'] == .6
