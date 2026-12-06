@@ -268,9 +268,10 @@ def _configured_passcode():
     if code:
         return code
     try:
-        return str(st.secrets.get("ADMIN_PASSCODE", "")).strip()
+        configured = st.secrets.get("ADMIN_PASSCODE")
     except Exception:
         return ""
+    return configured.strip() if isinstance(configured, str) else ""
 
 
 def _refresh_authorized():
