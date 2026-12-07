@@ -1,6 +1,6 @@
 # Lebanese gasoline 95 data quality report
 
-As of 2026-12-06, Asia/Beirut. Generated 2026-12-06T18:33:57.091329+00:00. Counts are database queries over actual captures.
+As of 2026-12-07, Asia/Beirut. Generated 2026-12-07T00:39:33.198082+00:00. Counts are database queries over actual captures.
 
 | Completion measure | Observed result |
 | --- | --- |
@@ -18,13 +18,13 @@ Verification: `document_verified` requires an original government PDF and record
 
 | Source | Observations | Unique valid dates | Earliest | Latest | Age days | Stale |
 | --- | ---: | ---: | --- | --- | ---: | --- |
-| ipt | 1318 | 1314 | 2008-01-02 | 2026-12-04 | 2 | False |
-| taqtek | 921 | 921 | 2010-10-27 | 2026-12-04 | 2 | False |
-| ministry | 952 | 918 | 2010-10-27 | 2026-12-01 | 5 | False |
-| official_document | 4 | 4 | 2010-10-27 | 2025-05-29 | 556 | True |
-| manual | 21 | 17 | 2026-01-16 | 2026-11-13 | 23 | True |
-| thefuelprice | 6 | 6 | 2026-11-17 | 2026-12-04 | 2 | False |
-| totalenergies | 5 | 5 | 2026-11-20 | 2026-12-04 | 2 | False |
+| ipt | 1318 | 1314 | 2008-01-02 | 2026-12-04 | 3 | False |
+| taqtek | 921 | 921 | 2010-10-27 | 2026-12-04 | 3 | False |
+| ministry | 952 | 918 | 2010-10-27 | 2026-12-01 | 6 | False |
+| official_document | 4 | 4 | 2010-10-27 | 2025-05-29 | 557 | True |
+| manual | 21 | 17 | 2026-01-16 | 2026-11-13 | 24 | True |
+| thefuelprice | 6 | 6 | 2026-11-17 | 2026-12-04 | 3 | False |
+| totalenergies | 5 | 5 | 2026-11-20 | 2026-12-04 | 3 | False |
 
 Latest successful IPT import parsed 1319 original rows. Semantic observations and unique dates differ because all raw row occurrences, including duplicates and same-day alternatives, are retained in `sightings`.
 
