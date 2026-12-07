@@ -1,41 +1,46 @@
 {
   "version": 1,
   "repository": "drew-1423/fuelb",
-  "tag": "fuel-storage-47769453547-1",
-  "created_at": "2026-12-07T07:11:25.769914+00:00",
+  "tag": "fuel-storage-47824510682-1",
+  "created_at": "2026-12-07T12:56:34.358337+00:00",
   "assets": {
     "databases": [
       {
         "name": "databases-0000.part",
-        "bytes": 66812583,
-        "sha256": "6141bd8cc8dcaf7bd5cc94b26181cac5d3c64a801572b2a94b5a6fe9879508dd"
+        "bytes": 67108864,
+        "sha256": "1c367e4394c9a503fc63ee7111c3bbedc5a8d87c98815e97781481cbd2192bb8"
+      },
+      {
+        "name": "databases-0001.part",
+        "bytes": 970842,
+        "sha256": "6e52b42ba58eca318a0fc1a1b6b1337032e4343beda9a710aa53d5ee220cd678"
       }
     ],
     "captures": [
       {
         "name": "captures-0000.part",
-        "bytes": 59097071,
-        "sha256": "5ca9196189ad2a90fe91dfcfc2355fc6099c20652426fba1672c84e05fea8a49"
+        "bytes": 59414756,
+        "sha256": "7e98d4cb56379cdc6eea1b7e3131c10c1dbecad5cfedf7d3a904ffe71efdc864"
       }
     ]
   },
   "databases": {
     "lebanon_fuel.sqlite": {
-      "bytes": 184311808,
+      "bytes": 190656512,
       "reclaimable_bytes": 0,
-      "sha256": "935f718f8f910b500b503d68949adc2308c970e6a8846818ca202d8427c97854"
+      "sha256": "7c4f6f0969af05310c7796bd4a8c39de0888379de9c59e4e9e8e5f078546c930"
     },
     "forecast_ledger.sqlite": {
-      "bytes": 105844736,
+      "bytes": 106217472,
       "reclaimable_bytes": 0,
-      "sha256": "beb396c033cbbb761f19216f78896dac8de3fb12f7e3ec39866efbe5bbbb88d7"
+      "sha256": "f2a3786f569d721407c2a12f0c7a60aa9ff27381ebf4e7996967a99f3714f1ba"
     },
     "operations.sqlite": {
-      "bytes": 19537920,
+      "bytes": 19779584,
       "reclaimable_bytes": 0,
-      "sha256": "3eaab77318bb9538e5625218b46fa91d7e4ef53d283badc0ee150c4bf078b228"
+      "sha256": "47ce7f9e746c86db1502bcfc7adfdf2748d2f9b1fc4fb3840a4837164ba5c4cf"
     }
   },
-  "capture_count": 590,
-  "widget_sha256": "b2664d7213eddd22a9d5314fe580c5b7ade618a5ae574c09cc287f71582ed5cf"
+  "capture_count": 597,
+  "widget_sha256": "9c8c80f10799109040c2050a82972bae7ec3e39a59a32d244929c315cb71df06"
 }
