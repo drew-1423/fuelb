@@ -1,6 +1,6 @@
 # Lebanon gasoline 95 analyst report
 
-Generated 2026-12-08T00:49:11.358474+00:00
+Generated 2026-12-08T06:58:13.325969+00:00
 
 ## Executive summary
 
@@ -39,6 +39,7 @@ G_hybrid, next recorded update (decision_1). 2026 archive holdout used for model
 - 42 source dates remain quarantined for conflicting prices.
 - market_yahoo: last collection is partial.
 - market_fred: last collection is withdrawn_source_policy.
+- Federal Reserve H.10 direct XML RXI$US_N.B.EU: stale.
 - MOEW decision USD customer payment conversion: stale.
 - Yahoo BZ=F Brent last-day financial futures (NYMEX): no_available_observation.
 - Yahoo RB=F NYMEX RBOB gasoline futures: no_available_observation.
