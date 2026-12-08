@@ -1,6 +1,6 @@
 # International market coverage and quality
 
-Generated for 2026-12-08T00:48:15.296300+00:00. Counts below are actual stored observations, not estimates.
+Generated for 2026-12-08T06:57:06.914326+00:00. Counts below are actual stored observations, not estimates.
 
 | Series | Unique valid dates | Earliest | Latest | Latest normalized value | Stale |
 | --- | ---: | --- | --- | --- | --- |
@@ -9,7 +9,7 @@ Generated for 2026-12-08T00:48:15.296300+00:00. Counts below are actual stored o
 | us_gasoline_stocks | 1926 | 1990-01-05 | 2026-11-27 | 218.82 million_bbl | False |
 | us_crude_stocks | 2305 | 1982-08-20 | 2026-11-27 | 422.194 million_bbl | False |
 | us_refinery_utilization | 1883 | 1990-11-02 | 2026-11-27 | 97.8 percent | False |
-| eurusd | 6994 | 1999-01-04 | 2026-11-23 | 1.0894 USD/EUR | False |
+| eurusd | 6994 | 1999-01-04 | 2026-11-23 | 1.0894 USD/EUR | True |
 | italy_gasoline_ex_tax | 1094 | 2005-01-03 | 2026-11-30 | 0.9071 EUR/L | False |
 | greece_gasoline_ex_tax | 1094 | 2005-01-03 | 2026-11-30 | 0.804821 EUR/L | False |
 | lbp_payment_fx | 2 | 2023-05-12 | 2025-05-29 | 89700 LBP/USD | True |
