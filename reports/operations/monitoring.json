@@ -1,10 +1,10 @@
 {
-  "generated_at": "2026-12-08T06:58:13.325969+00:00",
+  "generated_at": "2026-12-08T13:01:07.493884+00:00",
   "data_quality": {
     "conflict_dates": 42,
-    "missing_publication_clocks": 3227,
-    "missing_effective_dates": 3223,
-    "candidate_dates": 1378,
+    "missing_publication_clocks": 3229,
+    "missing_effective_dates": 3225,
+    "candidate_dates": 1379,
     "suspicious_dates": 4
   },
   "alerts": [
@@ -70,12 +70,12 @@
     }
   ],
   "latest_verified_record": {
-    "absolute_price_change": -14000,
+    "absolute_price_change": -20000,
     "candidate_values": [
-      2121000
+      2115000
     ],
     "change_basis": "previous_verified_record_not_certified_previous_decision",
-    "chosen_observation_id": 3224,
+    "chosen_observation_id": 3229,
     "corroborating_sources": [
       {
         "id": "ipt",
@@ -84,43 +84,37 @@
       {
         "id": "totalenergies",
         "url": "https://pricing.totalenergies.com.lb/fuelprice/"
-      },
-      {
-        "id": "taqtek",
-        "url": "https://taqteklb.com/en/fuel/"
       }
     ],
     "date_role": "source_label",
     "decision_numbers": [],
     "issues": [],
     "observation_ids": [
-      3224,
-      3225,
-      3226,
-      3228
+      3229,
+      3230
     ],
     "official_effective_date": null,
-    "percentage_price_change": -0.6557377049180327,
+    "percentage_price_change": -0.936768149882904,
     "previous_verified_date": "2026-12-01",
     "previous_verified_price": 2135000,
-    "price_lbp_20l": 2121000,
+    "price_lbp_20l": 2115000,
     "publication_date": null,
     "publication_timestamp": null,
     "regime": "2026_fiscal_changes_unresolved",
     "regime_status": "provisional_research_bucket",
     "resolution_id": null,
-    "retrieved_at": "2026-12-04T13:00:03.557910+00:00",
-    "source_date": "2026-12-04",
+    "retrieved_at": "2026-12-08T12:58:22.194707+00:00",
+    "source_date": "2026-12-08",
     "source_priority": 3,
     "source_url": "https://www.iptgroup.com.lb/ipt/en/our-stations/fuel-prices",
     "timezone": "Asia/Beirut",
     "unit": "LBP/20L",
     "verification_status": "provisional_corroborated",
-    "revision_id": 4881
+    "revision_id": 4883
   },
   "market": {
-    "origin_utc": "2026-12-08T06:58:13.325969+00:00",
-    "origin_beirut": "2026-12-08T08:58:13.325969+02:00",
+    "origin_utc": "2026-12-08T13:01:07.493884+00:00",
+    "origin_beirut": "2026-12-08T15:01:07.493884+02:00",
     "mode": "strict",
     "backtest_eligible": true,
     "series": {
@@ -140,7 +134,7 @@
         "trend_above_trailing_mean20": 1,
         "high_vol_vs_prior_trailing_median": 1,
         "lag_1_observation_value": 99.13,
-        "max_available_at": "2026-12-07T12:53:56.926256+00:00",
+        "max_available_at": "2026-12-08T12:59:00.674699+00:00",
         "availability_basis": [
           "capture_time_latest_vintage"
         ],
@@ -444,7 +438,7 @@
         "trend_above_trailing_mean20": 0,
         "high_vol_vs_prior_trailing_median": 0,
         "lag_1_observation_value": 92.946,
-        "max_available_at": "2026-12-07T12:54:03.200999+00:00",
+        "max_available_at": "2026-12-08T12:59:06.907052+00:00",
         "availability_basis": [
           "capture_time_latest_vintage"
         ],
@@ -748,7 +742,7 @@
         "trend_above_trailing_mean20": 1,
         "high_vol_vs_prior_trailing_median": 0,
         "lag_1_observation_value": 217.68200000000002,
-        "max_available_at": "2026-12-07T12:54:11.079570+00:00",
+        "max_available_at": "2026-12-08T12:59:14.789570+00:00",
         "availability_basis": [
           "capture_time_latest_vintage"
         ],
@@ -1051,7 +1045,7 @@
         "trend_above_trailing_mean20": 1,
         "high_vol_vs_prior_trailing_median": 1,
         "lag_1_observation_value": 418.906,
-        "max_available_at": "2026-12-07T12:54:19.372374+00:00",
+        "max_available_at": "2026-12-08T12:59:26.522221+00:00",
         "availability_basis": [
           "capture_time_latest_vintage"
         ],
@@ -1354,7 +1348,7 @@
         "trend_above_trailing_mean20": 1,
         "high_vol_vs_prior_trailing_median": 0,
         "lag_1_observation_value": 97.5,
-        "max_available_at": "2026-12-07T12:54:27.490601+00:00",
+        "max_available_at": "2026-12-08T12:59:34.022340+00:00",
         "availability_basis": [
           "capture_time_latest_vintage"
         ],
@@ -1666,7 +1660,7 @@
         "trend_above_trailing_mean20": 0,
         "high_vol_vs_prior_trailing_median": 1,
         "lag_1_observation_value": 0.9185672131147541,
-        "max_available_at": "2026-12-07T12:54:35.422205+00:00",
+        "max_available_at": "2026-12-08T12:59:42.770755+00:00",
         "availability_basis": [
           "capture_time_latest_vintage"
         ],
@@ -1969,7 +1963,7 @@
         "trend_above_trailing_mean20": 0,
         "high_vol_vs_prior_trailing_median": 1,
         "lag_1_observation_value": 0.8354664516129031,
-        "max_available_at": "2026-12-07T12:54:35.422205+00:00",
+        "max_available_at": "2026-12-08T12:59:42.770755+00:00",
         "availability_basis": [
           "capture_time_latest_vintage"
         ],
@@ -2299,7 +2293,7 @@
         46086,
         46090
       ],
-      "max_available_at": "2026-12-07T12:54:03.200999+00:00"
+      "max_available_at": "2026-12-08T12:59:06.907052+00:00"
     },
     "rbob_minus_brent": {
       "value": null,
@@ -2325,7 +2319,7 @@
   },
   "policy_headlines": {
     "status": "captured_headlines_only",
-    "retrieved_at": "2026-12-08T06:57:00.155800+00:00",
+    "retrieved_at": "2026-12-08T12:58:38.196655+00:00",
     "items": [
       {
         "url": "/ar/details/101238/%D9%82%D8%A7%D9%85-%D9%88%D8%B2%D9%8A%D8%B1-%D8%A7%D9%84%D8%B7%D8%A7%D9%82%D8%A9-%D9%88%D8%A7%D9%84%D9%85%D9%8A%D8%A7%D9%87-%D8%AC%D9%88-%D8%A7%D9%84%D8%B5%D8%AF%D9%8A-%D8%A8%D8%B2%D9%8A%D8%A7%D8%B1%D8%A9-%D8%B1%D8%B3%D9%85%D9%8A%D8%A9-%D8%A7%D9%84%D9%89-%D9%82%D8%A8%D8%B1%D8%B5",

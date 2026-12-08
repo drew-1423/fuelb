@@ -1,18 +1,18 @@
 # Lebanon gasoline 95 analyst report
 
-Generated 2026-12-08T06:58:13.325969+00:00
+Generated 2026-12-08T13:01:07.493884+00:00
 
 ## Executive summary
 
-The latest corroborated gasoline 95 record is **2,121,000 LBP / 20 L** on 2026-12-04 (provisional · matching dated sources). It is -14,000 LBP versus the previous corroborated record on 2026-12-01. [Source record](https://www.iptgroup.com.lb/ipt/en/our-stations/fuel-prices)
+The latest corroborated gasoline 95 record is **2,115,000 LBP / 20 L** on 2026-12-08 (provisional · matching dated sources). It is -6,000 LBP versus the previous corroborated record on 2026-12-04. [Source record](https://www.iptgroup.com.lb/ipt/en/our-stations/fuel-prices)
 
 ## Expected price movement
 
-QUANTITATIVE MODEL FORECAST: 2,104,488 LBP / 20 L, -16,512 LBP (-0.78%). Estimated announcement: 11 Dec 2026 (Fri cadence). A calibrated 90% interval is not supported for this issuance. Directional probabilities are awaiting calibrated live evidence.
+QUANTITATIVE MODEL FORECAST: 2,102,634 LBP / 20 L, -12,366 LBP (-0.58%). Estimated announcement: 11 Dec 2026 (Fri cadence). A calibrated 90% interval is not supported for this issuance. Directional probabilities are awaiting calibrated live evidence.
 
 ## Primary market drivers
 
-Gasoline / Brent proxy contribution (combined): -4,536 LBP; Domestic lagged adjustment: -7,237 LBP; Fiscal shock indicator: +0 LBP; Other model features: -3,157 LBP; Model intercept: -1,583 LBP. Statistical attribution, not causation. Brent futures has no fresh stored observation. RBOB futures has no fresh stored observation. Brent spot proxy last printed 98.28 USD/bbl on 2026-12-01, +7.06% over the trailing seven-day comparison. [Source](https://www.eia.gov/dnav/pet/hist/RBRTED.htm) New York Harbor gasoline proxy last printed 98.57 USD/bbl on 2026-12-01, +4.92% over the trailing seven-day comparison. [Source](https://www.eia.gov/dnav/pet/hist/EER_EPMRU_PF4_Y35NY_DPGD.htm)
+Gasoline / Brent proxy contribution (combined): -4,536 LBP; Domestic lagged adjustment: -3,091 LBP; Fiscal shock indicator: +0 LBP; Other model features: -3,157 LBP; Model intercept: -1,583 LBP. Statistical attribution, not causation. Brent futures has no fresh stored observation. RBOB futures has no fresh stored observation. Brent spot proxy last printed 98.28 USD/bbl on 2026-12-01, +7.06% over the trailing seven-day comparison. [Source](https://www.eia.gov/dnav/pet/hist/RBRTED.htm) New York Harbor gasoline proxy last printed 98.57 USD/bbl on 2026-12-01, +4.92% over the trailing seven-day comparison. [Source](https://www.eia.gov/dnav/pet/hist/EER_EPMRU_PF4_Y35NY_DPGD.htm)
 
 ## Commodity market conditions
 
