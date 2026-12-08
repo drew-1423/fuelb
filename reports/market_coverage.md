@@ -1,6 +1,6 @@
 # International market coverage and quality
 
-Generated for 2026-12-08T06:57:06.914326+00:00. Counts below are actual stored observations, not estimates.
+Generated for 2026-12-08T12:59:52.573928+00:00. Counts below are actual stored observations, not estimates.
 
 | Series | Unique valid dates | Earliest | Latest | Latest normalized value | Stale |
 | --- | ---: | --- | --- | --- | --- |
@@ -23,19 +23,19 @@ Generated for 2026-12-08T06:57:06.914326+00:00. Counts below are actual stored o
 | Source | Result | Completed UTC | Detail |
 | --- | --- | --- | --- |
 | market_cboe | success | 2026-11-13T16:28:03.126952+00:00 | 4912 reviewed/imported rows |
-| market_ec | success | 2026-12-07T12:54:36.889378+00:00 | 2,190 rows parsed; 0 new observations |
-| market_eia | success | 2026-12-07T12:54:27.563013+00:00 | 24,446 rows parsed; 0 new observations |
-| market_fed | success | 2026-12-07T12:54:44.345262+00:00 | 7,280 rows parsed; 0 new observations |
+| market_ec | success | 2026-12-08T12:59:44.235374+00:00 | 2,190 rows parsed; 0 new observations |
+| market_eia | success | 2026-12-08T12:59:34.087772+00:00 | 24,446 rows parsed; 0 new observations |
+| market_fed | success | 2026-12-08T12:59:51.897756+00:00 | 7,285 rows parsed; 5 new observations |
 | market_official_review | success | 2026-11-14T20:06:38.456497+00:00 | 1 reviewed/imported rows |
 | market_yahoo | partial | 2026-11-12T11:01:09.971477+00:00 | rows parsed: unavailable; 0 new observations; brent_futures: unavailable — AccessStopped: Request denied by robots policy; Stored fallback: brent_spot (latest 2026-11-03); not newly collected futures; rbob_futures: unavailable — AccessStopped: Request denied by robots policy; Stored fallback: nyh_gasoline (latest 2026-11-03); not newly collected futures; gasoil_futures: unavailable — AccessStopped: Request denied by robots policy |
 
 ## Availability and validation
 
-38,830 immutable observations; 288 invalid/missing rows retained. 0 dates with captured value revisions; 0 same-capture contradictions quarantined. Raw hash failures: 0.
+38,835 immutable observations; 293 invalid/missing rows retained. 0 dates with captured value revisions; 0 same-capture contradictions quarantined. Raw hash failures: 0.
 39 long interval candidates; 2833 unclassified weekday/weekly calendar candidates. These include holidays and cannot be called missing market sessions without an authoritative calendar. No filling or interpolation was applied.
 40 large-move review candidates; 0 unusual reference-weekday candidates. Review flags do not prove source errors or erase real market shocks.
 Known per-observation publication timestamps: 0. Documented original historical vintages: 0. Dates in today's workbook are not release timestamps.
-At 1378 historical source-date origins, 8 have any market value proven available by this project's capture/vintage evidence. Origins are assumed 00:00 Asia/Beirut; Lebanese announcement times are still unknown.
+At 1379 historical source-date origins, 9 have any market value proven available by this project's capture/vintage evidence. Origins are assumed 00:00 Asia/Beirut; Lebanese announcement times are still unknown.
 
 ## Historical relationships
 
