@@ -1,6 +1,6 @@
 # Lebanese gasoline 95 data quality report
 
-As of 2026-12-09, Asia/Beirut. Generated 2026-12-09T00:54:09.750903+00:00. Counts are database queries over actual captures.
+As of 2026-12-09, Asia/Beirut. Generated 2026-12-09T07:27:56.310982+00:00. Counts are database queries over actual captures.
 
 | Completion measure | Observed result |
 | --- | --- |
