@@ -1,6 +1,6 @@
 # Lebanon gasoline 95 analyst report
 
-Generated 2026-12-08T18:47:38.648816+00:00
+Generated 2026-12-09T00:55:08.463777+00:00
 
 ## Executive summary
 
@@ -24,7 +24,7 @@ The current pricing formula and regulatory regime remain unresolved in the proje
 
 ## Risks and uncertainty
 
-90% interval coverage does not meet 80%–98% on every evaluated prediction. Fewer than 20 holdout origins; evidence too small for Tier 1. Official effective clocks and complete target sequence are uncertified. Sparse holdout outcomes and assumed historical availability limit reliability.
+90% interval coverage does not meet 80%–98% on every evaluated prediction. Fewer than 20 holdout origins; evidence too small for Tier 1. Official effective clocks and complete target sequence are uncertified. Sparse holdout outcomes and assumed historical availability limit reliability. This issuance used delayed market observations: brent_spot.
 
 ## What could change the forecast
 
