@@ -1,5 +1,5 @@
 {
-  "origin": "2026-12-09T00:54:57.212615+00:00",
+  "origin": "2026-12-09T07:29:05.518793+00:00",
   "anchor": {
     "absolute_price_change": -20000,
     "candidate_values": [
@@ -47,7 +47,7 @@
   "forecasts": [
     {
       "horizon": "decision_1",
-      "origin": "2026-12-09T00:54:57.212615+00:00",
+      "origin": "2026-12-09T07:29:05.518793+00:00",
       "endpoint": null,
       "target_label": "Price after 1 recorded update(s)",
       "decision_date": "2026-12-11",
@@ -103,6 +103,12 @@
       "performance": null,
       "market_input_mode": "strict_captured_vintage",
       "lagged_market_inputs": [
+        {
+          "series": "nyh_gasoline",
+          "observation_date": "2026-12-01",
+          "age_calendar_days": 8,
+          "status": "lagged_spot_8_14d"
+        },
         {
           "series": "brent_spot",
           "observation_date": "2026-12-01",
@@ -273,12 +279,12 @@
         "prior_update_revision": 4881,
         "interval_median": 4.0
       },
-      "forecast_id": 45940,
-      "snapshot_id": "eaffca7ab7cedaad1b872288871af527f54ea9f9039f3e85aa4e1261cea7d387"
+      "forecast_id": 45948,
+      "snapshot_id": "886795e32ce1a1efb4352df508fa1f6f753c00181b7c15d5127a66e0e328a0c5"
     },
     {
       "horizon": "decision_2",
-      "origin": "2026-12-09T00:54:57.212615+00:00",
+      "origin": "2026-12-09T07:29:05.518793+00:00",
       "endpoint": null,
       "target_label": "Price after 2 recorded update(s)",
       "decision_date": "2026-12-15",
@@ -334,6 +340,12 @@
       "performance": null,
       "market_input_mode": "strict_captured_vintage",
       "lagged_market_inputs": [
+        {
+          "series": "nyh_gasoline",
+          "observation_date": "2026-12-01",
+          "age_calendar_days": 8,
+          "status": "lagged_spot_8_14d"
+        },
         {
           "series": "brent_spot",
           "observation_date": "2026-12-01",
@@ -504,12 +516,12 @@
         "prior_update_revision": 4881,
         "interval_median": 4.0
       },
-      "forecast_id": 45941,
-      "snapshot_id": "eaffca7ab7cedaad1b872288871af527f54ea9f9039f3e85aa4e1261cea7d387"
+      "forecast_id": 45949,
+      "snapshot_id": "886795e32ce1a1efb4352df508fa1f6f753c00181b7c15d5127a66e0e328a0c5"
     },
     {
       "horizon": "decision_4",
-      "origin": "2026-12-09T00:54:57.212615+00:00",
+      "origin": "2026-12-09T07:29:05.518793+00:00",
       "endpoint": null,
       "target_label": "Price after 4 recorded update(s)",
       "decision_date": "2026-12-22",
@@ -565,6 +577,12 @@
       "performance": null,
       "market_input_mode": "strict_captured_vintage",
       "lagged_market_inputs": [
+        {
+          "series": "nyh_gasoline",
+          "observation_date": "2026-12-01",
+          "age_calendar_days": 8,
+          "status": "lagged_spot_8_14d"
+        },
         {
           "series": "brent_spot",
           "observation_date": "2026-12-01",
@@ -735,13 +753,13 @@
         "prior_update_revision": 4881,
         "interval_median": 4.0
       },
-      "forecast_id": 45942,
-      "snapshot_id": "eaffca7ab7cedaad1b872288871af527f54ea9f9039f3e85aa4e1261cea7d387"
+      "forecast_id": 45950,
+      "snapshot_id": "886795e32ce1a1efb4352df508fa1f6f753c00181b7c15d5127a66e0e328a0c5"
     },
     {
       "horizon": "day_1",
-      "origin": "2026-12-09T00:54:57.212615+00:00",
-      "endpoint": "2026-12-10T02:54:57.212615+02:00",
+      "origin": "2026-12-09T07:29:05.518793+00:00",
+      "endpoint": "2026-12-10T09:29:05.518793+02:00",
       "target_label": "Prevailing price in 1 calendar days",
       "decision_date": null,
       "scheduled_effective": null,
@@ -780,6 +798,12 @@
       "performance": null,
       "market_input_mode": "strict_captured_vintage",
       "lagged_market_inputs": [
+        {
+          "series": "nyh_gasoline",
+          "observation_date": "2026-12-01",
+          "age_calendar_days": 8,
+          "status": "lagged_spot_8_14d"
+        },
         {
           "series": "brent_spot",
           "observation_date": "2026-12-01",
@@ -946,17 +970,17 @@
         },
         "benchmark_version": "last-change-2026-v1",
         "model_version": "part3-34aaede583a9d2fb6290-day_1-G_hybrid",
-        "observation_cutoff": "2026-12-10T02:54:57.212615+02:00",
+        "observation_cutoff": "2026-12-10T09:29:05.518793+02:00",
         "prior_update_revision": 4881,
         "interval_median": 4.0
       },
-      "forecast_id": 45943,
-      "snapshot_id": "eaffca7ab7cedaad1b872288871af527f54ea9f9039f3e85aa4e1261cea7d387"
+      "forecast_id": 45951,
+      "snapshot_id": "886795e32ce1a1efb4352df508fa1f6f753c00181b7c15d5127a66e0e328a0c5"
     },
     {
       "horizon": "day_3",
-      "origin": "2026-12-09T00:54:57.212615+00:00",
-      "endpoint": "2026-12-12T02:54:57.212615+02:00",
+      "origin": "2026-12-09T07:29:05.518793+00:00",
+      "endpoint": "2026-12-12T09:29:05.518793+02:00",
       "target_label": "Prevailing price in 3 calendar days",
       "decision_date": null,
       "scheduled_effective": null,
@@ -995,6 +1019,12 @@
       "performance": null,
       "market_input_mode": "strict_captured_vintage",
       "lagged_market_inputs": [
+        {
+          "series": "nyh_gasoline",
+          "observation_date": "2026-12-01",
+          "age_calendar_days": 8,
+          "status": "lagged_spot_8_14d"
+        },
         {
           "series": "brent_spot",
           "observation_date": "2026-12-01",
@@ -1161,17 +1191,17 @@
         },
         "benchmark_version": "last-change-2026-v1",
         "model_version": "part3-d0289ebedc304dcc4de7-day_3-G_hybrid",
-        "observation_cutoff": "2026-12-12T02:54:57.212615+02:00",
+        "observation_cutoff": "2026-12-12T09:29:05.518793+02:00",
         "prior_update_revision": 4881,
         "interval_median": 4.0
       },
-      "forecast_id": 45944,
-      "snapshot_id": "eaffca7ab7cedaad1b872288871af527f54ea9f9039f3e85aa4e1261cea7d387"
+      "forecast_id": 45952,
+      "snapshot_id": "886795e32ce1a1efb4352df508fa1f6f753c00181b7c15d5127a66e0e328a0c5"
     },
     {
       "horizon": "day_7",
-      "origin": "2026-12-09T00:54:57.212615+00:00",
-      "endpoint": "2026-12-16T02:54:57.212615+02:00",
+      "origin": "2026-12-09T07:29:05.518793+00:00",
+      "endpoint": "2026-12-16T09:29:05.518793+02:00",
       "target_label": "Prevailing price in 7 calendar days",
       "decision_date": null,
       "scheduled_effective": null,
@@ -1210,6 +1240,12 @@
       "performance": null,
       "market_input_mode": "strict_captured_vintage",
       "lagged_market_inputs": [
+        {
+          "series": "nyh_gasoline",
+          "observation_date": "2026-12-01",
+          "age_calendar_days": 8,
+          "status": "lagged_spot_8_14d"
+        },
         {
           "series": "brent_spot",
           "observation_date": "2026-12-01",
@@ -1376,17 +1412,17 @@
         },
         "benchmark_version": "last-change-2026-v1",
         "model_version": "part3-f0afdf92c8244b3ee4d9-day_7-G_hybrid",
-        "observation_cutoff": "2026-12-16T02:54:57.212615+02:00",
+        "observation_cutoff": "2026-12-16T09:29:05.518793+02:00",
         "prior_update_revision": 4881,
         "interval_median": 4.0
       },
-      "forecast_id": 45945,
-      "snapshot_id": "eaffca7ab7cedaad1b872288871af527f54ea9f9039f3e85aa4e1261cea7d387"
+      "forecast_id": 45953,
+      "snapshot_id": "886795e32ce1a1efb4352df508fa1f6f753c00181b7c15d5127a66e0e328a0c5"
     },
     {
       "horizon": "day_14",
-      "origin": "2026-12-09T00:54:57.212615+00:00",
-      "endpoint": "2026-12-23T02:54:57.212615+02:00",
+      "origin": "2026-12-09T07:29:05.518793+00:00",
+      "endpoint": "2026-12-23T09:29:05.518793+02:00",
       "target_label": "Prevailing price in 14 calendar days",
       "decision_date": null,
       "scheduled_effective": null,
@@ -1425,6 +1461,12 @@
       "performance": null,
       "market_input_mode": "strict_captured_vintage",
       "lagged_market_inputs": [
+        {
+          "series": "nyh_gasoline",
+          "observation_date": "2026-12-01",
+          "age_calendar_days": 8,
+          "status": "lagged_spot_8_14d"
+        },
         {
           "series": "brent_spot",
           "observation_date": "2026-12-01",
@@ -1591,17 +1633,17 @@
         },
         "benchmark_version": "last-change-2026-v1",
         "model_version": "part3-461e1fe1925f7c456b9a-day_14-G_hybrid",
-        "observation_cutoff": "2026-12-23T02:54:57.212615+02:00",
+        "observation_cutoff": "2026-12-23T09:29:05.518793+02:00",
         "prior_update_revision": 4881,
         "interval_median": 4.0
       },
-      "forecast_id": 45946,
-      "snapshot_id": "eaffca7ab7cedaad1b872288871af527f54ea9f9039f3e85aa4e1261cea7d387"
+      "forecast_id": 45954,
+      "snapshot_id": "886795e32ce1a1efb4352df508fa1f6f753c00181b7c15d5127a66e0e328a0c5"
     },
     {
       "horizon": "day_30",
-      "origin": "2026-12-09T00:54:57.212615+00:00",
-      "endpoint": "2027-01-08T02:54:57.212615+02:00",
+      "origin": "2026-12-09T07:29:05.518793+00:00",
+      "endpoint": "2027-01-08T09:29:05.518793+02:00",
       "target_label": "Prevailing price in 30 calendar days",
       "decision_date": null,
       "scheduled_effective": null,
@@ -1640,6 +1682,12 @@
       "performance": null,
       "market_input_mode": "strict_captured_vintage",
       "lagged_market_inputs": [
+        {
+          "series": "nyh_gasoline",
+          "observation_date": "2026-12-01",
+          "age_calendar_days": 8,
+          "status": "lagged_spot_8_14d"
+        },
         {
           "series": "brent_spot",
           "observation_date": "2026-12-01",
@@ -1806,12 +1854,12 @@
         },
         "benchmark_version": "last-change-2026-v1",
         "model_version": "part3-a0207757c08a2f4b4e4f-day_30-G_hybrid",
-        "observation_cutoff": "2027-01-08T02:54:57.212615+02:00",
+        "observation_cutoff": "2027-01-08T09:29:05.518793+02:00",
         "prior_update_revision": 4881,
         "interval_median": 4.0
       },
-      "forecast_id": 45947,
-      "snapshot_id": "eaffca7ab7cedaad1b872288871af527f54ea9f9039f3e85aa4e1261cea7d387"
+      "forecast_id": 45955,
+      "snapshot_id": "886795e32ce1a1efb4352df508fa1f6f753c00181b7c15d5127a66e0e328a0c5"
     }
   ],
   "available_market_inputs": {
@@ -2067,16 +2115,16 @@
     "change_since_previous_recorded_price": -6000
   },
   "forecast_ids": [
-    45940,
-    45941,
-    45942,
-    45943,
-    45944,
-    45945,
-    45946,
-    45947
+    45948,
+    45949,
+    45950,
+    45951,
+    45952,
+    45953,
+    45954,
+    45955
   ],
   "snapshot_ids": [
-    "eaffca7ab7cedaad1b872288871af527f54ea9f9039f3e85aa4e1261cea7d387"
+    "886795e32ce1a1efb4352df508fa1f6f753c00181b7c15d5127a66e0e328a0c5"
   ]
 }
