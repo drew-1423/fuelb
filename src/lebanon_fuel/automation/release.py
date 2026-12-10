@@ -104,8 +104,10 @@ def _verify_preserved_inputs(root, payload):
              'Frozen provenance reference mismatch')
 
 
-def _verify_manifest(root, payload):
+def _verify_manifest(root, payload, *, historical=False):
     version = _inventory_version(payload)
+    _require(historical or version == SOURCE_INVENTORY_VERSION,
+             f'Active release requires source inventory version {SOURCE_INVENTORY_VERSION}')
     _require(payload['source_sha256'] == files(root, inventory_version=version),
              'Current release source checksum mismatch')
     _verify_preserved_inputs(root, payload)
@@ -116,8 +118,16 @@ def _verify_manifest(root, payload):
 
 
 def verify(root):
+    """Verify the active manifest using the current source inventory."""
     root = Path(root)
     return _verify_manifest(root, json.loads((root / 'reports/releases/current.json').read_bytes()))
+
+
+def verify_historical(root, manifest_path):
+    """Verify an explicitly selected attestation against its original checkout."""
+    root = Path(root)
+    payload = json.loads((root / manifest_path).read_bytes())
+    return _verify_manifest(root, payload, historical=True)
 
 
 def prepare_sync(root, source_commit, *, previous=None):
@@ -160,8 +170,22 @@ def verify_frozen(root, manifest_path):
 if __name__=='__main__':
     import argparse
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('command',choices=['create','verify','prepare-design']);parser.add_argument('--root',type=Path,default=Path.cwd())
+    parser.add_argument('command', choices=['create', 'verify', 'verify-historical', 'prepare-design'])
+    parser.add_argument('--root', type=Path, default=Path.cwd())
     parser.add_argument('--base-commit')
+    parser.add_argument('--manifest', type=Path, help='Selected historical manifest, relative to --root or absolute')
     args=parser.parse_args()
-    result=create(args.root,args.base_commit) if args.command=='create' else prepare_design(args.root) if args.command=='prepare-design' else verify(args.root)
+    if args.command == 'verify-historical':
+        if args.manifest is None:
+            parser.error('--manifest is required to verify a historical release')
+        result = verify_historical(args.root, args.manifest)
+    else:
+        if args.manifest is not None:
+            parser.error('--manifest is only supported by verify-historical')
+        if args.command == 'create':
+            result = create(args.root, args.base_commit)
+        elif args.command == 'prepare-design':
+            result = prepare_design(args.root)
+        else:
+            result = verify(args.root)
     print(json.dumps({k:v for k,v in result.items() if k not in {'source_sha256','model_sha256'}},indent=2))

@@ -43,9 +43,12 @@ def checksum(path):
     return sha256(path.read_bytes()).hexdigest()
 
 
-def legacy_attestation(checkout):
-    payload = release.create(checkout)
-    payload.pop("source_inventory_version", None)
+def legacy_attestation(checkout, *, explicit_version=False):
+    payload = release.create(checkout, commit_sha="a" * 40)
+    if explicit_version:
+        payload["source_inventory_version"] = 1
+    else:
+        payload.pop("source_inventory_version")
     payload["source_sha256"] = {name: checksum(checkout / name) for name in LEGACY_INPUTS}
     payload["source_identity"] = release.identity(payload["source_sha256"])
     (checkout / "reports/releases/current.json").write_text(json.dumps(payload))
@@ -83,9 +86,56 @@ def test_release_enforces_digest_checks_under_optimized_python(checkout, monkeyp
     assert "Current release source checksum mismatch" in result.stderr
 
 
+@pytest.mark.parametrize("explicit_version", [False, True])
+def test_active_verification_rejects_legacy_inventory_after_migration(checkout, explicit_version):
+    from lebanon_fuel.automation.health import build
+
+    historical = legacy_attestation(checkout, explicit_version=explicit_version)
+    manifest = checkout / "reports/releases/current.json"
+    archived = manifest.with_name("inventory-v1.json")
+    archived.write_bytes(manifest.read_bytes())
+    release.prepare_sync(checkout, "a" * 40)
+    assert release.verify(checkout)["status"] == "passed"
+    assert build(checkout, {})["checks"]["release_verification"]["status"] == "ok"
+
+    # A previously issued v1 inventory omits this runtime file.
+    (checkout / "streamlit_app.py").write_text("updated entrypoint\n")
+    manifest.write_bytes(archived.read_bytes())
+    with pytest.raises(release.VerificationError, match="Active release requires source inventory version 2"):
+        release.verify(checkout)
+    health = build(checkout, {})["checks"]["release_verification"]
+    assert health["status"] == "failed"
+    assert "Active release requires source inventory version 2" in health["detail"]
+    assert release.verify_historical(checkout, archived)["source_identity"] == historical["source_identity"]
+    (checkout / "src/example.py").write_text("changed covered source\n")
+    with pytest.raises(release.VerificationError, match="source checksum mismatch"):
+        release.verify_historical(checkout, archived)
+
+
+@pytest.mark.parametrize("python_flags", [[], ["-O"]])
+def test_release_cli_requires_v2_for_current_and_explicit_path_for_history(checkout, monkeypatch, python_flags):
+    legacy_attestation(checkout)
+    manifest = checkout / "reports/releases/current.json"
+    archived = manifest.with_name("inventory-v1.json")
+    archived.write_bytes(manifest.read_bytes())
+    monkeypatch.setenv("PYTHONPATH", str(ROOT / "src"))
+    command = [sys.executable, *python_flags, "-m", "lebanon_fuel.automation.release"]
+
+    def cli(*args):
+        return subprocess.run([*command, *args, "--root", str(checkout)], capture_output=True, text=True, timeout=15)
+
+    current = cli("verify")
+    assert current.returncode != 0
+    assert "Active release requires source inventory version 2" in current.stderr
+    assert cli("verify-historical").returncode == 2
+    history = cli("verify-historical", "--manifest", "reports/releases/inventory-v1.json")
+    assert history.returncode == 0, history.stderr
+    assert json.loads(history.stdout)["status"] == "passed"
+    assert cli("verify", "--manifest", str(archived)).returncode == 2
+
+
 def test_legacy_manifest_remains_verifiable_and_sync_upgrades_once(checkout):
     historical = legacy_attestation(checkout)
-    assert release.verify(checkout)["source_identity"] == historical["source_identity"]
 
     source = "a" * 40
     release.prepare_sync(checkout, source)
@@ -107,7 +157,6 @@ def test_legacy_manifest_remains_verifiable_and_sync_upgrades_once(checkout):
     assert manifest.read_bytes() == stamped
 
 
-
 def test_sync_restamps_source_only_change_and_keeps_model_identity(checkout):
     prior = release.create(checkout, commit_sha="a" * 40)
     (checkout / "streamlit_app.py").write_text("updated entrypoint\n")
@@ -117,20 +166,59 @@ def test_sync_restamps_source_only_change_and_keeps_model_identity(checkout):
     assert result["commit_sha"] == "b" * 40
     assert result["production_approved"] is False
 
-def test_sync_does_not_restamp_unverified_frozen_inputs(checkout):
+
+@pytest.mark.parametrize("name,message", [
+    ("data/models/frozen.txt", "model checksum"),
+    ("reports/releases/frozen_references.json", "Frozen provenance reference mismatch"),
+])
+def test_sync_does_not_restamp_unverified_frozen_inputs(checkout, name, message):
     legacy_attestation(checkout)
-    (checkout / "data/models/frozen.txt").write_text("different frozen input\n")
-    with pytest.raises(AssertionError, match="model checksum"):
+    manifest = checkout / "reports/releases/current.json"
+    original = manifest.read_bytes()
+    (checkout / name).write_text("different frozen input\n")
+    with pytest.raises(AssertionError, match=message):
         release.prepare_sync(checkout, "c" * 40)
+    assert manifest.read_bytes() == original
 
 
-def test_release_rejects_unknown_inventory_versions(checkout):
+@pytest.mark.parametrize("reuse_deployed", [False, True])
+def test_sync_preserves_old_manifest_when_atomic_replace_fails(checkout, monkeypatch, reuse_deployed):
+    from lebanon_fuel.automation import state
+
+    source = "a" * 40
+    manifest = checkout / "reports/releases/current.json"
+    release.create(checkout, commit_sha=source)
+    deployed = manifest.read_bytes() if reuse_deployed else None
+    legacy_attestation(checkout)
+    original = manifest.read_bytes()
+
+    def blocked_replace(staged, destination):
+        assert Path(destination) == manifest
+        assert Path(staged).parent == manifest.parent
+        assert json.loads(Path(staged).read_bytes())["source_inventory_version"] == 2
+        raise OSError("simulated atomic replacement failure")
+
+    monkeypatch.setattr(state.os, "replace", blocked_replace)
+    with pytest.raises(OSError, match="simulated atomic replacement failure"):
+        release.prepare_sync(checkout, source, previous=deployed)
+    assert manifest.read_bytes() == original
+    assert not list(manifest.parent.glob("current.json.*"))
+
+
+@pytest.mark.parametrize("version", [0, 99, None, True, 2.0, "2"])
+def test_release_rejects_unknown_inventory_versions(checkout, version):
     payload = release.create(checkout)
-    payload["source_inventory_version"] = 99
-    (checkout / "reports/releases/current.json").write_text(json.dumps(payload))
+    payload["source_inventory_version"] = version
+    manifest = checkout / "reports/releases/current.json"
+    manifest.write_text(json.dumps(payload))
     with pytest.raises(AssertionError, match="inventory version"):
         release.verify(checkout)
-
+    with pytest.raises(AssertionError, match="inventory version"):
+        release.verify_historical(checkout, manifest)
+    original = manifest.read_bytes()
+    with pytest.raises(AssertionError, match="inventory version"):
+        release.prepare_sync(checkout, "b" * 40)
+    assert manifest.read_bytes() == original
 
 
 @pytest.mark.parametrize("name", ["refresh", "verify", "sync-streamlit", "dashboard-browser"])
