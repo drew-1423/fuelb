@@ -3,6 +3,7 @@ import numpy as np
 import pandas as pd
 
 from lebanon_fuel.forecasting.uncertainty import direction_class
+from .probabilities import probability_sample
 
 
 def _probability_classes(frame):
@@ -11,29 +12,50 @@ def _probability_classes(frame):
     return direction_class(frame.target_change_lbp_20l, deadband)
 
 
+def _numeric(column):
+    return pd.to_numeric(column, errors='coerce').to_numpy(float, na_value=np.nan)
+
+
+def _mean(values):
+    return float(np.mean(values)) if len(values) else np.nan
+
+
 def score(frame):
-    y=frame.target_change_lbp_20l.to_numpy(float);p=frame.prediction.to_numpy(float);e=p-y
-    n=len(frame);actual_price=frame.base_price_lbp_20l.to_numpy(float)+y;predicted_price=frame.base_price_lbp_20l.to_numpy(float)+p
-    out=dict(n=n,distinct_base_decisions=frame.base_revision_id.nunique(),first_origin=frame.origin.min(),last_origin=frame.origin.max(),
-        price_mae_lbp=float(np.mean(abs(predicted_price-actual_price))),price_rmse_lbp=float(np.sqrt(np.mean((predicted_price-actual_price)**2))),
-        change_mae_lbp=float(np.mean(abs(e))),change_rmse_lbp=float(np.sqrt(np.mean(e**2))),bias_lbp=float(np.mean(e)),
-        direction_accuracy=float(np.mean(np.sign(p)==np.sign(y))),point_no_change_accuracy=float(np.mean((p==0)==(y==0))),
-        actual_no_change_n=int(np.sum(y==0)),point_predicted_no_change_n=int(np.sum(p==0)),
-        no_change_recall=float(np.mean(p[y==0]==0)) if np.any(y==0) else np.nan,
-        no_change_precision=float(np.mean(y[p==0]==0)) if np.any(p==0) else np.nan)
-    probability=frame[['p_decrease','p_unchanged_price','p_increase']].to_numpy(float)
-    good=np.isfinite(probability).all(axis=1) & np.isfinite(y)
-    q=probability[good];classes=_probability_classes(frame)[good]+1
-    out.update(probability_n=int(good.sum()),brier_multiclass=float(np.mean(np.sum((q-np.eye(3)[classes])**2,axis=1))) if len(q) else np.nan,
-        brier_no_change=float(np.mean((q[:,1]-(classes==1))**2)) if len(q) else np.nan,
-        probability_direction_accuracy=float(np.mean(q.argmax(axis=1)==classes)) if len(q) else np.nan,
-        probability_no_change_accuracy=float(np.mean((q.argmax(axis=1)==1)==(classes==1))) if len(q) else np.nan,
-        log_loss=float(np.mean(-np.log(np.clip(q[np.arange(len(q)),classes],1e-12,1)))) if len(q) else np.nan)
-    interval=frame.interval_low.notna()&frame.interval_high.notna();r=frame[interval]
-    out.update(interval_n=len(r),interval_nominal=.9,interval_coverage=float(np.mean((r.interval_low<=r.target_change_lbp_20l)&(r.target_change_lbp_20l<=r.interval_high))) if len(r) else np.nan,
-        interval_width_lbp=float(np.mean(r.interval_high-r.interval_low)) if len(r) else np.nan,
-        zero_width_interval_n=int(np.sum(r.interval_high==r.interval_low)),
-        unavailable_interval_n=n-len(r))
+    actual = _numeric(frame.target_change_lbp_20l)
+    prediction = _numeric(frame.prediction)
+    base = _numeric(frame.base_price_lbp_20l)
+    points = np.isfinite(actual) & np.isfinite(prediction)
+    prices = points & np.isfinite(base)
+    y, p = actual[points], prediction[points]
+    errors = p - y
+    price_errors = (base[prices] + prediction[prices]) - (base[prices] + actual[prices])
+    n = len(frame)
+    out = dict(n=n, point_n=len(errors), distinct_base_decisions=frame.base_revision_id.nunique(),
+        first_origin=frame.origin.min(), last_origin=frame.origin.max(),
+        price_mae_lbp=_mean(abs(price_errors)), price_rmse_lbp=float(np.sqrt(_mean(price_errors**2))),
+        change_mae_lbp=_mean(abs(errors)), change_rmse_lbp=float(np.sqrt(_mean(errors**2))), bias_lbp=_mean(errors),
+        direction_accuracy=_mean(np.sign(p)==np.sign(y)), point_no_change_accuracy=_mean((p==0)==(y==0)),
+        actual_no_change_n=int(np.sum(y==0)), point_predicted_no_change_n=int(np.sum(p==0)),
+        no_change_recall=_mean(p[y==0]==0), no_change_precision=_mean(y[p==0]==0))
+    probabilities = frame[['p_decrease', 'p_unchanged_price', 'p_increase']]
+    # Withheld distributions have no probability values. A declared tolerance needs validation.
+    provided = probabilities.notna().any(axis=1).to_numpy()
+    deadbands = frame['deadband_lbp'].to_numpy(object) if 'deadband_lbp' in frame else np.zeros(n)
+    q, signs, excluded = probability_sample(
+        (row, label, deadband) for row, label, deadband, present in zip(
+            probabilities.itertuples(index=False, name=None), actual, deadbands, provided) if present)
+    classes = signs + 1
+    out.update(probability_n=len(q), probability_excluded_n=sum(excluded.values()), probability_exclusion_reasons=excluded,
+        brier_multiclass=_mean(np.sum((q-np.eye(3)[classes])**2,axis=1)),
+        brier_no_change=_mean((q[:,1]-(classes==1))**2),
+        probability_direction_accuracy=_mean(q.argmax(axis=1)==classes),
+        probability_no_change_accuracy=_mean((q.argmax(axis=1)==1)==(classes==1)),
+        log_loss=_mean(-np.log(np.clip(q[np.arange(len(q)),classes],1e-12,1))))
+    low, high = _numeric(frame.interval_low), _numeric(frame.interval_high)
+    interval = np.isfinite(low) & np.isfinite(high) & np.isfinite(actual)
+    lo, hi, observed = low[interval], high[interval], actual[interval]
+    out.update(interval_n=len(lo), interval_nominal=.9, interval_coverage=_mean((lo<=observed)&(observed<=hi)),
+        interval_width_lbp=_mean(hi-lo), zero_width_interval_n=int(np.sum(hi==lo)), unavailable_interval_n=n-len(lo))
     return out
 
 
