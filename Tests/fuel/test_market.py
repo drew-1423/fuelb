@@ -175,15 +175,24 @@ def test_ec_product_and_unit_schema():
     with pytest.raises(ValueError):list(ec_rows(workbook_bytes(product='Diesel'),'italy_gasoline_ex_tax'))
 
 
-def test_fed_missing_and_schema():
+@pytest.mark.parametrize('currency_metadata', [b'CURRENCY="EUR"', b'CURRENCY="NA" FX="EUR"'])
+def test_fed_missing_and_schema(currency_metadata):
     xml=b'''<Message><Prepared>2025-01-03T12:00:00</Prepared><Series SERIES_NAME="RXI$US_N.B.EU" FREQ="9" CURRENCY="EUR"><AnnotationText>USD per EUR</AnnotationText><Obs TIME_PERIOD="2025-01-01" OBS_STATUS="ND" OBS_VALUE="-9999"/><Obs TIME_PERIOD="2025-01-02" OBS_STATUS="A" OBS_VALUE="1.1"/></Series></Message>'''
+    xml=xml.replace(b'CURRENCY="EUR"', currency_metadata)
     def zipped(content):
         b=BytesIO()
         with ZipFile(b,'w') as z:z.writestr('H10_data.xml',content)
         return b.getvalue()
     rows=list(fed_rows(zipped(xml)))
     assert rows[0]['value'] is None and rows[1]['value']=='1.1'
-    with pytest.raises(ValueError):list(fed_rows(zipped(xml.replace(b'USD per EUR',b'EUR per USD'))))
+    assert rows[1]['unit']=='USD/EUR'
+    for metadata in (b'CURRENCY="NA"', b'CURRENCY="NA" FX="JPY"', b'CURRENCY="EUR" FX="JPY"'):
+        with pytest.raises(ValueError, match='daily euro series schema changed'):
+            list(fed_rows(zipped(xml.replace(currency_metadata, metadata))))
+    with pytest.raises(ValueError, match='daily euro series schema changed'):
+        list(fed_rows(zipped(xml.replace(b'FREQ="9"', b'FREQ="4"'))))
+    with pytest.raises(ValueError, match='direction must be USD per EUR'):
+        list(fed_rows(zipped(xml.replace(b'USD per EUR',b'EUR per USD'))))
 
 
 def test_atomic_parse_failure(market):
