@@ -1,6 +1,6 @@
 # Lebanon gasoline 95 analyst report
 
-Generated 2026-12-09T07:29:22.191675+00:00
+Generated 2026-12-10T21:25:06.812420+00:00
 
 ## Executive summary
 
@@ -8,15 +8,15 @@ The latest corroborated gasoline 95 record is **2,115,000 LBP / 20 L** on 2026-1
 
 ## Expected price movement
 
-QUANTITATIVE MODEL FORECAST: 2,102,634 LBP / 20 L, -12,366 LBP (-0.58%). Estimated announcement: 11 Dec 2026 (Fri cadence). A calibrated 90% interval is not supported for this issuance. Directional probabilities are awaiting calibrated live evidence.
+QUANTITATIVE MODEL FORECAST: 2,104,650 LBP / 20 L, -10,350 LBP (-0.49%). Estimated announcement: 11 Dec 2026 (Fri cadence). A calibrated 90% interval is not supported for this issuance. Directional probabilities are awaiting calibrated live evidence.
 
 ## Primary market drivers
 
-Gasoline / Brent proxy contribution (combined): -4,536 LBP; Domestic lagged adjustment: -3,091 LBP; Fiscal shock indicator: +0 LBP; Other model features: -3,157 LBP; Model intercept: -1,583 LBP. Statistical attribution, not causation. Brent futures has no fresh stored observation. RBOB futures has no fresh stored observation. Brent spot proxy last printed 98.28 USD/bbl on 2026-12-01, +7.06% over the trailing seven-day comparison. [Source](https://www.eia.gov/dnav/pet/hist/RBRTED.htm) New York Harbor gasoline proxy last printed 98.57 USD/bbl on 2026-12-01, +4.92% over the trailing seven-day comparison. [Source](https://www.eia.gov/dnav/pet/hist/EER_EPMRU_PF4_Y35NY_DPGD.htm)
+Gasoline / Brent proxy contribution (combined): +442 LBP; Domestic lagged adjustment: -3,091 LBP; Fiscal shock indicator: +0 LBP; Other model features: -6,119 LBP; Model intercept: -1,583 LBP. Statistical attribution, not causation. Brent futures has no fresh stored observation. RBOB futures has no fresh stored observation. Brent spot proxy last printed 101.36 USD/bbl on 2026-12-08, +3.13% over the trailing seven-day comparison. [Source](https://www.eia.gov/dnav/pet/hist/RBRTED.htm) New York Harbor gasoline proxy last printed 96.14 USD/bbl on 2026-12-08, -2.47% over the trailing seven-day comparison. [Source](https://www.eia.gov/dnav/pet/hist/EER_EPMRU_PF4_Y35NY_DPGD.htm)
 
 ## Commodity market conditions
 
-Brent futures has no fresh stored observation. RBOB futures has no fresh stored observation. Brent spot proxy last printed 98.28 USD/bbl on 2026-12-01, +7.06% over the trailing seven-day comparison. [Source](https://www.eia.gov/dnav/pet/hist/RBRTED.htm) New York Harbor gasoline proxy last printed 98.57 USD/bbl on 2026-12-01, +4.92% over the trailing seven-day comparison. [Source](https://www.eia.gov/dnav/pet/hist/EER_EPMRU_PF4_Y35NY_DPGD.htm)
+Brent futures has no fresh stored observation. RBOB futures has no fresh stored observation. Brent spot proxy last printed 101.36 USD/bbl on 2026-12-08, +3.13% over the trailing seven-day comparison. [Source](https://www.eia.gov/dnav/pet/hist/RBRTED.htm) New York Harbor gasoline proxy last printed 96.14 USD/bbl on 2026-12-08, -2.47% over the trailing seven-day comparison. [Source](https://www.eia.gov/dnav/pet/hist/EER_EPMRU_PF4_Y35NY_DPGD.htm)
 
 ## Domestic regulatory factors
 
@@ -24,7 +24,7 @@ The current pricing formula and regulatory regime remain unresolved in the proje
 
 ## Risks and uncertainty
 
-90% interval coverage does not meet 80%–98% on every evaluated prediction. Fewer than 20 holdout origins; evidence too small for Tier 1. Official effective clocks and complete target sequence are uncertified. Sparse holdout outcomes and assumed historical availability limit reliability. This issuance used delayed market observations: nyh_gasoline, brent_spot.
+90% interval coverage does not meet 80%–98% on every evaluated prediction. Fewer than 20 holdout origins; evidence too small for Tier 1. Official effective clocks and complete target sequence are uncertified. Sparse holdout outcomes and assumed historical availability limit reliability.
 
 ## What could change the forecast
 
@@ -39,7 +39,6 @@ G_hybrid, next recorded update (decision_1). 2026 archive holdout used for model
 - 42 source dates remain quarantined for conflicting prices.
 - market_yahoo: last collection is partial.
 - market_fred: last collection is withdrawn_source_policy.
-- Federal Reserve H.10 direct XML RXI$US_N.B.EU: stale.
 - MOEW decision USD customer payment conversion: stale.
 - Yahoo BZ=F Brent last-day financial futures (NYMEX): no_available_observation.
 - Yahoo RB=F NYMEX RBOB gasoline futures: no_available_observation.

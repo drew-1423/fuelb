@@ -46,8 +46,8 @@
         "actual": 2115000.0,
         "evidence": "provisional_match",
         "evidence_url": "https://www.iptgroup.com.lb/ipt/en/our-stations/fuel-prices",
-        "outcome_id": 155,
-        "outcome_known_at": "2026-12-08T13:00:53.941327+00:00",
+        "outcome_id": 163,
+        "outcome_known_at": "2026-12-10T21:24:53.677884+00:00",
         "baseline_prices": {
           "A_no_change": 2121000,
           "Z_horizon_scaled_change": 2107000,
@@ -572,8 +572,8 @@
         "actual": 2115000.0,
         "evidence": "provisional_match",
         "evidence_url": "https://www.iptgroup.com.lb/ipt/en/our-stations/fuel-prices",
-        "outcome_id": 150,
-        "outcome_known_at": "2026-12-08T13:00:53.866829+00:00",
+        "outcome_id": 158,
+        "outcome_known_at": "2026-12-10T21:24:53.602089+00:00",
         "baseline_prices": {
           "A_no_change": 2135000,
           "Z_horizon_scaled_change": 2089000,
@@ -1635,9 +1635,9 @@
     "starts_at": "2026-11-30T00:00:00+02:00",
     "counts": {
       "selected": 9,
-      "missed_entry": 1,
-      "pending": 8,
-      "coverage_gap": 1
+      "missed_entry": 2,
+      "coverage_gap": 2,
+      "pending": 7
     },
     "comparisons": [],
     "entries": [
@@ -1646,7 +1646,7 @@
         "issued_at": "2026-12-01T01:03:40.790724+00:00",
         "expected_date": "2026-12-02",
         "recorded_date": null,
-        "status": "pending",
+        "status": "coverage_gap",
         "reason": "missing_endpoint_observation",
         "model_version": "part3-34aaede583a9d2fb6290-day_1-G_hybrid-experimental",
         "snapshot_id": "ba1c417ae79d3833bb7b5571185d4769cd00d84d891689671fc3e144163e2277",
@@ -1823,7 +1823,7 @@
         "expected_date": "2026-12-10",
         "recorded_date": null,
         "status": "pending",
-        "reason": "not_matured",
+        "reason": "missing_endpoint_observation",
         "model_version": "part3-34aaede583a9d2fb6290-day_1-G_hybrid-experimental",
         "snapshot_id": "eaffca7ab7cedaad1b872288871af527f54ea9f9039f3e85aa4e1261cea7d387",
         "base_price": 2115000.0,
@@ -2764,7 +2764,7 @@
     "starts_at": "2026-11-30T00:00:00+02:00",
     "counts": {
       "selected": 9,
-      "missed_entry": 1,
+      "missed_entry": 2,
       "coverage_gap": 1,
       "pending": 8
     },
@@ -2908,7 +2908,7 @@
         "expected_date": "2026-12-10",
         "recorded_date": null,
         "status": "pending",
-        "reason": "not_matured",
+        "reason": "missing_endpoint_observation",
         "model_version": "part3-d0289ebedc304dcc4de7-day_3-G_hybrid-experimental",
         "snapshot_id": "31c5623e73e6f6c67bc0169dc2c4fe4eedb46113bbafccd650ab0b484d236c4f",
         "base_price": 2121000.0,
@@ -3893,7 +3893,7 @@
     "starts_at": "2026-11-30T00:00:00+02:00",
     "counts": {
       "selected": 9,
-      "missed_entry": 1,
+      "missed_entry": 2,
       "pending": 9
     },
     "comparisons": [],
@@ -3948,7 +3948,7 @@
         "expected_date": "2026-12-10",
         "recorded_date": null,
         "status": "pending",
-        "reason": "not_matured",
+        "reason": "missing_endpoint_observation",
         "model_version": "part3-f0afdf92c8244b3ee4d9-day_7-G_hybrid-experimental",
         "snapshot_id": "07a88c5b735208b307e47019fe0f6a817bf6a7f41665dc1e292ff07515bb0588",
         "base_price": 2135000.0,
@@ -5021,7 +5021,7 @@
     "starts_at": "2026-11-30T00:00:00+02:00",
     "counts": {
       "selected": 9,
-      "missed_entry": 1,
+      "missed_entry": 2,
       "pending": 9
     },
     "comparisons": [],
@@ -6149,7 +6149,7 @@
     "starts_at": "2026-11-30T00:00:00+02:00",
     "counts": {
       "selected": 9,
-      "missed_entry": 1,
+      "missed_entry": 2,
       "pending": 9
     },
     "comparisons": [],
