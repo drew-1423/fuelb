@@ -170,9 +170,13 @@ def fed_rows(raw):
             raise ValueError('Unexpected H10 XML size')
         root=ET.fromstring(archive.read(info))
     series=[e for e in root.iter() if e.attrib.get('SERIES_NAME')=='RXI$US_N.B.EU']
-    if len(series)!=1 or series[0].attrib.get('FREQ')!='9' or series[0].attrib.get('CURRENCY')!='EUR':
+    if len(series)!=1 or series[0].attrib.get('FREQ')!='9':
         raise ValueError('Federal Reserve daily euro series schema changed')
     element=series[0]
+    currency, fx = element.get('CURRENCY'), element.get('FX')
+    # H.10 uses either the legacy currency attribute or the FX dimension.
+    if not ((currency == 'EUR' and fx in (None, 'EUR')) or (currency == 'NA' and fx == 'EUR')):
+        raise ValueError('Federal Reserve daily euro series schema changed')
     if not any('USD per EUR' in (e.text or '') for e in element.iter()):
         raise ValueError('H10 exchange-rate direction must be USD per EUR')
     prepared=next((e.text for e in root.iter() if e.tag.endswith('Prepared')),None)
