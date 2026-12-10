@@ -1,17 +1,17 @@
 # International market coverage and quality
 
-Generated for 2026-12-09T07:27:56.339021+00:00. Counts below are actual stored observations, not estimates.
+Generated for 2026-12-10T21:23:50.159702+00:00. Counts below are actual stored observations, not estimates.
 
 | Series | Unique valid dates | Earliest | Latest | Latest normalized value | Stale |
 | --- | ---: | --- | --- | --- | --- |
-| brent_spot | 9142 | 1987-05-20 | 2026-12-01 | 98.28 USD/bbl | False |
-| nyh_gasoline | 9190 | 1986-06-02 | 2026-12-01 | 98.574 USD/bbl | False |
-| us_gasoline_stocks | 1926 | 1990-01-05 | 2026-11-27 | 218.82 million_bbl | False |
-| us_crude_stocks | 2305 | 1982-08-20 | 2026-11-27 | 422.194 million_bbl | False |
-| us_refinery_utilization | 1883 | 1990-11-02 | 2026-11-27 | 97.8 percent | False |
-| eurusd | 6994 | 1999-01-04 | 2026-11-23 | 1.0894 USD/EUR | True |
-| italy_gasoline_ex_tax | 1094 | 2005-01-03 | 2026-11-30 | 0.9071 EUR/L | False |
-| greece_gasoline_ex_tax | 1094 | 2005-01-03 | 2026-11-30 | 0.804821 EUR/L | False |
+| brent_spot | 9147 | 1987-05-20 | 2026-12-08 | 101.36 USD/bbl | False |
+| nyh_gasoline | 9195 | 1986-06-02 | 2026-12-08 | 96.138 USD/bbl | False |
+| us_gasoline_stocks | 1927 | 1990-01-05 | 2026-12-04 | 223.235 million_bbl | False |
+| us_crude_stocks | 2306 | 1982-08-20 | 2026-12-04 | 424.555 million_bbl | False |
+| us_refinery_utilization | 1884 | 1990-11-02 | 2026-12-04 | 97.7 percent | False |
+| eurusd | 7002 | 1999-01-04 | 2026-12-04 | 1.0841 USD/EUR | False |
+| italy_gasoline_ex_tax | 1095 | 2005-01-03 | 2026-12-07 | 0.880592 EUR/L | False |
+| greece_gasoline_ex_tax | 1095 | 2005-01-03 | 2026-12-07 | 0.801595 EUR/L | False |
 | lbp_payment_fx | 2 | 2023-05-12 | 2025-05-29 | 89700 LBP/USD | True |
 | brent_futures | 0 | None | None | unknown USD/bbl | True |
 | rbob_futures | 0 | None | None | unknown USD/bbl | True |
@@ -23,15 +23,15 @@ Generated for 2026-12-09T07:27:56.339021+00:00. Counts below are actual stored o
 | Source | Result | Completed UTC | Detail |
 | --- | --- | --- | --- |
 | market_cboe | success | 2026-11-13T16:28:03.126952+00:00 | 4912 reviewed/imported rows |
-| market_ec | success | 2026-12-08T12:59:44.235374+00:00 | 2,190 rows parsed; 0 new observations |
-| market_eia | success | 2026-12-08T12:59:34.087772+00:00 | 24,446 rows parsed; 0 new observations |
-| market_fed | success | 2026-12-08T12:59:51.897756+00:00 | 7,285 rows parsed; 5 new observations |
+| market_ec | success | 2026-12-10T21:23:42.100020+00:00 | 2,192 rows parsed; 2 new observations |
+| market_eia | success | 2026-12-10T21:23:34.195094+00:00 | 24,459 rows parsed; 13 new observations |
+| market_fed | success | 2026-12-10T21:23:49.499147+00:00 | 7,285 rows parsed; 8 new observations |
 | market_official_review | success | 2026-11-14T20:06:38.456497+00:00 | 1 reviewed/imported rows |
 | market_yahoo | partial | 2026-11-12T11:01:09.971477+00:00 | rows parsed: unavailable; 0 new observations; brent_futures: unavailable — AccessStopped: Request denied by robots policy; Stored fallback: brent_spot (latest 2026-11-03); not newly collected futures; rbob_futures: unavailable — AccessStopped: Request denied by robots policy; Stored fallback: nyh_gasoline (latest 2026-11-03); not newly collected futures; gasoil_futures: unavailable — AccessStopped: Request denied by robots policy |
 
 ## Availability and validation
 
-38,835 immutable observations; 293 invalid/missing rows retained. 0 dates with captured value revisions; 0 same-capture contradictions quarantined. Raw hash failures: 0.
+38,858 immutable observations; 293 invalid/missing rows retained. 0 dates with captured value revisions; 0 same-capture contradictions quarantined. Raw hash failures: 0.
 39 long interval candidates; 2833 unclassified weekday/weekly calendar candidates. These include holidays and cannot be called missing market sessions without an authoritative calendar. No filling or interpolation was applied.
 40 large-move review candidates; 0 unusual reference-weekday candidates. Review flags do not prove source errors or erase real market shocks.
 Known per-observation publication timestamps: 0. Documented original historical vintages: 0. Dates in today's workbook are not release timestamps.
