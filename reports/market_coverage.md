@@ -1,6 +1,6 @@
 # International market coverage and quality
 
-Generated for 2026-12-11T01:00:43.512700+00:00. Counts below are actual stored observations, not estimates.
+Generated for 2026-12-11T07:26:37.860158+00:00. Counts below are actual stored observations, not estimates.
 
 | Series | Unique valid dates | Earliest | Latest | Latest normalized value | Stale |
 | --- | ---: | --- | --- | --- | --- |
@@ -35,7 +35,7 @@ Generated for 2026-12-11T01:00:43.512700+00:00. Counts below are actual stored o
 39 long interval candidates; 2833 unclassified weekday/weekly calendar candidates. These include holidays and cannot be called missing market sessions without an authoritative calendar. No filling or interpolation was applied.
 40 large-move review candidates; 0 unusual reference-weekday candidates. Review flags do not prove source errors or erase real market shocks.
 Known per-observation publication timestamps: 0. Documented original historical vintages: 0. Dates in today's workbook are not release timestamps.
-At 1379 historical source-date origins, 9 have any market value proven available by this project's capture/vintage evidence. Origins are assumed 00:00 Asia/Beirut; Lebanese announcement times are still unknown.
+At 1380 historical source-date origins, 10 have any market value proven available by this project's capture/vintage evidence. Origins are assumed 00:00 Asia/Beirut; Lebanese announcement times are still unknown.
 
 ## Historical relationships
 
