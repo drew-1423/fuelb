@@ -29,7 +29,8 @@ def main(argv=None):
     else:
         from .reporting import report
         result=report(root)
-    print(json.dumps(result,indent=2));return 0
+    print(json.dumps(result,indent=2))
+    return int(args.command == 'parse-pdf' and result['extraction_status'] == 'pdf_extraction_failed')
 
 
 if __name__=='__main__':
