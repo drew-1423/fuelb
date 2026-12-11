@@ -159,7 +159,20 @@ def test_research_forecast_cannot_mask_failed_integrity_or_refresh():
     assert result['clocks']['last_refresh_attempted']!=result['clocks']['last_successful_capture']
 
 
-def test_release_checks_current_code_and_original_frozen_bytes_separately(tmp_path):
+@pytest.fixture
+def release_root(tmp_path):
+    source = Path(__file__).resolve().parents[2]
+    names = ('streamlit_app.py', '.streamlit/config.toml', 'scripts/FuelB95.js',
+             'Tests/widget/FuelB95.test.cjs', *(p.name for p in source.glob('requirements-*-lock.txt')))
+    for name in names:
+        path = tmp_path / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text('fixture')
+    return tmp_path
+
+
+def test_release_checks_current_code_and_original_frozen_bytes_separately(release_root):
+    tmp_path = release_root
     from hashlib import sha256
     (tmp_path/'src').mkdir();(tmp_path/'src/view.py').write_text('original = 1\n')
     (tmp_path/'requirements.txt').write_text('');(tmp_path/'pyproject.toml').write_text('')
@@ -183,7 +196,8 @@ def test_release_checks_current_code_and_original_frozen_bytes_separately(tmp_pa
     ('src/view.py', 'runtime_source_digest_mismatch'),
     ('data/models/model.bin', 'release_verification_failed'),
 ])
-def test_integrity_badge_uses_full_release_verification(tmp_path, monkeypatch, tampered, reason):
+def test_integrity_badge_uses_full_release_verification(release_root, monkeypatch, tampered, reason):
+    tmp_path = release_root
     from lebanon_fuel.automation.health import build
     from lebanon_fuel.dashboard import driver
 
