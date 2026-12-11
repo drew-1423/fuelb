@@ -1,15 +1,15 @@
 {
-  "generated_at": "2026-12-11T07:26:37.835953+00:00",
+  "generated_at": "2026-12-11T13:10:27.628117+00:00",
   "as_of_beirut": "2026-12-11",
   "timezone": "Asia/Beirut",
   "ledger_unique_dates": 1380,
   "status_counts": {
-    "supplier_observed": 457,
+    "supplier_observed": 456,
     "document_verified": 4,
     "archive_corroborated": 814,
     "government_archive": 58,
     "conflict": 42,
-    "provisional_corroborated": 4,
+    "provisional_corroborated": 5,
     "supplementary_observed": 1
   },
   "earliest_verified_archive_or_document": "2010-10-27",
@@ -71,10 +71,10 @@
     "duplicate_date_source_price": 10,
     "invalid_price": 1
   },
-  "missing_publication_timestamp_observations": 3232,
-  "unknown_effective_date_observations": 3228,
+  "missing_publication_timestamp_observations": 3233,
+  "unknown_effective_date_observations": 3229,
   "gap_candidates": 170,
-  "cross_source_absent_dates": 376,
+  "cross_source_absent_dates": 375,
   "official_ids_on_multiple_dates": {
     "2017/232": [
       "2017-12-13",
@@ -87,11 +87,11 @@
   },
   "sources": {
     "ipt": {
-      "unique_source_observations": 1319,
-      "valid_unique_dates": 1315,
+      "unique_source_observations": 1320,
+      "valid_unique_dates": 1316,
       "earliest_source_date": "2008-01-02",
-      "latest_source_date": "2026-12-08",
-      "age_days": 3,
+      "latest_source_date": "2026-12-11",
+      "age_days": 0,
       "stale": false,
       "invalid_observations": 0,
       "within_source_conflict_dates": [
@@ -101,14 +101,14 @@
         "2025-09-30"
       ],
       "duplicate_date_extra_observations": 4,
-      "exact_duplicate_rows_in_captures": 90,
+      "exact_duplicate_rows_in_captures": 91,
       "last_successful_run": {
-        "id": 466,
-        "finished_at": "2026-12-11T07:26:17.346519+00:00",
+        "id": 469,
+        "finished_at": "2026-12-11T13:10:07.617883+00:00",
         "details": {
-          "parsed_rows": 1320,
-          "new_observations": 0,
-          "capture_id": 1930
+          "parsed_rows": 1321,
+          "new_observations": 1,
+          "capture_id": 1943
         }
       }
     },
@@ -171,8 +171,8 @@
       "duplicate_date_extra_observations": 33,
       "exact_duplicate_rows_in_captures": 0,
       "last_successful_run": {
-        "id": 468,
-        "finished_at": "2026-12-11T07:26:36.929769+00:00",
+        "id": 471,
+        "finished_at": "2026-12-11T13:10:26.799826+00:00",
         "details": {
           "parsed_rows": 9,
           "new_observations": 0,
@@ -255,12 +255,12 @@
       "duplicate_date_extra_observations": 0,
       "exact_duplicate_rows_in_captures": 0,
       "last_successful_run": {
-        "id": 467,
-        "finished_at": "2026-12-11T07:26:26.550700+00:00",
+        "id": 470,
+        "finished_at": "2026-12-11T13:10:16.912148+00:00",
         "details": {
           "parsed_rows": 1,
-          "new_observations": 1,
-          "capture_id": 1934
+          "new_observations": 0,
+          "capture_id": 1947
         }
       }
     }
@@ -3999,6 +3999,30 @@
       "source_id": "ministry",
       "started_at": "2026-12-11T07:26:27.053651+00:00",
       "finished_at": "2026-12-11T07:26:36.929769+00:00",
+      "status": "success",
+      "details": "{\"parsed_rows\": 9, \"new_observations\": 0, \"pages\": 1}"
+    },
+    {
+      "id": 469,
+      "source_id": "ipt",
+      "started_at": "2026-12-11T13:09:50.320366+00:00",
+      "finished_at": "2026-12-11T13:10:07.617883+00:00",
+      "status": "success",
+      "details": "{\"parsed_rows\": 1321, \"new_observations\": 1, \"capture_id\": 1943}"
+    },
+    {
+      "id": 470,
+      "source_id": "totalenergies",
+      "started_at": "2026-12-11T13:10:08.174475+00:00",
+      "finished_at": "2026-12-11T13:10:16.912148+00:00",
+      "status": "success",
+      "details": "{\"parsed_rows\": 1, \"new_observations\": 0, \"capture_id\": 1947}"
+    },
+    {
+      "id": 471,
+      "source_id": "ministry",
+      "started_at": "2026-12-11T13:10:17.358018+00:00",
+      "finished_at": "2026-12-11T13:10:26.799826+00:00",
       "status": "success",
       "details": "{\"parsed_rows\": 9, \"new_observations\": 0, \"pages\": 1}"
     }
