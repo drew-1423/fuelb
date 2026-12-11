@@ -14,6 +14,7 @@ from lebanon_fuel.domain import BEIRUT, utc_timestamp
 from lebanon_fuel.market.catalog import SERIES
 from lebanon_fuel.storage.baseline import BASELINE_CONFIG
 from lebanon_fuel.validation.decision_tracking import protocol_start
+from lebanon_fuel.validation.probabilities import DEADBAND_FIELD, finite_number, probability_sample
 from .state import now
 
 
@@ -21,17 +22,41 @@ def alert(code, message, severity="warning"):
     return {"code": code, "severity": severity, "message": message}
 
 
+def _decoded_json(payload):
+    try:
+        return json.loads(payload)
+    except (TypeError, ValueError):
+        return None
+
+
+def _probability_rows(rows):
+    for row in rows.itertuples():
+        if pd.notna(row.probabilities_json):
+            target = _decoded_json(row.target_json)
+            # A missing key in valid metadata is legacy exact sign. Invalid metadata is unusable.
+            tolerance = target.get(DEADBAND_FIELD, 0) if isinstance(target, dict) else None
+            yield _decoded_json(row.probabilities_json), row.actual_change, tolerance
+
+
+def _interval_nominal(payload):
+    target = _decoded_json(payload)
+    nominal = target.get('interval_nominal') if isinstance(target, dict) else None
+    return nominal if finite_number(nominal) else None
+
+
 def metric_group(rows):
     """Latest actual revisions only. All errors are forecast minus actual in LBP/20L."""
-    actual = rows.actual_change.to_numpy(float)
-    predicted = rows.predicted_change.to_numpy(float)
+    observed = pd.to_numeric(rows.actual_change, errors='coerce').to_numpy(float, na_value=np.nan)
+    prediction = pd.to_numeric(rows.predicted_change, errors='coerce').to_numpy(float, na_value=np.nan)
+    points = np.isfinite(observed) & np.isfinite(prediction)
+    actual, predicted = observed[points], prediction[points]
     errors = predicted - actual
-    intervals = rows.interval_low.notna() & rows.interval_high.notna()
-    bounded = rows[intervals]
-    distributions = [(json.loads(row.probabilities_json), int(np.sign(row.actual_change)) + 1)
-                     for row in rows.itertuples() if row.probabilities_json]
-    q = np.array([r[0] for r in distributions])
-    y = np.array([r[1] for r in distributions], dtype=int)
+    low = pd.to_numeric(rows.interval_low, errors='coerce').to_numpy(float, na_value=np.nan)
+    high = pd.to_numeric(rows.interval_high, errors='coerce').to_numpy(float, na_value=np.nan)
+    bounded = np.isfinite(low) & np.isfinite(high) & np.isfinite(observed)
+    interval_n = int(bounded.sum())
+    q, classes, excluded = probability_sample(_probability_rows(rows))
+    y = classes + 1
     reliability = []
     if len(q):
         for k, label in enumerate(("decrease", "no_change", "increase")):
@@ -42,18 +67,21 @@ def metric_group(rows):
                         predicted=float(q[use, k].mean()), observed=float((y[use] == k).mean())))
     ece = max((sum(r["n"] * abs(r["predicted"] - r["observed"]) for r in reliability
                    if r["event"] == label) / len(q) for label in ("decrease", "no_change", "increase")), default=None) if len(q) else None
-    nominal = {json.loads(t).get("interval_nominal") for t in bounded.target_json}
-    return dict(n=len(rows), distinct_official_decisions=rows.decision_key.nunique(),
+    nominal = {_interval_nominal(t) for t in rows.loc[bounded, 'target_json']}
+    return dict(n=len(rows), distinct_official_decisions=rows.decision_key.nunique(), point_n=len(errors),
         first_origin=rows.origin.min(), last_origin=rows.origin.max(),
-        mae_lbp=float(np.abs(errors).mean()), rmse_lbp=float(np.sqrt((errors**2).mean())),
-        bias_lbp=float(errors.mean()), directional_accuracy=float((np.sign(actual) == np.sign(predicted)).mean()),
-        no_change_accuracy=float(((actual == 0) == (predicted == 0)).mean()),
-        no_change_baseline_mae_lbp=float(np.abs(actual).mean()),
-        interval_n=len(bounded), interval_nominal=next(iter(nominal)) if len(nominal) == 1 else None,
-        interval_coverage=float(((bounded.interval_low <= bounded.actual_change) &
-                               (bounded.actual_change <= bounded.interval_high)).mean()) if len(bounded) else None,
-        interval_width_lbp=float((bounded.interval_high - bounded.interval_low).mean()) if len(bounded) else None,
-        probability_n=len(q), brier_multiclass=float(((q - np.eye(3)[y])**2).sum(axis=1).mean()) if len(q) else None,
+        mae_lbp=float(np.abs(errors).mean()) if len(errors) else None,
+        rmse_lbp=float(np.sqrt((errors**2).mean())) if len(errors) else None,
+        bias_lbp=float(errors.mean()) if len(errors) else None,
+        directional_accuracy=float((np.sign(actual) == np.sign(predicted)).mean()) if len(errors) else None,
+        no_change_accuracy=float(((actual == 0) == (predicted == 0)).mean()) if len(errors) else None,
+        no_change_baseline_mae_lbp=float(np.abs(actual).mean()) if len(errors) else None,
+        interval_n=interval_n, interval_nominal=next(iter(nominal)) if len(nominal) == 1 else None,
+        interval_coverage=float(((low[bounded] <= observed[bounded]) &
+                                 (observed[bounded] <= high[bounded])).mean()) if interval_n else None,
+        interval_width_lbp=float((high[bounded] - low[bounded]).mean()) if interval_n else None,
+        probability_n=len(q), probability_excluded_n=sum(excluded.values()), probability_exclusion_reasons=excluded,
+        brier_multiclass=float(((q - np.eye(3)[y])**2).sum(axis=1).mean()) if len(q) else None,
         maximum_class_ece=ece, probability_reliability=reliability)
 
 
@@ -80,14 +108,15 @@ def prospective_performance(path, thresholds, *, start=""):
             alerts.append(alert("insufficient_outcomes", f"{model}/{horizon} has too few distinct official outcomes for monitoring conclusions."))
             continue
         reasons = []
-        if metrics["mae_lbp"] > thresholds["mae_review_lbp"]:
-            reasons.append("absolute error exceeds operating limit")
-        if metrics["mae_lbp"] > metrics["no_change_baseline_mae_lbp"] * 1.10:
-            reasons.append("MAE exceeds the no-change baseline by more than 10%")
-        if abs(metrics["bias_lbp"]) > thresholds["absolute_bias_review_lbp"]:
-            reasons.append("persistent signed bias exceeds operating limit")
-        if metrics["directional_accuracy"] < thresholds["direction_review_below"]:
-            reasons.append("directional accuracy below review threshold")
+        if metrics["point_n"]:
+            if metrics["mae_lbp"] > thresholds["mae_review_lbp"]:
+                reasons.append("absolute error exceeds operating limit")
+            if metrics["mae_lbp"] > metrics["no_change_baseline_mae_lbp"] * 1.10:
+                reasons.append("MAE exceeds the no-change baseline by more than 10%")
+            if abs(metrics["bias_lbp"]) > thresholds["absolute_bias_review_lbp"]:
+                reasons.append("persistent signed bias exceeds operating limit")
+            if metrics["directional_accuracy"] < thresholds["direction_review_below"]:
+                reasons.append("directional accuracy below review threshold")
         if metrics["interval_n"] >= thresholds["minimum_outcomes"]:
             nominal = metrics["interval_nominal"]
             if nominal is None or abs(metrics["interval_coverage"] - nominal) > thresholds["coverage_tolerance"]:

@@ -8,6 +8,7 @@ import sqlite3
 import itertools
 from lebanon_fuel.domain import utc_timestamp
 from .decision_events import event_clocks, select_event
+from .probabilities import DEADBAND_FIELD, probability_deadband, valid_distribution
 
 
 def now():return datetime.now(timezone.utc).isoformat()
@@ -125,9 +126,12 @@ class ForecastLedger:
             raise ValueError('An abstention cannot carry numerical uncertainty')
         if prediction is not None and (not math.isfinite(prediction) or base_price is None or base_price + prediction <= 0):
             raise ValueError('Invalid price forecast')
-        if probabilities is not None:
-            if len(probabilities) != 3 or any(not math.isfinite(p) or not 0 <= p <= 1 for p in probabilities) or abs(sum(probabilities) - 1) > 1e-8:
-                raise ValueError('Invalid directional distribution')
+        if not isinstance(target, dict):
+            raise ValueError('Forecast target must be a JSON object')
+        if DEADBAND_FIELD in target:
+            probability_deadband(target[DEADBAND_FIELD])
+        if probabilities is not None and not valid_distribution(probabilities):
+            raise ValueError('Invalid directional distribution')
         if interval is not None and (len(interval) != 2 or not all(math.isfinite(x) for x in interval) or interval[0] > interval[1]):
             raise ValueError('Invalid interval')
         base_price = float(base_price) if base_price is not None else None

@@ -159,7 +159,6 @@ def _outcomes_for_abstentions(db, primary, at):
             yield fid, dict(kind=kind, day=day, decision_key=outcome["decision_key"], outcome_id=outcome["id"],
                             actual=outcome["price"], base=row["base_price"], forecast=None,
                             source_url=outcome["source_url"], known=stamp(attempt["created_at"]))
-            break
 
 
 def report(db, policy, at, *, horizon="decision_1"):
@@ -168,15 +167,15 @@ def report(db, policy, at, *, horizon="decision_1"):
     at = at.isoformat() if isinstance(at, datetime) else at
     chosen, seen = selections(db, policy, at)
     primary = {row["id"]: (row, spec) for row, spec in chosen.values() if row["horizon"] == horizon}
+    current_protocol = policy["version"] == VERSION
     by_id = {}
     for case in _matched(db, stamp(policy["starts_at"]).isoformat(), at, selected_ids=primary):
-        previous = by_id.get(case["forecast_id"])
-        if previous is None or case["kind"] == "official_match":
-            by_id[case["forecast_id"]] = case
+        by_id.setdefault(case["forecast_id"], {})[case["kind"]] = case
     conflicts = set()
-    if policy["version"] == VERSION:
+    if current_protocol:
         cutoff = stamp(at).isoformat()
-        by_id.update(_outcomes_for_abstentions(db, primary, cutoff))
+        for fid, case in _outcomes_for_abstentions(db, primary, cutoff):
+            by_id.setdefault(fid, {})[case["kind"]] = case
         conflicts = {item[0] for item in db.execute("""SELECT decision_key FROM outcomes
             WHERE verification_status='document_verified' AND created_at<? AND available_at<?
             GROUP BY decision_key HAVING count(DISTINCT price)>1""", (cutoff, cutoff))}
@@ -188,10 +187,11 @@ def report(db, policy, at, *, horizon="decision_1"):
     cases_by_day = {}
     entries = []
     attempts = {}
-    current_protocol = policy["version"] == VERSION
     for fid, (row, spec) in primary.items():
         attempt = db.execute(ATTEMPT, {"id": fid, "cutoff": stamp(at).isoformat()}).fetchone()
-        outcome = by_id.get(fid)
+        evidence = by_id.get(fid, {})
+        # The summary has one entry per issuance, with official evidence preferred.
+        outcome = evidence.get("official_match") or evidence.get("provisional_match")
         target = spec.get("endpoint") or spec.get("scheduled_effective") or spec["score_protocol"]["target_key_date"]
         target_day = (stamp(target).astimezone(BEIRUT).date() if "T" in target else date.fromisoformat(target))
         expired = stamp(at).astimezone(BEIRUT).date() > target_day + timedelta(days=policy["outcome_grace_days"])
@@ -212,13 +212,14 @@ def report(db, policy, at, *, horizon="decision_1"):
                                                               **marker["baselines"]},
                                                        origin=row["origin"]))
         if outcome:
-            prices = {"G_hybrid" if current_protocol else "Hybrid": outcome["forecast"], **marker["baselines"]}
-            candidate = dict(outcome, prices=prices)
-            key = (outcome["kind"], outcome["decision_key"]) if current_protocol else outcome["day"]
-            new = key not in cases_by_day
-            if new:
-                cases_by_day[key] = dict(candidate, group=group)
-            status = "matched" if new else "duplicate_target"
+            status = "duplicate_target"
+            for case in evidence.values() if current_protocol else (outcome,):
+                key = (case["kind"], case["decision_key"]) if current_protocol else case["day"]
+                if key not in cases_by_day:
+                    prices = {"G_hybrid" if current_protocol else "Hybrid": case["forecast"], **marker["baselines"]}
+                    cases_by_day[key] = dict(case, prices=prices, group=group)
+                    if case is outcome:
+                        status = "matched"
         elif reason in {"conflict", "anchor_revised", "conflicting_official_editions", "base_anchor_disagrees_requires_review"}:
             status = "disputed"
         elif current_protocol and row["status"] == "abstained":
