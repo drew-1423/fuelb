@@ -1,6 +1,6 @@
 # Lebanese gasoline 95 data quality report
 
-As of 2026-12-11, Asia/Beirut. Generated 2026-12-11T01:00:43.488673+00:00. Counts are database queries over actual captures.
+As of 2026-12-11, Asia/Beirut. Generated 2026-12-11T07:26:37.835953+00:00. Counts are database queries over actual captures.
 
 | Completion measure | Observed result |
 | --- | --- |
@@ -9,7 +9,7 @@ As of 2026-12-11, Asia/Beirut. Generated 2026-12-11T01:00:43.488673+00:00. Count
 | Original-document verified dates | 4; 2010-10-27 to 2025-05-29 |
 | Unique observed official archive IDs (year + number) | 671; incomplete archive, not the total historical decision count |
 | Archive dates without ID | 274 |
-| Candidate ledger dates | 1379 |
+| Candidate ledger dates | 1380 |
 | Conflict dates, quarantined | 42 |
 
 Verification: `document_verified` requires an original government PDF and recorded review. `archive_corroborated` means government HTML and IPT agree on a dated price; it does not authenticate an original decision or its publication time. Taqtek shares ministry lineage and cannot independently establish official truth. No source-labelled date is invented as an effective date.
@@ -24,7 +24,7 @@ Verification: `document_verified` requires an original government PDF and record
 | official_document | 4 | 4 | 2010-10-27 | 2025-05-29 | 561 | True |
 | manual | 21 | 17 | 2026-01-16 | 2026-11-13 | 28 | True |
 | thefuelprice | 7 | 7 | 2026-11-17 | 2026-12-08 | 3 | False |
-| totalenergies | 6 | 6 | 2026-11-20 | 2026-12-08 | 3 | False |
+| totalenergies | 7 | 7 | 2026-11-20 | 2026-12-11 | 0 | False |
 
 Latest successful IPT import parsed 1320 original rows. Semantic observations and unique dates differ because all raw row occurrences, including duplicates and same-day alternatives, are retained in `sightings`.
 
@@ -46,9 +46,9 @@ Observed source-date frequency is in [frequency_by_year.csv](frequency_by_year.c
 
 ## Conflicts and limitations
 
-Status counts: `{"archive_corroborated": 814, "conflict": 42, "document_verified": 4, "government_archive": 58, "provisional_corroborated": 4, "supplementary_observed": 1, "supplier_observed": 456}`. All contradictory valid source values remain in the immutable observation table; disputed dates have null canonical prices. [conflicting_observations.csv](conflicting_observations.csv) links them to observation IDs.
+Status counts: `{"archive_corroborated": 814, "conflict": 42, "document_verified": 4, "government_archive": 58, "provisional_corroborated": 4, "supplementary_observed": 1, "supplier_observed": 457}`. All contradictory valid source values remain in the immutable observation table; disputed dates have null canonical prices. [conflicting_observations.csv](conflicting_observations.csv) links them to observation IDs.
 
-Unknown publication timestamps: 3231 observations. Unknown official effective dates: 3227. Original Excel/HTML dates have no invented midnight release timestamp. Retrieval is stored in UTC and rendered with Asia/Beirut rules.
+Unknown publication timestamps: 3232 observations. Unknown official effective dates: 3228. Original Excel/HTML dates have no invented midnight release timestamp. Retrieval is stored in UTC and rendered with Asia/Beirut rules.
 
 The export records the change since the previous government-backed record and the change since the previous eligible recorded update in separate fields. The recorded-update comparison allows corroborated supplier prices and skips repeated supplementary quotes. An official predecessor requires a complete, verified decision sequence.
 
