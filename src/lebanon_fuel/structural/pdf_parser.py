@@ -6,15 +6,26 @@ digital decrees, and extracts embedded raster images and hashes from scanned dec
 from datetime import date, datetime
 from decimal import Decimal as D
 from hashlib import sha256
+from io import BytesIO
 from pathlib import Path
 import re
 from typing import Any, Dict, List, Optional, Tuple
 
 try:
-    from pypdf import PdfReader
+    from pypdf import PdfReader, errors as pdf_errors
     PYPDF_AVAILABLE = True
 except ImportError:
     PYPDF_AVAILABLE = False
+
+_IMAGE_DECODE_ERRORS = ()
+try:
+    from PIL import UnidentifiedImageError
+except ImportError:
+    pass
+else:
+    _IMAGE_DECODE_ERRORS = (UnidentifiedImageError,)
+if PYPDF_AVAILABLE and hasattr(pdf_errors, "EmptyImageDataError"):
+    _IMAGE_DECODE_ERRORS += (pdf_errors.EmptyImageDataError,)
 
 
 ARABIC_MONTHS = {
@@ -97,46 +108,74 @@ def parse_decision_number(text: str) -> Optional[str]:
     return None
 
 
+def _is_truncated_pillow_image(error: OSError) -> bool:
+    """Identify Pillow's deferred image read failure among plain OSErrors."""
+    detail = str(error)
+    if detail != "image file is truncated" and not detail.startswith("image file is truncated ("):
+        return False
+    origin = error.__traceback__
+    while origin is not None and origin.tb_next is not None:
+        origin = origin.tb_next
+    return origin is not None and origin.tb_frame.f_globals.get("__name__") == "PIL.ImageFile"
+
+
 def extract_pdf_content(pdf_path: Path) -> Dict[str, Any]:
     """Extract raw bytes hash, page text streams, and embedded images from a PDF file."""
     pdf_path = Path(pdf_path)
-    if not pdf_path.exists():
-        raise FileNotFoundError(f"PDF file not found: {pdf_path}")
+    failure = {
+        "path": str(pdf_path), "sha256": None, "page_count": 0,
+        "is_scanned_raster": None, "total_text_length": 0, "pages": [],
+    }
+    try:
+        raw_bytes = pdf_path.read_bytes()
+    except OSError:
+        return dict(failure, failure_reason="file_unreadable", error="PDF file could not be read")
 
-    raw_bytes = pdf_path.read_bytes()
     file_sha256 = sha256(raw_bytes).hexdigest()
-
+    failure["sha256"] = file_sha256
     if not PYPDF_AVAILABLE:
-        return {
-            "path": str(pdf_path),
-            "sha256": file_sha256,
-            "page_count": 0,
-            "pages": [],
-            "error": "pypdf is not installed",
-        }
+        return dict(failure, failure_reason="pdf_reader_unavailable", error="pypdf is not installed")
 
-    reader = PdfReader(pdf_path)
     pages = []
     total_text_length = 0
-
-    for i, page in enumerate(reader.pages):
-        page_text = page.extract_text() or ""
-        total_text_length += len(page_text)
-        image_info = []
-        if hasattr(page, "images"):
-            for img in page.images:
+    try:
+        reader = PdfReader(BytesIO(raw_bytes))
+        for i, page in enumerate(reader.pages):
+            page_text = page.extract_text() or ""
+            total_text_length += len(page_text)
+            image_info = []
+            for img in getattr(page, "images", ()):
                 img_bytes = img.data
                 image_info.append({
                     "name": img.name,
                     "sha256": sha256(img_bytes).hexdigest(),
                     "size_bytes": len(img_bytes),
                 })
-        pages.append({
-            "page_number": i + 1,
-            "text": page_text,
-            "text_length": len(page_text),
-            "images": image_info,
-        })
+            pages.append({
+                "page_number": i + 1,
+                "text": page_text,
+                "text_length": len(page_text),
+                "images": image_info,
+            })
+    except pdf_errors.FileNotDecryptedError:
+        return dict(failure, failure_reason="pdf_encrypted", error="PDF requires a decryption password")
+    except pdf_errors.DependencyError:
+        return dict(failure, failure_reason="pdf_decoder_unavailable", error="A PDF decoder is unavailable")
+    except NotImplementedError:
+        return dict(failure, failure_reason="pdf_unsupported", error="PDF uses an unsupported feature")
+    except UnicodeDecodeError:
+        return dict(failure, failure_reason="pdf_invalid_encoding", error="PDF text encoding could not be decoded")
+    except (*_IMAGE_DECODE_ERRORS, OSError) as error:
+        if not isinstance(error, _IMAGE_DECODE_ERRORS) and not _is_truncated_pillow_image(error):
+            raise
+        return dict(failure, failure_reason="pdf_invalid_image", error="An embedded PDF image could not be decoded")
+    except ImportError as error:
+        # pypdf loads Pillow only when it needs to extract images.
+        if error.name != "PIL" and getattr(error.__cause__, "name", None) != "PIL":
+            raise
+        return dict(failure, failure_reason="pdf_decoder_unavailable", error="A PDF decoder is unavailable")
+    except (pdf_errors.PdfReadError, pdf_errors.ParseError):
+        return dict(failure, failure_reason="pdf_unreadable", error="PDF is unreadable")
 
     is_scanned = total_text_length < 50 and any(p["images"] for p in pages)
 
@@ -196,7 +235,7 @@ def parse_official_pdf(pdf_path: Path, source_url: Optional[str] = None) -> Dict
     full_text = "\n\n".join(p["text"] for p in content["pages"])
     parsed = parse_decree_table(full_text)
 
-    return {
+    result = {
         "file_sha256": content["sha256"],
         "file_path": str(pdf_path),
         "source_url": source_url,
@@ -205,7 +244,14 @@ def parse_official_pdf(pdf_path: Path, source_url: Optional[str] = None) -> Dict
         "date": parsed["date"],
         "decision_number": parsed["decision_number"],
         "products": parsed["products"],
-        "extraction_status": "success_digital_text" if parsed["gasoline_95_found"] else (
-            "scanned_raster_requires_ocr_or_visual_transcription" if content["is_scanned_raster"] else "no_pricing_table_matched"
-        ),
     }
+    if "error" in content:
+        result.update(extraction_status="pdf_extraction_failed", failure_reason=content["failure_reason"],
+                      error=content["error"])
+    elif parsed["gasoline_95_found"]:
+        result["extraction_status"] = "success_digital_text"
+    elif content["is_scanned_raster"]:
+        result["extraction_status"] = "scanned_raster_requires_ocr_or_visual_transcription"
+    else:
+        result["extraction_status"] = "no_pricing_table_matched"
+    return result
