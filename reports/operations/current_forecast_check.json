@@ -1,10 +1,53 @@
 {
-  "origin": "2026-12-11T07:27:49.930553+00:00",
-  "anchor": null,
+  "origin": "2026-12-11T13:11:38.781018+00:00",
+  "anchor": {
+    "absolute_price_change": -16000,
+    "candidate_values": [
+      2119000
+    ],
+    "change_basis": "previous_verified_record_not_certified_previous_decision",
+    "chosen_observation_id": 3234,
+    "corroborating_sources": [
+      {
+        "id": "ipt",
+        "url": "https://www.iptgroup.com.lb/ipt/en/our-stations/fuel-prices"
+      },
+      {
+        "id": "totalenergies",
+        "url": "https://pricing.totalenergies.com.lb/fuelprice/"
+      }
+    ],
+    "date_role": "source_label",
+    "decision_numbers": [],
+    "issues": [],
+    "observation_ids": [
+      3233,
+      3234
+    ],
+    "official_effective_date": null,
+    "percentage_price_change": -0.7494145199063232,
+    "previous_verified_date": "2026-12-01",
+    "previous_verified_price": 2135000,
+    "price_lbp_20l": 2119000,
+    "publication_date": null,
+    "publication_timestamp": null,
+    "regime": "2026_fiscal_changes_unresolved",
+    "regime_status": "provisional_research_bucket",
+    "resolution_id": null,
+    "retrieved_at": "2026-12-11T13:10:07.429744+00:00",
+    "source_date": "2026-12-11",
+    "source_priority": 3,
+    "source_url": "https://www.iptgroup.com.lb/ipt/en/our-stations/fuel-prices",
+    "timezone": "Asia/Beirut",
+    "unit": "LBP/20L",
+    "verification_status": "provisional_corroborated",
+    "revision_id": 4887,
+    "version_known_at": "2026-12-11T13:10:07.783409+00:00"
+  },
   "forecasts": [
     {
       "horizon": "decision_1",
-      "origin": "2026-12-11T07:27:49.930553+00:00",
+      "origin": "2026-12-11T13:11:38.781018+00:00",
       "endpoint": null,
       "target_label": "Price after 1 recorded update(s)",
       "decision_date": "2026-12-15",
@@ -28,27 +71,207 @@
         "estimated": true,
         "limitations": "Date estimates only; announcement times, holidays and extraordinary decisions are unknown"
       },
-      "tier": null,
-      "label": "FORECAST UNAVAILABLE",
-      "status": "abstain",
-      "predicted_price": null,
-      "predicted_change": null,
-      "percentage_change": null,
-      "interval": null,
-      "probabilities": null,
-      "uncertainty": "Unavailable",
-      "attempts": [],
+      "tier": 2,
+      "label": "QUANTITATIVE MODEL FORECAST · PROVISIONAL PRICE ANCHOR",
+      "status": "issued",
+      "predicted_price": 2117307.9406407326,
+      "predicted_change": -1692.0593592671594,
+      "percentage_change": -0.0798517866572515,
+      "uncertainty": "Waiting for a validated prediction range from live outcomes.",
+      "attempts": [
+        {
+          "tier": 1,
+          "reasons": [
+            "Provisional price anchors support research estimates only"
+          ]
+        },
+        {
+          "tier": 2,
+          "reasons": []
+        }
+      ],
       "critical_missing_inputs": [
-        "The newest price needs independent corroboration or has conflicting values."
+        "IPT and another dated source agree on the starting price.",
+        "Exact publication/effective clocks and complete official decision sequence are unresolved.",
+        "Current tax/FX formula and licensed Mediterranean gasoline assessment are unavailable."
       ],
       "pinned_family": "G_hybrid",
-      "forecast_id": 45972,
-      "snapshot_id": "bb6a8fdbed552fac508cd1a2d572b8279c4d2b080a181838a757c91d0d7184be",
-      "model_version": "live-unavailable-v1"
+      "methodology": "G_hybrid",
+      "family": "G_hybrid",
+      "model_version": "part3-fbd34b3d4dadf1a06a16-decision_1-G_hybrid-experimental",
+      "artifact_sha256": "fbd34b3d4dadf1a06a160469dd2c1234f8dee0b133a5f9b4f310d441650b9462",
+      "performance": null,
+      "market_input_mode": "strict_captured_vintage",
+      "lagged_market_inputs": [],
+      "historical_calibration": {
+        "evidence": "historical model calibration; separate from public live calibration",
+        "n": 60,
+        "maximum_label_end": "2026-11-10T22:00:00+00:00",
+        "probability_status": "horizon_conditioned_past_oof_conformal_research",
+        "ovx_regime_conditioning": "pooled_calibration",
+        "requested_ovx_regime": null
+      },
+      "ovx_regime": null,
+      "driver_contributions": {
+        "commodity_pass_through": 3917.6266448430965,
+        "lagged_domestic_momentum": 2055.2907868800858,
+        "fiscal_shock": 0.0,
+        "other_features": -6082.349104263972,
+        "baseline_intercept": -1582.6276867263691,
+        "unit": "LBP/20L",
+        "method": "Exact linear contributions / tree SHAP, ensemble weighted; statistical attribution, not causation"
+      },
+      "base_price": 2119000,
+      "base_source_date": "2026-12-11",
+      "base_revision_id": 4887,
+      "anchor_verification": "provisional_corroborated",
+      "validation_status": "unapproved_research",
+      "future_market_assumption": "Future commodity prices are unknown. No numerical market path is supplied. Policy and commodity shocks may change the result.",
+      "market_window_availability": "assumed_close_windows_within_issuance_capture_cutoff",
+      "anchor_sources": [
+        {
+          "id": "ipt",
+          "url": "https://www.iptgroup.com.lb/ipt/en/our-stations/fuel-prices"
+        },
+        {
+          "id": "totalenergies",
+          "url": "https://pricing.totalenergies.com.lb/fuelprice/"
+        }
+      ],
+      "interval": null,
+      "probabilities": null,
+      "public_calibration": {
+        "cohort": "provisional",
+        "horizon": "decision_1",
+        "artifact": "fbd34b3d4dadf1a06a160469dd2c1234f8dee0b133a5f9b4f310d441650b9462",
+        "evidence_category": "provisional_match",
+        "calibration_n": 1,
+        "evaluation_n": 0,
+        "empirical_coverage": null,
+        "minimum_calibration_n": 30,
+        "minimum_evaluation_n": 20,
+        "nominal": 0.9,
+        "radius": null,
+        "radius_80": null,
+        "levels": {
+          "80": {
+            "nominal": 0.8,
+            "calibration_n": 1,
+            "evaluation_n": 0,
+            "empirical_coverage": null,
+            "mean_evaluated_width_lbp": null,
+            "radius": null,
+            "status": "withheld",
+            "reasons": [
+              "insufficient_nonoverlapping_matured_calibration_cases",
+              "insufficient_chronological_coverage_tests"
+            ]
+          },
+          "90": {
+            "nominal": 0.9,
+            "calibration_n": 1,
+            "evaluation_n": 0,
+            "empirical_coverage": null,
+            "mean_evaluated_width_lbp": null,
+            "radius": null,
+            "status": "withheld",
+            "reasons": [
+              "insufficient_nonoverlapping_matured_calibration_cases",
+              "insufficient_chronological_coverage_tests"
+            ]
+          }
+        },
+        "evidence_strata": {
+          "official_match": {
+            "levels": {
+              "80": {
+                "nominal": 0.8,
+                "calibration_n": 0,
+                "evaluation_n": 0,
+                "empirical_coverage": null,
+                "mean_evaluated_width_lbp": null,
+                "radius": null,
+                "status": "withheld",
+                "reasons": [
+                  "insufficient_nonoverlapping_matured_calibration_cases",
+                  "insufficient_chronological_coverage_tests"
+                ]
+              },
+              "90": {
+                "nominal": 0.9,
+                "calibration_n": 0,
+                "evaluation_n": 0,
+                "empirical_coverage": null,
+                "mean_evaluated_width_lbp": null,
+                "radius": null,
+                "status": "withheld",
+                "reasons": [
+                  "insufficient_nonoverlapping_matured_calibration_cases",
+                  "insufficient_chronological_coverage_tests"
+                ]
+              }
+            },
+            "eligible_n": 0,
+            "raw_distinct_targets": 0
+          },
+          "provisional_match": {
+            "levels": {
+              "80": {
+                "nominal": 0.8,
+                "calibration_n": 1,
+                "evaluation_n": 0,
+                "empirical_coverage": null,
+                "mean_evaluated_width_lbp": null,
+                "radius": null,
+                "status": "withheld",
+                "reasons": [
+                  "insufficient_nonoverlapping_matured_calibration_cases",
+                  "insufficient_chronological_coverage_tests"
+                ]
+              },
+              "90": {
+                "nominal": 0.9,
+                "calibration_n": 1,
+                "evaluation_n": 0,
+                "empirical_coverage": null,
+                "mean_evaluated_width_lbp": null,
+                "radius": null,
+                "status": "withheld",
+                "reasons": [
+                  "insufficient_nonoverlapping_matured_calibration_cases",
+                  "insufficient_chronological_coverage_tests"
+                ]
+              }
+            },
+            "eligible_n": 1,
+            "raw_distinct_targets": 1
+          }
+        },
+        "policy": "Separate outcome-evidence strata; exact horizon/artifact/anchor cohort; nonoverlapping intervals; strictly earlier matured labels; trailing 60 residuals",
+        "target_limitation": "Supplier evaluation is conditional on recorded corroborated quotes and does not certify official publication/effective times"
+      },
+      "score_protocol": {
+        "version": "2026-live-score-v4",
+        "key": "decision_1:2026-12-11",
+        "target_key_date": "2026-12-11",
+        "entry_cutoff": "2026-12-12T22:00:00+00:00",
+        "baselines": {
+          "A_no_change": 2119000,
+          "Z_repeat_one_change": 2123000,
+          "Z_horizon_scaled_change": 2123000
+        },
+        "benchmark_version": "last-change-2026-v1",
+        "model_version": "part3-fbd34b3d4dadf1a06a16-decision_1-G_hybrid",
+        "observation_cutoff": null,
+        "prior_update_revision": 4885,
+        "interval_median": 3.5
+      },
+      "forecast_id": 45980,
+      "snapshot_id": "31449d09a861ccd4668d1986633d09522c95f5d602315331f61c118ad92da1a9"
     },
     {
       "horizon": "decision_2",
-      "origin": "2026-12-11T07:27:49.930553+00:00",
+      "origin": "2026-12-11T13:11:38.781018+00:00",
       "endpoint": null,
       "target_label": "Price after 2 recorded update(s)",
       "decision_date": "2026-12-18",
@@ -72,27 +295,207 @@
         "estimated": true,
         "limitations": "Date estimates only; announcement times, holidays and extraordinary decisions are unknown"
       },
-      "tier": null,
-      "label": "FORECAST UNAVAILABLE",
-      "status": "abstain",
-      "predicted_price": null,
-      "predicted_change": null,
-      "percentage_change": null,
-      "interval": null,
-      "probabilities": null,
-      "uncertainty": "Unavailable",
-      "attempts": [],
+      "tier": 2,
+      "label": "QUANTITATIVE MODEL FORECAST · PROVISIONAL PRICE ANCHOR",
+      "status": "issued",
+      "predicted_price": 2122785.412037146,
+      "predicted_change": 3785.412037146022,
+      "percentage_change": 0.1786414363919784,
+      "uncertainty": "Waiting for a validated prediction range from live outcomes.",
+      "attempts": [
+        {
+          "tier": 1,
+          "reasons": [
+            "Provisional price anchors support research estimates only"
+          ]
+        },
+        {
+          "tier": 2,
+          "reasons": []
+        }
+      ],
       "critical_missing_inputs": [
-        "The newest price needs independent corroboration or has conflicting values."
+        "IPT and another dated source agree on the starting price.",
+        "Exact publication/effective clocks and complete official decision sequence are unresolved.",
+        "Current tax/FX formula and licensed Mediterranean gasoline assessment are unavailable."
       ],
       "pinned_family": "G_hybrid",
-      "forecast_id": 45973,
-      "snapshot_id": "bb6a8fdbed552fac508cd1a2d572b8279c4d2b080a181838a757c91d0d7184be",
-      "model_version": "live-unavailable-v1"
+      "methodology": "G_hybrid",
+      "family": "G_hybrid",
+      "model_version": "part3-b50640d13af84cd6ada0-decision_2-G_hybrid-experimental",
+      "artifact_sha256": "b50640d13af84cd6ada0237fcab22c8aa483d90cc5cd125539be5776f0c1687c",
+      "performance": null,
+      "market_input_mode": "strict_captured_vintage",
+      "lagged_market_inputs": [],
+      "historical_calibration": {
+        "evidence": "historical model calibration; separate from public live calibration",
+        "n": 49,
+        "maximum_label_end": "2025-12-09T22:00:00+00:00",
+        "probability_status": "horizon_conditioned_past_oof_conformal_research",
+        "ovx_regime_conditioning": "pooled_calibration",
+        "requested_ovx_regime": null
+      },
+      "ovx_regime": null,
+      "driver_contributions": {
+        "commodity_pass_through": 5708.4778360141745,
+        "lagged_domestic_momentum": 2881.3729580025997,
+        "fiscal_shock": 0.0,
+        "other_features": -3004.0647698283283,
+        "baseline_intercept": -1800.373987042425,
+        "unit": "LBP/20L",
+        "method": "Exact linear contributions / tree SHAP, ensemble weighted; statistical attribution, not causation"
+      },
+      "base_price": 2119000,
+      "base_source_date": "2026-12-11",
+      "base_revision_id": 4887,
+      "anchor_verification": "provisional_corroborated",
+      "validation_status": "unapproved_research",
+      "future_market_assumption": "Future commodity prices are unknown. No numerical market path is supplied. Policy and commodity shocks may change the result.",
+      "market_window_availability": "assumed_close_windows_within_issuance_capture_cutoff",
+      "anchor_sources": [
+        {
+          "id": "ipt",
+          "url": "https://www.iptgroup.com.lb/ipt/en/our-stations/fuel-prices"
+        },
+        {
+          "id": "totalenergies",
+          "url": "https://pricing.totalenergies.com.lb/fuelprice/"
+        }
+      ],
+      "interval": null,
+      "probabilities": null,
+      "public_calibration": {
+        "cohort": "provisional",
+        "horizon": "decision_2",
+        "artifact": "b50640d13af84cd6ada0237fcab22c8aa483d90cc5cd125539be5776f0c1687c",
+        "evidence_category": "provisional_match",
+        "calibration_n": 1,
+        "evaluation_n": 0,
+        "empirical_coverage": null,
+        "minimum_calibration_n": 30,
+        "minimum_evaluation_n": 20,
+        "nominal": 0.9,
+        "radius": null,
+        "radius_80": null,
+        "levels": {
+          "80": {
+            "nominal": 0.8,
+            "calibration_n": 1,
+            "evaluation_n": 0,
+            "empirical_coverage": null,
+            "mean_evaluated_width_lbp": null,
+            "radius": null,
+            "status": "withheld",
+            "reasons": [
+              "insufficient_nonoverlapping_matured_calibration_cases",
+              "insufficient_chronological_coverage_tests"
+            ]
+          },
+          "90": {
+            "nominal": 0.9,
+            "calibration_n": 1,
+            "evaluation_n": 0,
+            "empirical_coverage": null,
+            "mean_evaluated_width_lbp": null,
+            "radius": null,
+            "status": "withheld",
+            "reasons": [
+              "insufficient_nonoverlapping_matured_calibration_cases",
+              "insufficient_chronological_coverage_tests"
+            ]
+          }
+        },
+        "evidence_strata": {
+          "official_match": {
+            "levels": {
+              "80": {
+                "nominal": 0.8,
+                "calibration_n": 0,
+                "evaluation_n": 0,
+                "empirical_coverage": null,
+                "mean_evaluated_width_lbp": null,
+                "radius": null,
+                "status": "withheld",
+                "reasons": [
+                  "insufficient_nonoverlapping_matured_calibration_cases",
+                  "insufficient_chronological_coverage_tests"
+                ]
+              },
+              "90": {
+                "nominal": 0.9,
+                "calibration_n": 0,
+                "evaluation_n": 0,
+                "empirical_coverage": null,
+                "mean_evaluated_width_lbp": null,
+                "radius": null,
+                "status": "withheld",
+                "reasons": [
+                  "insufficient_nonoverlapping_matured_calibration_cases",
+                  "insufficient_chronological_coverage_tests"
+                ]
+              }
+            },
+            "eligible_n": 0,
+            "raw_distinct_targets": 0
+          },
+          "provisional_match": {
+            "levels": {
+              "80": {
+                "nominal": 0.8,
+                "calibration_n": 1,
+                "evaluation_n": 0,
+                "empirical_coverage": null,
+                "mean_evaluated_width_lbp": null,
+                "radius": null,
+                "status": "withheld",
+                "reasons": [
+                  "insufficient_nonoverlapping_matured_calibration_cases",
+                  "insufficient_chronological_coverage_tests"
+                ]
+              },
+              "90": {
+                "nominal": 0.9,
+                "calibration_n": 1,
+                "evaluation_n": 0,
+                "empirical_coverage": null,
+                "mean_evaluated_width_lbp": null,
+                "radius": null,
+                "status": "withheld",
+                "reasons": [
+                  "insufficient_nonoverlapping_matured_calibration_cases",
+                  "insufficient_chronological_coverage_tests"
+                ]
+              }
+            },
+            "eligible_n": 1,
+            "raw_distinct_targets": 1
+          }
+        },
+        "policy": "Separate outcome-evidence strata; exact horizon/artifact/anchor cohort; nonoverlapping intervals; strictly earlier matured labels; trailing 60 residuals",
+        "target_limitation": "Supplier evaluation is conditional on recorded corroborated quotes and does not certify official publication/effective times"
+      },
+      "score_protocol": {
+        "version": "2026-live-score-v4",
+        "key": "decision_2:2026-12-11",
+        "target_key_date": "2026-12-11",
+        "entry_cutoff": "2026-12-12T22:00:00+00:00",
+        "baselines": {
+          "A_no_change": 2119000,
+          "Z_repeat_one_change": 2123000,
+          "Z_horizon_scaled_change": 2127000
+        },
+        "benchmark_version": "last-change-2026-v1",
+        "model_version": "part3-b50640d13af84cd6ada0-decision_2-G_hybrid",
+        "observation_cutoff": null,
+        "prior_update_revision": 4885,
+        "interval_median": 3.5
+      },
+      "forecast_id": 45981,
+      "snapshot_id": "31449d09a861ccd4668d1986633d09522c95f5d602315331f61c118ad92da1a9"
     },
     {
       "horizon": "decision_4",
-      "origin": "2026-12-11T07:27:49.930553+00:00",
+      "origin": "2026-12-11T13:11:38.781018+00:00",
       "endpoint": null,
       "target_label": "Price after 4 recorded update(s)",
       "decision_date": "2026-12-25",
@@ -116,243 +519,1243 @@
         "estimated": true,
         "limitations": "Date estimates only; announcement times, holidays and extraordinary decisions are unknown"
       },
-      "tier": null,
-      "label": "FORECAST UNAVAILABLE",
-      "status": "abstain",
-      "predicted_price": null,
-      "predicted_change": null,
-      "percentage_change": null,
-      "interval": null,
-      "probabilities": null,
-      "uncertainty": "Unavailable",
-      "attempts": [],
+      "tier": 2,
+      "label": "QUANTITATIVE MODEL FORECAST · PROVISIONAL PRICE ANCHOR",
+      "status": "issued",
+      "predicted_price": 2127541.478649929,
+      "predicted_change": 8541.47864992937,
+      "percentage_change": 0.403090073144378,
+      "uncertainty": "Waiting for a validated prediction range from live outcomes.",
+      "attempts": [
+        {
+          "tier": 1,
+          "reasons": [
+            "Provisional price anchors support research estimates only"
+          ]
+        },
+        {
+          "tier": 2,
+          "reasons": []
+        }
+      ],
       "critical_missing_inputs": [
-        "The newest price needs independent corroboration or has conflicting values."
+        "IPT and another dated source agree on the starting price.",
+        "Exact publication/effective clocks and complete official decision sequence are unresolved.",
+        "Current tax/FX formula and licensed Mediterranean gasoline assessment are unavailable."
       ],
       "pinned_family": "G_hybrid",
-      "forecast_id": 45974,
-      "snapshot_id": "bb6a8fdbed552fac508cd1a2d572b8279c4d2b080a181838a757c91d0d7184be",
-      "model_version": "live-unavailable-v1"
+      "methodology": "G_hybrid",
+      "family": "G_hybrid",
+      "model_version": "part3-b4f2d76bb9c2bada3f63-decision_4-G_hybrid-experimental",
+      "artifact_sha256": "b4f2d76bb9c2bada3f6378ad1fde238c342d5e2ca263d3e8f6992d3ae723a4a1",
+      "performance": null,
+      "market_input_mode": "strict_captured_vintage",
+      "lagged_market_inputs": [],
+      "historical_calibration": {
+        "evidence": "historical model calibration; separate from public live calibration",
+        "n": 22,
+        "maximum_label_end": "2025-12-12T22:00:00+00:00",
+        "probability_status": "horizon_conditioned_past_oof_conformal_research",
+        "ovx_regime_conditioning": "pooled_calibration",
+        "requested_ovx_regime": null
+      },
+      "ovx_regime": null,
+      "driver_contributions": {
+        "commodity_pass_through": 1013.0215415675912,
+        "lagged_domestic_momentum": 7078.543421237121,
+        "fiscal_shock": 0.0,
+        "other_features": 4102.107400192739,
+        "baseline_intercept": -3652.1937130680835,
+        "unit": "LBP/20L",
+        "method": "Exact linear contributions / tree SHAP, ensemble weighted; statistical attribution, not causation"
+      },
+      "base_price": 2119000,
+      "base_source_date": "2026-12-11",
+      "base_revision_id": 4887,
+      "anchor_verification": "provisional_corroborated",
+      "validation_status": "unapproved_research",
+      "future_market_assumption": "Future commodity prices are unknown. No numerical market path is supplied. Policy and commodity shocks may change the result.",
+      "market_window_availability": "assumed_close_windows_within_issuance_capture_cutoff",
+      "anchor_sources": [
+        {
+          "id": "ipt",
+          "url": "https://www.iptgroup.com.lb/ipt/en/our-stations/fuel-prices"
+        },
+        {
+          "id": "totalenergies",
+          "url": "https://pricing.totalenergies.com.lb/fuelprice/"
+        }
+      ],
+      "interval": null,
+      "probabilities": null,
+      "public_calibration": {
+        "cohort": "provisional",
+        "horizon": "decision_4",
+        "artifact": "b4f2d76bb9c2bada3f6378ad1fde238c342d5e2ca263d3e8f6992d3ae723a4a1",
+        "evidence_category": "provisional_match",
+        "calibration_n": 1,
+        "evaluation_n": 0,
+        "empirical_coverage": null,
+        "minimum_calibration_n": 30,
+        "minimum_evaluation_n": 20,
+        "nominal": 0.9,
+        "radius": null,
+        "radius_80": null,
+        "levels": {
+          "80": {
+            "nominal": 0.8,
+            "calibration_n": 1,
+            "evaluation_n": 0,
+            "empirical_coverage": null,
+            "mean_evaluated_width_lbp": null,
+            "radius": null,
+            "status": "withheld",
+            "reasons": [
+              "insufficient_nonoverlapping_matured_calibration_cases",
+              "insufficient_chronological_coverage_tests"
+            ]
+          },
+          "90": {
+            "nominal": 0.9,
+            "calibration_n": 1,
+            "evaluation_n": 0,
+            "empirical_coverage": null,
+            "mean_evaluated_width_lbp": null,
+            "radius": null,
+            "status": "withheld",
+            "reasons": [
+              "insufficient_nonoverlapping_matured_calibration_cases",
+              "insufficient_chronological_coverage_tests"
+            ]
+          }
+        },
+        "evidence_strata": {
+          "official_match": {
+            "levels": {
+              "80": {
+                "nominal": 0.8,
+                "calibration_n": 0,
+                "evaluation_n": 0,
+                "empirical_coverage": null,
+                "mean_evaluated_width_lbp": null,
+                "radius": null,
+                "status": "withheld",
+                "reasons": [
+                  "insufficient_nonoverlapping_matured_calibration_cases",
+                  "insufficient_chronological_coverage_tests"
+                ]
+              },
+              "90": {
+                "nominal": 0.9,
+                "calibration_n": 0,
+                "evaluation_n": 0,
+                "empirical_coverage": null,
+                "mean_evaluated_width_lbp": null,
+                "radius": null,
+                "status": "withheld",
+                "reasons": [
+                  "insufficient_nonoverlapping_matured_calibration_cases",
+                  "insufficient_chronological_coverage_tests"
+                ]
+              }
+            },
+            "eligible_n": 0,
+            "raw_distinct_targets": 0
+          },
+          "provisional_match": {
+            "levels": {
+              "80": {
+                "nominal": 0.8,
+                "calibration_n": 1,
+                "evaluation_n": 0,
+                "empirical_coverage": null,
+                "mean_evaluated_width_lbp": null,
+                "radius": null,
+                "status": "withheld",
+                "reasons": [
+                  "insufficient_nonoverlapping_matured_calibration_cases",
+                  "insufficient_chronological_coverage_tests"
+                ]
+              },
+              "90": {
+                "nominal": 0.9,
+                "calibration_n": 1,
+                "evaluation_n": 0,
+                "empirical_coverage": null,
+                "mean_evaluated_width_lbp": null,
+                "radius": null,
+                "status": "withheld",
+                "reasons": [
+                  "insufficient_nonoverlapping_matured_calibration_cases",
+                  "insufficient_chronological_coverage_tests"
+                ]
+              }
+            },
+            "eligible_n": 1,
+            "raw_distinct_targets": 1
+          }
+        },
+        "policy": "Separate outcome-evidence strata; exact horizon/artifact/anchor cohort; nonoverlapping intervals; strictly earlier matured labels; trailing 60 residuals",
+        "target_limitation": "Supplier evaluation is conditional on recorded corroborated quotes and does not certify official publication/effective times"
+      },
+      "score_protocol": {
+        "version": "2026-live-score-v4",
+        "key": "decision_4:2026-12-11",
+        "target_key_date": "2026-12-11",
+        "entry_cutoff": "2026-12-12T22:00:00+00:00",
+        "baselines": {
+          "A_no_change": 2119000,
+          "Z_repeat_one_change": 2123000,
+          "Z_horizon_scaled_change": 2135000
+        },
+        "benchmark_version": "last-change-2026-v1",
+        "model_version": "part3-b4f2d76bb9c2bada3f63-decision_4-G_hybrid",
+        "observation_cutoff": null,
+        "prior_update_revision": 4885,
+        "interval_median": 3.5
+      },
+      "forecast_id": 45982,
+      "snapshot_id": "31449d09a861ccd4668d1986633d09522c95f5d602315331f61c118ad92da1a9"
     },
     {
       "horizon": "day_1",
-      "origin": "2026-12-11T07:27:49.930553+00:00",
-      "endpoint": "2026-12-12T09:27:49.930553+02:00",
+      "origin": "2026-12-11T13:11:38.781018+00:00",
+      "endpoint": "2026-12-12T15:11:38.781018+02:00",
       "target_label": "Prevailing price in 1 calendar days",
       "decision_date": null,
       "scheduled_effective": null,
       "schedule_basis": null,
       "schedule_estimated": false,
       "schedule_details": null,
-      "tier": null,
-      "label": "FORECAST UNAVAILABLE",
-      "status": "abstain",
-      "predicted_price": null,
-      "predicted_change": null,
-      "percentage_change": null,
-      "interval": null,
-      "probabilities": null,
-      "uncertainty": "Unavailable",
-      "attempts": [],
+      "tier": 2,
+      "label": "QUANTITATIVE MODEL FORECAST · PROVISIONAL PRICE ANCHOR",
+      "status": "issued",
+      "predicted_price": 2121513.1431600377,
+      "predicted_change": 2513.1431600377055,
+      "percentage_change": 0.11860043228115646,
+      "uncertainty": "Waiting for a validated prediction range from live outcomes.",
+      "attempts": [
+        {
+          "tier": 1,
+          "reasons": [
+            "Provisional price anchors support research estimates only"
+          ]
+        },
+        {
+          "tier": 2,
+          "reasons": []
+        }
+      ],
       "critical_missing_inputs": [
-        "The newest price needs independent corroboration or has conflicting values."
+        "IPT and another dated source agree on the starting price.",
+        "Exact publication/effective clocks and complete official decision sequence are unresolved.",
+        "Current tax/FX formula and licensed Mediterranean gasoline assessment are unavailable."
       ],
       "pinned_family": "G_hybrid",
+      "methodology": "G_hybrid",
+      "family": "G_hybrid",
+      "model_version": "part3-34aaede583a9d2fb6290-day_1-G_hybrid-experimental",
+      "artifact_sha256": "34aaede583a9d2fb62900fce02d50ebd07a18fcc7c9616e2d042387a53861a7e",
+      "performance": null,
+      "market_input_mode": "strict_captured_vintage",
+      "lagged_market_inputs": [],
+      "historical_calibration": {
+        "evidence": "historical model calibration; separate from public live calibration",
+        "n": 60,
+        "maximum_label_end": "2025-12-22T22:00:00+00:00",
+        "probability_status": "horizon_conditioned_past_oof_conformal_research",
+        "ovx_regime_conditioning": "pooled_calibration",
+        "requested_ovx_regime": null
+      },
+      "ovx_regime": null,
+      "driver_contributions": {
+        "commodity_pass_through": 1843.4433788864037,
+        "lagged_domestic_momentum": 534.1963646091466,
+        "fiscal_shock": 0.0,
+        "other_features": 355.39189523484873,
+        "baseline_intercept": -219.8884786926929,
+        "unit": "LBP/20L",
+        "method": "Exact linear contributions / tree SHAP, ensemble weighted; statistical attribution, not causation"
+      },
+      "base_price": 2119000,
+      "base_source_date": "2026-12-11",
+      "base_revision_id": 4887,
+      "anchor_verification": "provisional_corroborated",
+      "validation_status": "unapproved_research",
+      "future_market_assumption": "Future commodity prices are unknown. No numerical market path is supplied. Policy and commodity shocks may change the result.",
+      "market_window_availability": "assumed_close_windows_within_issuance_capture_cutoff",
+      "anchor_sources": [
+        {
+          "id": "ipt",
+          "url": "https://www.iptgroup.com.lb/ipt/en/our-stations/fuel-prices"
+        },
+        {
+          "id": "totalenergies",
+          "url": "https://pricing.totalenergies.com.lb/fuelprice/"
+        }
+      ],
+      "interval": null,
+      "probabilities": null,
+      "public_calibration": {
+        "cohort": "provisional",
+        "horizon": "day_1",
+        "artifact": "34aaede583a9d2fb62900fce02d50ebd07a18fcc7c9616e2d042387a53861a7e",
+        "evidence_category": "official_match",
+        "calibration_n": 0,
+        "evaluation_n": 0,
+        "empirical_coverage": null,
+        "minimum_calibration_n": 30,
+        "minimum_evaluation_n": 20,
+        "nominal": 0.9,
+        "radius": null,
+        "radius_80": null,
+        "levels": {
+          "80": {
+            "nominal": 0.8,
+            "calibration_n": 0,
+            "evaluation_n": 0,
+            "empirical_coverage": null,
+            "mean_evaluated_width_lbp": null,
+            "radius": null,
+            "status": "withheld",
+            "reasons": [
+              "insufficient_nonoverlapping_matured_calibration_cases",
+              "insufficient_chronological_coverage_tests"
+            ]
+          },
+          "90": {
+            "nominal": 0.9,
+            "calibration_n": 0,
+            "evaluation_n": 0,
+            "empirical_coverage": null,
+            "mean_evaluated_width_lbp": null,
+            "radius": null,
+            "status": "withheld",
+            "reasons": [
+              "insufficient_nonoverlapping_matured_calibration_cases",
+              "insufficient_chronological_coverage_tests"
+            ]
+          }
+        },
+        "evidence_strata": {
+          "official_match": {
+            "levels": {
+              "80": {
+                "nominal": 0.8,
+                "calibration_n": 0,
+                "evaluation_n": 0,
+                "empirical_coverage": null,
+                "mean_evaluated_width_lbp": null,
+                "radius": null,
+                "status": "withheld",
+                "reasons": [
+                  "insufficient_nonoverlapping_matured_calibration_cases",
+                  "insufficient_chronological_coverage_tests"
+                ]
+              },
+              "90": {
+                "nominal": 0.9,
+                "calibration_n": 0,
+                "evaluation_n": 0,
+                "empirical_coverage": null,
+                "mean_evaluated_width_lbp": null,
+                "radius": null,
+                "status": "withheld",
+                "reasons": [
+                  "insufficient_nonoverlapping_matured_calibration_cases",
+                  "insufficient_chronological_coverage_tests"
+                ]
+              }
+            },
+            "eligible_n": 0,
+            "raw_distinct_targets": 0
+          },
+          "provisional_match": {
+            "levels": {
+              "80": {
+                "nominal": 0.8,
+                "calibration_n": 0,
+                "evaluation_n": 0,
+                "empirical_coverage": null,
+                "mean_evaluated_width_lbp": null,
+                "radius": null,
+                "status": "withheld",
+                "reasons": [
+                  "insufficient_nonoverlapping_matured_calibration_cases",
+                  "insufficient_chronological_coverage_tests"
+                ]
+              },
+              "90": {
+                "nominal": 0.9,
+                "calibration_n": 0,
+                "evaluation_n": 0,
+                "empirical_coverage": null,
+                "mean_evaluated_width_lbp": null,
+                "radius": null,
+                "status": "withheld",
+                "reasons": [
+                  "insufficient_nonoverlapping_matured_calibration_cases",
+                  "insufficient_chronological_coverage_tests"
+                ]
+              }
+            },
+            "eligible_n": 0,
+            "raw_distinct_targets": 0
+          }
+        },
+        "policy": "Separate outcome-evidence strata; exact horizon/artifact/anchor cohort; nonoverlapping intervals; strictly earlier matured labels; trailing 60 residuals",
+        "target_limitation": "Reviewed complete official outcome sequence"
+      },
       "score_protocol": {
         "version": "2026-live-score-v4",
         "key": "day_1:2026-12-12",
         "target_key_date": "2026-12-12",
         "entry_cutoff": "2026-12-11T10:00:00+00:00",
         "baselines": {
-          "A_no_change": null,
-          "Z_repeat_one_change": null,
-          "Z_horizon_scaled_change": null
+          "A_no_change": 2119000,
+          "Z_repeat_one_change": 2123000,
+          "Z_horizon_scaled_change": 2120142.8571428573
         },
         "benchmark_version": "last-change-2026-v1",
         "model_version": "part3-34aaede583a9d2fb6290-day_1-G_hybrid",
-        "observation_cutoff": "2026-12-12T09:27:49.930553+02:00",
-        "prior_update_revision": null,
-        "interval_median": null
+        "observation_cutoff": "2026-12-12T15:11:38.781018+02:00",
+        "prior_update_revision": 4885,
+        "interval_median": 3.5
       },
-      "forecast_id": 45975,
-      "snapshot_id": "bb6a8fdbed552fac508cd1a2d572b8279c4d2b080a181838a757c91d0d7184be",
-      "model_version": "live-unavailable-v1"
+      "forecast_id": 45983,
+      "snapshot_id": "31449d09a861ccd4668d1986633d09522c95f5d602315331f61c118ad92da1a9"
     },
     {
       "horizon": "day_3",
-      "origin": "2026-12-11T07:27:49.930553+00:00",
-      "endpoint": "2026-12-14T09:27:49.930553+02:00",
+      "origin": "2026-12-11T13:11:38.781018+00:00",
+      "endpoint": "2026-12-14T15:11:38.781018+02:00",
       "target_label": "Prevailing price in 3 calendar days",
       "decision_date": null,
       "scheduled_effective": null,
       "schedule_basis": null,
       "schedule_estimated": false,
       "schedule_details": null,
-      "tier": null,
-      "label": "FORECAST UNAVAILABLE",
-      "status": "abstain",
-      "predicted_price": null,
-      "predicted_change": null,
-      "percentage_change": null,
-      "interval": null,
-      "probabilities": null,
-      "uncertainty": "Unavailable",
-      "attempts": [],
+      "tier": 2,
+      "label": "QUANTITATIVE MODEL FORECAST · PROVISIONAL PRICE ANCHOR",
+      "status": "issued",
+      "predicted_price": 2126199.9619558775,
+      "predicted_change": 7199.961955877565,
+      "percentage_change": 0.3397811210890781,
+      "uncertainty": "Waiting for a validated prediction range from live outcomes.",
+      "attempts": [
+        {
+          "tier": 1,
+          "reasons": [
+            "Provisional price anchors support research estimates only"
+          ]
+        },
+        {
+          "tier": 2,
+          "reasons": []
+        }
+      ],
       "critical_missing_inputs": [
-        "The newest price needs independent corroboration or has conflicting values."
+        "IPT and another dated source agree on the starting price.",
+        "Exact publication/effective clocks and complete official decision sequence are unresolved.",
+        "Current tax/FX formula and licensed Mediterranean gasoline assessment are unavailable."
       ],
       "pinned_family": "G_hybrid",
+      "methodology": "G_hybrid",
+      "family": "G_hybrid",
+      "model_version": "part3-d0289ebedc304dcc4de7-day_3-G_hybrid-experimental",
+      "artifact_sha256": "d0289ebedc304dcc4de79f8da820220347066a71491602e1850d05a2a7c5162d",
+      "performance": null,
+      "market_input_mode": "strict_captured_vintage",
+      "lagged_market_inputs": [],
+      "historical_calibration": {
+        "evidence": "historical model calibration; separate from public live calibration",
+        "n": 60,
+        "maximum_label_end": "2025-12-22T22:00:00+00:00",
+        "probability_status": "horizon_conditioned_past_oof_conformal_research",
+        "ovx_regime_conditioning": "pooled_calibration",
+        "requested_ovx_regime": null
+      },
+      "ovx_regime": null,
+      "driver_contributions": {
+        "commodity_pass_through": 4675.759045835295,
+        "lagged_domestic_momentum": 3754.0124700740857,
+        "fiscal_shock": 0.0,
+        "other_features": -58.11013319720951,
+        "baseline_intercept": -1171.6994268346095,
+        "unit": "LBP/20L",
+        "method": "Exact linear contributions / tree SHAP, ensemble weighted; statistical attribution, not causation"
+      },
+      "base_price": 2119000,
+      "base_source_date": "2026-12-11",
+      "base_revision_id": 4887,
+      "anchor_verification": "provisional_corroborated",
+      "validation_status": "unapproved_research",
+      "future_market_assumption": "Future commodity prices are unknown. No numerical market path is supplied. Policy and commodity shocks may change the result.",
+      "market_window_availability": "assumed_close_windows_within_issuance_capture_cutoff",
+      "anchor_sources": [
+        {
+          "id": "ipt",
+          "url": "https://www.iptgroup.com.lb/ipt/en/our-stations/fuel-prices"
+        },
+        {
+          "id": "totalenergies",
+          "url": "https://pricing.totalenergies.com.lb/fuelprice/"
+        }
+      ],
+      "interval": null,
+      "probabilities": null,
+      "public_calibration": {
+        "cohort": "provisional",
+        "horizon": "day_3",
+        "artifact": "d0289ebedc304dcc4de79f8da820220347066a71491602e1850d05a2a7c5162d",
+        "evidence_category": "official_match",
+        "calibration_n": 0,
+        "evaluation_n": 0,
+        "empirical_coverage": null,
+        "minimum_calibration_n": 30,
+        "minimum_evaluation_n": 20,
+        "nominal": 0.9,
+        "radius": null,
+        "radius_80": null,
+        "levels": {
+          "80": {
+            "nominal": 0.8,
+            "calibration_n": 0,
+            "evaluation_n": 0,
+            "empirical_coverage": null,
+            "mean_evaluated_width_lbp": null,
+            "radius": null,
+            "status": "withheld",
+            "reasons": [
+              "insufficient_nonoverlapping_matured_calibration_cases",
+              "insufficient_chronological_coverage_tests"
+            ]
+          },
+          "90": {
+            "nominal": 0.9,
+            "calibration_n": 0,
+            "evaluation_n": 0,
+            "empirical_coverage": null,
+            "mean_evaluated_width_lbp": null,
+            "radius": null,
+            "status": "withheld",
+            "reasons": [
+              "insufficient_nonoverlapping_matured_calibration_cases",
+              "insufficient_chronological_coverage_tests"
+            ]
+          }
+        },
+        "evidence_strata": {
+          "official_match": {
+            "levels": {
+              "80": {
+                "nominal": 0.8,
+                "calibration_n": 0,
+                "evaluation_n": 0,
+                "empirical_coverage": null,
+                "mean_evaluated_width_lbp": null,
+                "radius": null,
+                "status": "withheld",
+                "reasons": [
+                  "insufficient_nonoverlapping_matured_calibration_cases",
+                  "insufficient_chronological_coverage_tests"
+                ]
+              },
+              "90": {
+                "nominal": 0.9,
+                "calibration_n": 0,
+                "evaluation_n": 0,
+                "empirical_coverage": null,
+                "mean_evaluated_width_lbp": null,
+                "radius": null,
+                "status": "withheld",
+                "reasons": [
+                  "insufficient_nonoverlapping_matured_calibration_cases",
+                  "insufficient_chronological_coverage_tests"
+                ]
+              }
+            },
+            "eligible_n": 0,
+            "raw_distinct_targets": 0
+          },
+          "provisional_match": {
+            "levels": {
+              "80": {
+                "nominal": 0.8,
+                "calibration_n": 0,
+                "evaluation_n": 0,
+                "empirical_coverage": null,
+                "mean_evaluated_width_lbp": null,
+                "radius": null,
+                "status": "withheld",
+                "reasons": [
+                  "insufficient_nonoverlapping_matured_calibration_cases",
+                  "insufficient_chronological_coverage_tests"
+                ]
+              },
+              "90": {
+                "nominal": 0.9,
+                "calibration_n": 0,
+                "evaluation_n": 0,
+                "empirical_coverage": null,
+                "mean_evaluated_width_lbp": null,
+                "radius": null,
+                "status": "withheld",
+                "reasons": [
+                  "insufficient_nonoverlapping_matured_calibration_cases",
+                  "insufficient_chronological_coverage_tests"
+                ]
+              }
+            },
+            "eligible_n": 0,
+            "raw_distinct_targets": 0
+          }
+        },
+        "policy": "Separate outcome-evidence strata; exact horizon/artifact/anchor cohort; nonoverlapping intervals; strictly earlier matured labels; trailing 60 residuals",
+        "target_limitation": "Reviewed complete official outcome sequence"
+      },
       "score_protocol": {
         "version": "2026-live-score-v4",
         "key": "day_3:2026-12-14",
         "target_key_date": "2026-12-14",
         "entry_cutoff": "2026-12-11T10:00:00+00:00",
         "baselines": {
-          "A_no_change": null,
-          "Z_repeat_one_change": null,
-          "Z_horizon_scaled_change": null
+          "A_no_change": 2119000,
+          "Z_repeat_one_change": 2123000,
+          "Z_horizon_scaled_change": 2122428.5714285714
         },
         "benchmark_version": "last-change-2026-v1",
         "model_version": "part3-d0289ebedc304dcc4de7-day_3-G_hybrid",
-        "observation_cutoff": "2026-12-14T09:27:49.930553+02:00",
-        "prior_update_revision": null,
-        "interval_median": null
+        "observation_cutoff": "2026-12-14T15:11:38.781018+02:00",
+        "prior_update_revision": 4885,
+        "interval_median": 3.5
       },
-      "forecast_id": 45976,
-      "snapshot_id": "bb6a8fdbed552fac508cd1a2d572b8279c4d2b080a181838a757c91d0d7184be",
-      "model_version": "live-unavailable-v1"
+      "forecast_id": 45984,
+      "snapshot_id": "31449d09a861ccd4668d1986633d09522c95f5d602315331f61c118ad92da1a9"
     },
     {
       "horizon": "day_7",
-      "origin": "2026-12-11T07:27:49.930553+00:00",
-      "endpoint": "2026-12-18T09:27:49.930553+02:00",
+      "origin": "2026-12-11T13:11:38.781018+00:00",
+      "endpoint": "2026-12-18T15:11:38.781018+02:00",
       "target_label": "Prevailing price in 7 calendar days",
       "decision_date": null,
       "scheduled_effective": null,
       "schedule_basis": null,
       "schedule_estimated": false,
       "schedule_details": null,
-      "tier": null,
-      "label": "FORECAST UNAVAILABLE",
-      "status": "abstain",
-      "predicted_price": null,
-      "predicted_change": null,
-      "percentage_change": null,
-      "interval": null,
-      "probabilities": null,
-      "uncertainty": "Unavailable",
-      "attempts": [],
+      "tier": 2,
+      "label": "QUANTITATIVE MODEL FORECAST · PROVISIONAL PRICE ANCHOR",
+      "status": "issued",
+      "predicted_price": 2117131.1472438313,
+      "predicted_change": -1868.852756168795,
+      "percentage_change": -0.08819503332556843,
+      "uncertainty": "Waiting for a validated prediction range from live outcomes.",
+      "attempts": [
+        {
+          "tier": 1,
+          "reasons": [
+            "Provisional price anchors support research estimates only"
+          ]
+        },
+        {
+          "tier": 2,
+          "reasons": []
+        }
+      ],
       "critical_missing_inputs": [
-        "The newest price needs independent corroboration or has conflicting values."
+        "IPT and another dated source agree on the starting price.",
+        "Exact publication/effective clocks and complete official decision sequence are unresolved.",
+        "Current tax/FX formula and licensed Mediterranean gasoline assessment are unavailable."
       ],
       "pinned_family": "G_hybrid",
+      "methodology": "G_hybrid",
+      "family": "G_hybrid",
+      "model_version": "part3-f0afdf92c8244b3ee4d9-day_7-G_hybrid-experimental",
+      "artifact_sha256": "f0afdf92c8244b3ee4d9c7f1b02729eb33eab3803a88ddc9ca8007be4c682418",
+      "performance": null,
+      "market_input_mode": "strict_captured_vintage",
+      "lagged_market_inputs": [],
+      "historical_calibration": {
+        "evidence": "historical model calibration; separate from public live calibration",
+        "n": 60,
+        "maximum_label_end": "2026-08-11T21:00:00+00:00",
+        "probability_status": "horizon_conditioned_past_oof_conformal_research",
+        "ovx_regime_conditioning": "pooled_calibration",
+        "requested_ovx_regime": null
+      },
+      "ovx_regime": null,
+      "driver_contributions": {
+        "commodity_pass_through": 5331.112351362072,
+        "lagged_domestic_momentum": 4540.93911002999,
+        "fiscal_shock": 0.0,
+        "other_features": -8958.754444846682,
+        "baseline_intercept": -2782.1497727141837,
+        "unit": "LBP/20L",
+        "method": "Exact linear contributions / tree SHAP, ensemble weighted; statistical attribution, not causation"
+      },
+      "base_price": 2119000,
+      "base_source_date": "2026-12-11",
+      "base_revision_id": 4887,
+      "anchor_verification": "provisional_corroborated",
+      "validation_status": "unapproved_research",
+      "future_market_assumption": "Future commodity prices are unknown. No numerical market path is supplied. Policy and commodity shocks may change the result.",
+      "market_window_availability": "assumed_close_windows_within_issuance_capture_cutoff",
+      "anchor_sources": [
+        {
+          "id": "ipt",
+          "url": "https://www.iptgroup.com.lb/ipt/en/our-stations/fuel-prices"
+        },
+        {
+          "id": "totalenergies",
+          "url": "https://pricing.totalenergies.com.lb/fuelprice/"
+        }
+      ],
+      "interval": null,
+      "probabilities": null,
+      "public_calibration": {
+        "cohort": "provisional",
+        "horizon": "day_7",
+        "artifact": "f0afdf92c8244b3ee4d9c7f1b02729eb33eab3803a88ddc9ca8007be4c682418",
+        "evidence_category": "official_match",
+        "calibration_n": 0,
+        "evaluation_n": 0,
+        "empirical_coverage": null,
+        "minimum_calibration_n": 30,
+        "minimum_evaluation_n": 20,
+        "nominal": 0.9,
+        "radius": null,
+        "radius_80": null,
+        "levels": {
+          "80": {
+            "nominal": 0.8,
+            "calibration_n": 0,
+            "evaluation_n": 0,
+            "empirical_coverage": null,
+            "mean_evaluated_width_lbp": null,
+            "radius": null,
+            "status": "withheld",
+            "reasons": [
+              "insufficient_nonoverlapping_matured_calibration_cases",
+              "insufficient_chronological_coverage_tests"
+            ]
+          },
+          "90": {
+            "nominal": 0.9,
+            "calibration_n": 0,
+            "evaluation_n": 0,
+            "empirical_coverage": null,
+            "mean_evaluated_width_lbp": null,
+            "radius": null,
+            "status": "withheld",
+            "reasons": [
+              "insufficient_nonoverlapping_matured_calibration_cases",
+              "insufficient_chronological_coverage_tests"
+            ]
+          }
+        },
+        "evidence_strata": {
+          "official_match": {
+            "levels": {
+              "80": {
+                "nominal": 0.8,
+                "calibration_n": 0,
+                "evaluation_n": 0,
+                "empirical_coverage": null,
+                "mean_evaluated_width_lbp": null,
+                "radius": null,
+                "status": "withheld",
+                "reasons": [
+                  "insufficient_nonoverlapping_matured_calibration_cases",
+                  "insufficient_chronological_coverage_tests"
+                ]
+              },
+              "90": {
+                "nominal": 0.9,
+                "calibration_n": 0,
+                "evaluation_n": 0,
+                "empirical_coverage": null,
+                "mean_evaluated_width_lbp": null,
+                "radius": null,
+                "status": "withheld",
+                "reasons": [
+                  "insufficient_nonoverlapping_matured_calibration_cases",
+                  "insufficient_chronological_coverage_tests"
+                ]
+              }
+            },
+            "eligible_n": 0,
+            "raw_distinct_targets": 0
+          },
+          "provisional_match": {
+            "levels": {
+              "80": {
+                "nominal": 0.8,
+                "calibration_n": 0,
+                "evaluation_n": 0,
+                "empirical_coverage": null,
+                "mean_evaluated_width_lbp": null,
+                "radius": null,
+                "status": "withheld",
+                "reasons": [
+                  "insufficient_nonoverlapping_matured_calibration_cases",
+                  "insufficient_chronological_coverage_tests"
+                ]
+              },
+              "90": {
+                "nominal": 0.9,
+                "calibration_n": 0,
+                "evaluation_n": 0,
+                "empirical_coverage": null,
+                "mean_evaluated_width_lbp": null,
+                "radius": null,
+                "status": "withheld",
+                "reasons": [
+                  "insufficient_nonoverlapping_matured_calibration_cases",
+                  "insufficient_chronological_coverage_tests"
+                ]
+              }
+            },
+            "eligible_n": 0,
+            "raw_distinct_targets": 0
+          }
+        },
+        "policy": "Separate outcome-evidence strata; exact horizon/artifact/anchor cohort; nonoverlapping intervals; strictly earlier matured labels; trailing 60 residuals",
+        "target_limitation": "Reviewed complete official outcome sequence"
+      },
       "score_protocol": {
         "version": "2026-live-score-v4",
         "key": "day_7:2026-12-18",
         "target_key_date": "2026-12-18",
         "entry_cutoff": "2026-12-11T10:00:00+00:00",
         "baselines": {
-          "A_no_change": null,
-          "Z_repeat_one_change": null,
-          "Z_horizon_scaled_change": null
+          "A_no_change": 2119000,
+          "Z_repeat_one_change": 2123000,
+          "Z_horizon_scaled_change": 2127000.0
         },
         "benchmark_version": "last-change-2026-v1",
         "model_version": "part3-f0afdf92c8244b3ee4d9-day_7-G_hybrid",
-        "observation_cutoff": "2026-12-18T09:27:49.930553+02:00",
-        "prior_update_revision": null,
-        "interval_median": null
+        "observation_cutoff": "2026-12-18T15:11:38.781018+02:00",
+        "prior_update_revision": 4885,
+        "interval_median": 3.5
       },
-      "forecast_id": 45977,
-      "snapshot_id": "bb6a8fdbed552fac508cd1a2d572b8279c4d2b080a181838a757c91d0d7184be",
-      "model_version": "live-unavailable-v1"
+      "forecast_id": 45985,
+      "snapshot_id": "31449d09a861ccd4668d1986633d09522c95f5d602315331f61c118ad92da1a9"
     },
     {
       "horizon": "day_14",
-      "origin": "2026-12-11T07:27:49.930553+00:00",
-      "endpoint": "2026-12-25T09:27:49.930553+02:00",
+      "origin": "2026-12-11T13:11:38.781018+00:00",
+      "endpoint": "2026-12-25T15:11:38.781018+02:00",
       "target_label": "Prevailing price in 14 calendar days",
       "decision_date": null,
       "scheduled_effective": null,
       "schedule_basis": null,
       "schedule_estimated": false,
       "schedule_details": null,
-      "tier": null,
-      "label": "FORECAST UNAVAILABLE",
-      "status": "abstain",
-      "predicted_price": null,
-      "predicted_change": null,
-      "percentage_change": null,
-      "interval": null,
-      "probabilities": null,
-      "uncertainty": "Unavailable",
-      "attempts": [],
+      "tier": 2,
+      "label": "QUANTITATIVE MODEL FORECAST · PROVISIONAL PRICE ANCHOR",
+      "status": "issued",
+      "predicted_price": 2110692.641897789,
+      "predicted_change": -8307.35810221068,
+      "percentage_change": -0.39204143946251435,
+      "uncertainty": "Waiting for a validated prediction range from live outcomes.",
+      "attempts": [
+        {
+          "tier": 1,
+          "reasons": [
+            "Provisional price anchors support research estimates only"
+          ]
+        },
+        {
+          "tier": 2,
+          "reasons": []
+        }
+      ],
       "critical_missing_inputs": [
-        "The newest price needs independent corroboration or has conflicting values."
+        "IPT and another dated source agree on the starting price.",
+        "Exact publication/effective clocks and complete official decision sequence are unresolved.",
+        "Current tax/FX formula and licensed Mediterranean gasoline assessment are unavailable."
       ],
       "pinned_family": "G_hybrid",
+      "methodology": "G_hybrid",
+      "family": "G_hybrid",
+      "model_version": "part3-461e1fe1925f7c456b9a-day_14-G_hybrid-experimental",
+      "artifact_sha256": "461e1fe1925f7c456b9a8c387e131b013385a20218d507092b0a5f05191ae256",
+      "performance": null,
+      "market_input_mode": "strict_captured_vintage",
+      "lagged_market_inputs": [],
+      "historical_calibration": {
+        "evidence": "historical model calibration; separate from public live calibration",
+        "n": 25,
+        "maximum_label_end": "2025-12-12T22:00:00+00:00",
+        "probability_status": "horizon_conditioned_past_oof_conformal_research",
+        "ovx_regime_conditioning": "pooled_calibration",
+        "requested_ovx_regime": null
+      },
+      "ovx_regime": null,
+      "driver_contributions": {
+        "commodity_pass_through": 2490.5245023411626,
+        "lagged_domestic_momentum": 6674.265453440928,
+        "fiscal_shock": 0.0,
+        "other_features": -9173.248922881825,
+        "baseline_intercept": -8298.899135110953,
+        "unit": "LBP/20L",
+        "method": "Exact linear contributions / tree SHAP, ensemble weighted; statistical attribution, not causation"
+      },
+      "base_price": 2119000,
+      "base_source_date": "2026-12-11",
+      "base_revision_id": 4887,
+      "anchor_verification": "provisional_corroborated",
+      "validation_status": "unapproved_research",
+      "future_market_assumption": "Future commodity prices are unknown. No numerical market path is supplied. Policy and commodity shocks may change the result.",
+      "market_window_availability": "assumed_close_windows_within_issuance_capture_cutoff",
+      "anchor_sources": [
+        {
+          "id": "ipt",
+          "url": "https://www.iptgroup.com.lb/ipt/en/our-stations/fuel-prices"
+        },
+        {
+          "id": "totalenergies",
+          "url": "https://pricing.totalenergies.com.lb/fuelprice/"
+        }
+      ],
+      "interval": null,
+      "probabilities": null,
+      "public_calibration": {
+        "cohort": "provisional",
+        "horizon": "day_14",
+        "artifact": "461e1fe1925f7c456b9a8c387e131b013385a20218d507092b0a5f05191ae256",
+        "evidence_category": "official_match",
+        "calibration_n": 0,
+        "evaluation_n": 0,
+        "empirical_coverage": null,
+        "minimum_calibration_n": 30,
+        "minimum_evaluation_n": 20,
+        "nominal": 0.9,
+        "radius": null,
+        "radius_80": null,
+        "levels": {
+          "80": {
+            "nominal": 0.8,
+            "calibration_n": 0,
+            "evaluation_n": 0,
+            "empirical_coverage": null,
+            "mean_evaluated_width_lbp": null,
+            "radius": null,
+            "status": "withheld",
+            "reasons": [
+              "insufficient_nonoverlapping_matured_calibration_cases",
+              "insufficient_chronological_coverage_tests"
+            ]
+          },
+          "90": {
+            "nominal": 0.9,
+            "calibration_n": 0,
+            "evaluation_n": 0,
+            "empirical_coverage": null,
+            "mean_evaluated_width_lbp": null,
+            "radius": null,
+            "status": "withheld",
+            "reasons": [
+              "insufficient_nonoverlapping_matured_calibration_cases",
+              "insufficient_chronological_coverage_tests"
+            ]
+          }
+        },
+        "evidence_strata": {
+          "official_match": {
+            "levels": {
+              "80": {
+                "nominal": 0.8,
+                "calibration_n": 0,
+                "evaluation_n": 0,
+                "empirical_coverage": null,
+                "mean_evaluated_width_lbp": null,
+                "radius": null,
+                "status": "withheld",
+                "reasons": [
+                  "insufficient_nonoverlapping_matured_calibration_cases",
+                  "insufficient_chronological_coverage_tests"
+                ]
+              },
+              "90": {
+                "nominal": 0.9,
+                "calibration_n": 0,
+                "evaluation_n": 0,
+                "empirical_coverage": null,
+                "mean_evaluated_width_lbp": null,
+                "radius": null,
+                "status": "withheld",
+                "reasons": [
+                  "insufficient_nonoverlapping_matured_calibration_cases",
+                  "insufficient_chronological_coverage_tests"
+                ]
+              }
+            },
+            "eligible_n": 0,
+            "raw_distinct_targets": 0
+          },
+          "provisional_match": {
+            "levels": {
+              "80": {
+                "nominal": 0.8,
+                "calibration_n": 0,
+                "evaluation_n": 0,
+                "empirical_coverage": null,
+                "mean_evaluated_width_lbp": null,
+                "radius": null,
+                "status": "withheld",
+                "reasons": [
+                  "insufficient_nonoverlapping_matured_calibration_cases",
+                  "insufficient_chronological_coverage_tests"
+                ]
+              },
+              "90": {
+                "nominal": 0.9,
+                "calibration_n": 0,
+                "evaluation_n": 0,
+                "empirical_coverage": null,
+                "mean_evaluated_width_lbp": null,
+                "radius": null,
+                "status": "withheld",
+                "reasons": [
+                  "insufficient_nonoverlapping_matured_calibration_cases",
+                  "insufficient_chronological_coverage_tests"
+                ]
+              }
+            },
+            "eligible_n": 0,
+            "raw_distinct_targets": 0
+          }
+        },
+        "policy": "Separate outcome-evidence strata; exact horizon/artifact/anchor cohort; nonoverlapping intervals; strictly earlier matured labels; trailing 60 residuals",
+        "target_limitation": "Reviewed complete official outcome sequence"
+      },
       "score_protocol": {
         "version": "2026-live-score-v4",
         "key": "day_14:2026-12-25",
         "target_key_date": "2026-12-25",
         "entry_cutoff": "2026-12-11T10:00:00+00:00",
         "baselines": {
-          "A_no_change": null,
-          "Z_repeat_one_change": null,
-          "Z_horizon_scaled_change": null
+          "A_no_change": 2119000,
+          "Z_repeat_one_change": 2123000,
+          "Z_horizon_scaled_change": 2135000.0
         },
         "benchmark_version": "last-change-2026-v1",
         "model_version": "part3-461e1fe1925f7c456b9a-day_14-G_hybrid",
-        "observation_cutoff": "2026-12-25T09:27:49.930553+02:00",
-        "prior_update_revision": null,
-        "interval_median": null
+        "observation_cutoff": "2026-12-25T15:11:38.781018+02:00",
+        "prior_update_revision": 4885,
+        "interval_median": 3.5
       },
-      "forecast_id": 45978,
-      "snapshot_id": "bb6a8fdbed552fac508cd1a2d572b8279c4d2b080a181838a757c91d0d7184be",
-      "model_version": "live-unavailable-v1"
+      "forecast_id": 45986,
+      "snapshot_id": "31449d09a861ccd4668d1986633d09522c95f5d602315331f61c118ad92da1a9"
     },
     {
       "horizon": "day_30",
-      "origin": "2026-12-11T07:27:49.930553+00:00",
-      "endpoint": "2027-01-10T09:27:49.930553+02:00",
+      "origin": "2026-12-11T13:11:38.781018+00:00",
+      "endpoint": "2027-01-10T15:11:38.781018+02:00",
       "target_label": "Prevailing price in 30 calendar days",
       "decision_date": null,
       "scheduled_effective": null,
       "schedule_basis": null,
       "schedule_estimated": false,
       "schedule_details": null,
-      "tier": null,
-      "label": "FORECAST UNAVAILABLE",
-      "status": "abstain",
-      "predicted_price": null,
-      "predicted_change": null,
-      "percentage_change": null,
-      "interval": null,
-      "probabilities": null,
-      "uncertainty": "Unavailable",
-      "attempts": [],
+      "tier": 2,
+      "label": "QUANTITATIVE MODEL FORECAST · PROVISIONAL PRICE ANCHOR",
+      "status": "issued",
+      "predicted_price": 2012357.5958626787,
+      "predicted_change": -106642.40413732117,
+      "percentage_change": -5.032675985715959,
+      "uncertainty": "Waiting for a validated prediction range from live outcomes.",
+      "attempts": [
+        {
+          "tier": 1,
+          "reasons": [
+            "Provisional price anchors support research estimates only"
+          ]
+        },
+        {
+          "tier": 2,
+          "reasons": []
+        }
+      ],
       "critical_missing_inputs": [
-        "The newest price needs independent corroboration or has conflicting values."
+        "IPT and another dated source agree on the starting price.",
+        "Exact publication/effective clocks and complete official decision sequence are unresolved.",
+        "Current tax/FX formula and licensed Mediterranean gasoline assessment are unavailable."
       ],
       "pinned_family": "G_hybrid",
+      "methodology": "G_hybrid",
+      "family": "G_hybrid",
+      "model_version": "part3-a0207757c08a2f4b4e4f-day_30-G_hybrid-experimental",
+      "artifact_sha256": "a0207757c08a2f4b4e4f953d604e7eedd1dae5b393474dd5e22ee5e91aaae796",
+      "performance": null,
+      "market_input_mode": "strict_captured_vintage",
+      "lagged_market_inputs": [],
+      "historical_calibration": {
+        "evidence": "historical model calibration; separate from public live calibration",
+        "n": 6,
+        "maximum_label_end": "2025-09-23T21:00:00+00:00",
+        "probability_status": "insufficient_matured_oof_residuals",
+        "ovx_regime_conditioning": "pooled_calibration",
+        "requested_ovx_regime": null
+      },
+      "ovx_regime": null,
+      "driver_contributions": {
+        "commodity_pass_through": -4820.10888401896,
+        "lagged_domestic_momentum": 10968.170366612463,
+        "fiscal_shock": 412.50592570475743,
+        "other_features": -8453.444161604571,
+        "baseline_intercept": -104749.52738401484,
+        "unit": "LBP/20L",
+        "method": "Exact linear contributions / tree SHAP, ensemble weighted; statistical attribution, not causation"
+      },
+      "base_price": 2119000,
+      "base_source_date": "2026-12-11",
+      "base_revision_id": 4887,
+      "anchor_verification": "provisional_corroborated",
+      "validation_status": "unapproved_research",
+      "future_market_assumption": "Future commodity prices are unknown. No numerical market path is supplied. Policy and commodity shocks may change the result.",
+      "market_window_availability": "assumed_close_windows_within_issuance_capture_cutoff",
+      "anchor_sources": [
+        {
+          "id": "ipt",
+          "url": "https://www.iptgroup.com.lb/ipt/en/our-stations/fuel-prices"
+        },
+        {
+          "id": "totalenergies",
+          "url": "https://pricing.totalenergies.com.lb/fuelprice/"
+        }
+      ],
+      "interval": null,
+      "probabilities": null,
+      "public_calibration": {
+        "cohort": "provisional",
+        "horizon": "day_30",
+        "artifact": "a0207757c08a2f4b4e4f953d604e7eedd1dae5b393474dd5e22ee5e91aaae796",
+        "evidence_category": "official_match",
+        "calibration_n": 0,
+        "evaluation_n": 0,
+        "empirical_coverage": null,
+        "minimum_calibration_n": 30,
+        "minimum_evaluation_n": 20,
+        "nominal": 0.9,
+        "radius": null,
+        "radius_80": null,
+        "levels": {
+          "80": {
+            "nominal": 0.8,
+            "calibration_n": 0,
+            "evaluation_n": 0,
+            "empirical_coverage": null,
+            "mean_evaluated_width_lbp": null,
+            "radius": null,
+            "status": "withheld",
+            "reasons": [
+              "insufficient_nonoverlapping_matured_calibration_cases",
+              "insufficient_chronological_coverage_tests"
+            ]
+          },
+          "90": {
+            "nominal": 0.9,
+            "calibration_n": 0,
+            "evaluation_n": 0,
+            "empirical_coverage": null,
+            "mean_evaluated_width_lbp": null,
+            "radius": null,
+            "status": "withheld",
+            "reasons": [
+              "insufficient_nonoverlapping_matured_calibration_cases",
+              "insufficient_chronological_coverage_tests"
+            ]
+          }
+        },
+        "evidence_strata": {
+          "official_match": {
+            "levels": {
+              "80": {
+                "nominal": 0.8,
+                "calibration_n": 0,
+                "evaluation_n": 0,
+                "empirical_coverage": null,
+                "mean_evaluated_width_lbp": null,
+                "radius": null,
+                "status": "withheld",
+                "reasons": [
+                  "insufficient_nonoverlapping_matured_calibration_cases",
+                  "insufficient_chronological_coverage_tests"
+                ]
+              },
+              "90": {
+                "nominal": 0.9,
+                "calibration_n": 0,
+                "evaluation_n": 0,
+                "empirical_coverage": null,
+                "mean_evaluated_width_lbp": null,
+                "radius": null,
+                "status": "withheld",
+                "reasons": [
+                  "insufficient_nonoverlapping_matured_calibration_cases",
+                  "insufficient_chronological_coverage_tests"
+                ]
+              }
+            },
+            "eligible_n": 0,
+            "raw_distinct_targets": 0
+          },
+          "provisional_match": {
+            "levels": {
+              "80": {
+                "nominal": 0.8,
+                "calibration_n": 0,
+                "evaluation_n": 0,
+                "empirical_coverage": null,
+                "mean_evaluated_width_lbp": null,
+                "radius": null,
+                "status": "withheld",
+                "reasons": [
+                  "insufficient_nonoverlapping_matured_calibration_cases",
+                  "insufficient_chronological_coverage_tests"
+                ]
+              },
+              "90": {
+                "nominal": 0.9,
+                "calibration_n": 0,
+                "evaluation_n": 0,
+                "empirical_coverage": null,
+                "mean_evaluated_width_lbp": null,
+                "radius": null,
+                "status": "withheld",
+                "reasons": [
+                  "insufficient_nonoverlapping_matured_calibration_cases",
+                  "insufficient_chronological_coverage_tests"
+                ]
+              }
+            },
+            "eligible_n": 0,
+            "raw_distinct_targets": 0
+          }
+        },
+        "policy": "Separate outcome-evidence strata; exact horizon/artifact/anchor cohort; nonoverlapping intervals; strictly earlier matured labels; trailing 60 residuals",
+        "target_limitation": "Reviewed complete official outcome sequence"
+      },
       "score_protocol": {
         "version": "2026-live-score-v4",
         "key": "day_30:2027-01-10",
         "target_key_date": "2027-01-10",
         "entry_cutoff": "2026-12-11T10:00:00+00:00",
         "baselines": {
-          "A_no_change": null,
-          "Z_repeat_one_change": null,
-          "Z_horizon_scaled_change": null
+          "A_no_change": 2119000,
+          "Z_repeat_one_change": 2123000,
+          "Z_horizon_scaled_change": 2153285.714285714
         },
         "benchmark_version": "last-change-2026-v1",
         "model_version": "part3-a0207757c08a2f4b4e4f-day_30-G_hybrid",
-        "observation_cutoff": "2027-01-10T09:27:49.930553+02:00",
-        "prior_update_revision": null,
-        "interval_median": null
+        "observation_cutoff": "2027-01-10T15:11:38.781018+02:00",
+        "prior_update_revision": 4885,
+        "interval_median": 3.5
       },
-      "forecast_id": 45979,
-      "snapshot_id": "bb6a8fdbed552fac508cd1a2d572b8279c4d2b080a181838a757c91d0d7184be",
-      "model_version": "live-unavailable-v1"
+      "forecast_id": 45987,
+      "snapshot_id": "31449d09a861ccd4668d1986633d09522c95f5d602315331f61c118ad92da1a9"
     }
   ],
   "available_market_inputs": {
@@ -600,21 +2003,24 @@
     }
   },
   "forecasting_enabled": true,
-  "status": "abstain",
-  "reasons": [
-    "The newest price needs independent corroboration or has conflicting values."
-  ],
+  "status": "issued",
+  "reasons": [],
+  "observed_change": {
+    "previous_recorded_date": "2026-12-08",
+    "previous_recorded_price": 2115000,
+    "change_since_previous_recorded_price": 4000
+  },
   "forecast_ids": [
-    45972,
-    45973,
-    45974,
-    45975,
-    45976,
-    45977,
-    45978,
-    45979
+    45980,
+    45981,
+    45982,
+    45983,
+    45984,
+    45985,
+    45986,
+    45987
   ],
   "snapshot_ids": [
-    "bb6a8fdbed552fac508cd1a2d572b8279c4d2b080a181838a757c91d0d7184be"
+    "31449d09a861ccd4668d1986633d09522c95f5d602315331f61c118ad92da1a9"
   ]
 }
