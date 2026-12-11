@@ -95,6 +95,7 @@ def test_scanned_raster_detection():
     assert result["page_count"] == 2
     assert result["is_scanned_raster"] is True
     assert result["extraction_status"] == "scanned_raster_requires_ocr_or_visual_transcription"
+    assert "failure_reason" not in result
     assert result["file_sha256"] == "9f59129eaa93ba4fe82d5614a28b73a02ae271e5a1f30a1e5a9537c693fa0d39"
 
 
@@ -110,5 +111,226 @@ def test_structural_cli_parse_pdf():
         exit_code = main(["parse-pdf", str(PDF_FIXTURE_DIGITAL)])
     assert exit_code == 0
     payload = json.loads(buf.getvalue())
+    assert payload["extraction_status"] == "success_digital_text"
+    assert "failure_reason" not in payload
     assert payload["date"] == "2010-10-27"
     assert payload["products"]["gasoline_95"]["consumer_price_lbp_20l"] == 33300
+
+
+def test_official_pdf_preserves_evidence_when_optional_reader_is_unavailable(tmp_path, monkeypatch):
+    from hashlib import sha256
+    from lebanon_fuel.structural import pdf_parser
+
+    document = tmp_path / "decree.pdf"
+    raw = b"%PDF-1.4\n"
+    document.write_bytes(raw)
+    monkeypatch.setattr(pdf_parser, "PYPDF_AVAILABLE", False)
+
+    result = parse_official_pdf(document, source_url="https://example.org/decree")
+    assert result["file_sha256"] == sha256(raw).hexdigest()
+    assert result["source_url"] == "https://example.org/decree"
+    assert result["extraction_status"] == "pdf_extraction_failed"
+    assert result["failure_reason"] == "pdf_reader_unavailable"
+    assert result["error"] == "pypdf is not installed"
+    assert result["products"] == {}
+    assert result["is_scanned_raster"] is None
+
+
+@pytest.mark.parametrize("raw", [b"", b"%PDF-1.4\ntruncated document\n"], ids=["empty", "truncated"])
+def test_structural_cli_reports_unreadable_pdf_with_nonzero_status(tmp_path, capsys, raw):
+    from hashlib import sha256
+    from lebanon_fuel.structural.cli import main
+
+    document = tmp_path / "decree.pdf"
+    document.write_bytes(raw)
+
+    assert main(["parse-pdf", str(document)]) == 1
+    result = json.loads(capsys.readouterr().out)
+    assert result["file_sha256"] == sha256(raw).hexdigest()
+    assert result["extraction_status"] == "pdf_extraction_failed"
+    assert result["products"] == {}
+    assert result["failure_reason"] == "pdf_unreadable"
+    assert "unreadable" in result["error"]
+
+
+def _synthetic_pdf(path, kind):
+    from pypdf import PdfWriter
+    from pypdf.generic import (
+        DecodedStreamObject, DictionaryObject, EncodedStreamObject, NameObject, NumberObject,
+    )
+
+    writer = PdfWriter()
+    page = writer.add_blank_page(width=72, height=72)
+    if kind == "encrypted":
+        writer.encrypt("synthetic-test-password", algorithm="RC4-128")
+    elif kind == "unsupported":
+        stream = EncodedStreamObject()
+        stream._data = b"q Q"
+        stream[NameObject("/Filter")] = NameObject("/TestUnsupportedFilter")
+        page[NameObject("/Contents")] = writer._add_object(stream)
+    elif kind in ("image", "truncated-image"):
+        width = height = 2
+        image_bytes = b"invalid JPEG bytes"
+        if kind == "truncated-image":
+            from io import BytesIO
+            from PIL import Image
+
+            width = height = 18
+            raster = Image.new("RGB", (width, height))
+            raster.putdata([((n * 149) % 253, (n * 171) % 251, (n * 37) % 249) for n in range(width * height)])
+            encoded = BytesIO()
+            raster.save(encoded, format="JPEG")
+            image_bytes = encoded.getvalue()[:-20]
+        image = EncodedStreamObject()
+        image._data = image_bytes
+        image.update({
+            NameObject("/Type"): NameObject("/XObject"),
+            NameObject("/Subtype"): NameObject("/Image"),
+            NameObject("/Width"): NumberObject(width),
+            NameObject("/Height"): NumberObject(height),
+            NameObject("/ColorSpace"): NameObject("/DeviceRGB"),
+            NameObject("/BitsPerComponent"): NumberObject(8),
+            NameObject("/Filter"): NameObject("/DCTDecode"),
+        })
+        page[NameObject("/Resources")] = DictionaryObject({
+            NameObject("/XObject"): DictionaryObject({NameObject("/Img"): writer._add_object(image)}),
+        })
+    elif kind == "encoding":
+        embedded_font = DecodedStreamObject()
+        # The embedded font's glyph name contains an invalid UTF-8 byte.
+        embedded_font.set_data(b"%!PS-AdobeFont-1.0\n/Encoding 256 array\ndup 65 /\xff put\n")
+        font = DictionaryObject({
+            NameObject("/Type"): NameObject("/Font"),
+            NameObject("/Subtype"): NameObject("/Type1"),
+            NameObject("/BaseFont"): NameObject("/Helvetica"),
+            NameObject("/FontDescriptor"): DictionaryObject({
+                NameObject("/FontFile"): writer._add_object(embedded_font),
+            }),
+        })
+        page[NameObject("/Resources")] = DictionaryObject({
+            NameObject("/Font"): DictionaryObject({NameObject("/F1"): writer._add_object(font)}),
+        })
+        content = DecodedStreamObject()
+        content.set_data(b"BT /F1 12 Tf (A) Tj ET")
+        page[NameObject("/Contents")] = writer._add_object(content)
+    writer.write(path)
+
+
+@pytest.mark.parametrize("kind,reason", [
+    ("encrypted", "pdf_encrypted"),
+    ("unsupported", "pdf_unsupported"),
+    ("image", "pdf_invalid_image"),
+    ("truncated-image", "pdf_invalid_image"),
+    ("encoding", "pdf_invalid_encoding"),
+])
+def test_structural_cli_reports_real_decoder_failures(tmp_path, capsys, kind, reason):
+    from hashlib import sha256
+    from lebanon_fuel.structural.cli import main
+
+    path = tmp_path / (kind + ".pdf")
+    _synthetic_pdf(path, kind)
+    url = "https://example.invalid/official/decree.pdf"
+
+    assert main(["parse-pdf", str(path), "--url", url]) == 1
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["extraction_status"] == "pdf_extraction_failed"
+    assert payload["failure_reason"] == reason
+    assert payload["file_sha256"] == sha256(path.read_bytes()).hexdigest()
+    assert payload["file_path"] == str(path)
+    assert payload["source_url"] == url
+    assert payload["products"] == {}
+    assert payload["page_count"] == 0
+    assert payload["is_scanned_raster"] is None
+
+
+@pytest.mark.parametrize("create_file", [False, True], ids=["missing", "permission-denied"])
+def test_structural_cli_leaves_hash_empty_when_input_bytes_cannot_be_read(tmp_path, monkeypatch, capsys, create_file):
+    from lebanon_fuel.structural.cli import main
+
+    path = tmp_path / "decree.pdf"
+    if create_file:
+        path.write_bytes(b"%PDF-1.4\n")
+        # The test runner may have privileges that bypass filesystem mode bits.
+        read_bytes = Path.read_bytes
+
+        def read_without_permission(current_path):
+            if current_path == path:
+                raise PermissionError("synthetic permission denial")
+            return read_bytes(current_path)
+
+        monkeypatch.setattr(Path, "read_bytes", read_without_permission)
+    url = "https://example.invalid/decree.pdf"
+
+    assert main(["parse-pdf", str(path), "--url", url]) == 1
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["extraction_status"] == "pdf_extraction_failed"
+    assert payload["failure_reason"] == "file_unreadable"
+    assert payload["file_sha256"] is None
+    assert payload["file_path"] == str(path)
+    assert payload["source_url"] == url
+    assert payload["products"] == {}
+
+
+@pytest.mark.parametrize("dependency", ["pypdf-decoder", "pillow"])
+def test_pdf_decoder_dependency_failure_has_separate_reason(tmp_path, monkeypatch, dependency):
+    from hashlib import sha256
+    from pypdf.errors import DependencyError
+    from lebanon_fuel.structural import pdf_parser
+
+    path = tmp_path / "decree.pdf"
+    _synthetic_pdf(path, "blank")
+
+    def unavailable_decoder(_):
+        if dependency == "pillow":
+            try:
+                raise ModuleNotFoundError("synthetic pillow unavailable", name="PIL")
+            except ModuleNotFoundError as error:
+                raise ImportError("Pillow image decoder required") from error
+        raise DependencyError("synthetic dependency unavailable")
+
+    monkeypatch.setattr(pdf_parser, "PdfReader", unavailable_decoder)
+    payload = parse_official_pdf(path)
+    assert payload["extraction_status"] == "pdf_extraction_failed"
+    assert payload["failure_reason"] == "pdf_decoder_unavailable"
+    assert payload["file_sha256"] == sha256(path.read_bytes()).hexdigest()
+    assert payload["products"] == {}
+
+
+@pytest.mark.parametrize("error_type,detail", [
+    pytest.param(TypeError, "unrelated error", id="TypeError"),
+    pytest.param(RuntimeError, "unrelated error", id="RuntimeError"),
+    pytest.param(OSError, "unrelated error", id="OSError"),
+    pytest.param(ImportError, "unrelated error", id="ImportError"),
+    pytest.param(OSError, "image file is truncated", id="non-Pillow-truncation"),
+])
+def test_pdf_parser_does_not_hide_unrelated_decoder_exceptions(tmp_path, monkeypatch, error_type, detail):
+    from types import SimpleNamespace
+    from lebanon_fuel.structural import pdf_parser
+
+    path = tmp_path / "decree.pdf"
+    _synthetic_pdf(path, "blank")
+
+    class UnexpectedImageError:
+        def extract_text(self):
+            return ""
+
+        @property
+        def images(self):
+            raise error_type(detail)
+
+    monkeypatch.setattr(pdf_parser, "PdfReader", lambda _: SimpleNamespace(pages=[UnexpectedImageError()]))
+    with pytest.raises(error_type, match=detail):
+        extract_pdf_content(path)
+
+
+def test_readable_blank_pdf_keeps_separate_no_table_status(tmp_path, capsys):
+    from lebanon_fuel.structural.cli import main
+
+    path = tmp_path / "blank.pdf"
+    _synthetic_pdf(path, "blank")
+
+    assert main(["parse-pdf", str(path)]) == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["extraction_status"] == "no_pricing_table_matched"
+    assert "failure_reason" not in payload
+    assert payload["products"] == {}
