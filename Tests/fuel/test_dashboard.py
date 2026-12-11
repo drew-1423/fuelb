@@ -703,3 +703,33 @@ def test_mediterranean_assessments_use_official_sandboxed_widgets():
         assert scripts[0]["src"] == "https://commodityscope.com/embed.js"
         assert scripts[0]["data-series"] == code
     assert "commodityscope.com/desk/api/feed" not in markup
+
+
+@pytest.mark.parametrize(("value", "environment", "expected"), [
+    (None, None, ""),
+    (314159, None, ""),
+    (True, None, ""),
+    (["owner phrase"], None, ""),
+    ("  ", None, ""),
+    ("  owner phrase  ", None, "owner phrase"),
+    (None, "  configured separately  ", "configured separately"),
+])
+def test_admin_passcode_accepts_strings_only(monkeypatch, value, environment, expected):
+    import ast
+    import os
+    from types import SimpleNamespace
+
+    monkeypatch.delenv("LEBANON_FUEL_ADMIN_PASSCODE", raising=False)
+    if environment is not None:
+        monkeypatch.setenv("LEBANON_FUEL_ADMIN_PASSCODE", environment)
+    definition = next(node for node in ast.parse(APP.read_text()).body
+                      if isinstance(node, ast.FunctionDef) and node.name == "_configured_passcode")
+    namespace = {"os": os, "st": SimpleNamespace(secrets={"ADMIN_PASSCODE": value})}
+    exec(compile(ast.Module(body=[definition], type_ignores=[]), str(APP), "exec"), namespace)
+    assert namespace["_configured_passcode"]() == expected
+
+
+def test_devcontainer_leaves_streamlit_request_protections_enabled():
+    recipe = (ROOT / ".devcontainer/devcontainer.json").read_text()
+    assert "--server.enableCORS false" not in recipe
+    assert "--server.enableXsrfProtection false" not in recipe
