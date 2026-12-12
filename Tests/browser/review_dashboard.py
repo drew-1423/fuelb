@@ -149,7 +149,9 @@ def exercise(page, url):
         expect(toggle).to_be_checked()
     page.locator(".js-plotly-plot").first.wait_for()
     page.get_by_text("How to read this chart", exact=True).click()
-    page.get_by_text("All eight forecast horizons", exact=True).wait_for()
+    horizons_heading = page.get_by_role("heading", name="All eight forecast horizons", exact=True)
+    expect(horizons_heading).to_have_count(1)
+    expect(horizons_heading).to_be_visible()
 
     open_view("markets")
     page.get_by_text("Comparison window", exact=True).wait_for()
