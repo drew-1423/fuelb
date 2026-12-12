@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-11T18:59:36.980015+00:00",
-  "as_of_beirut": "2026-12-11",
+  "generated_at": "2026-12-12T01:03:05.537557+00:00",
+  "as_of_beirut": "2026-12-12",
   "timezone": "Asia/Beirut",
   "ledger_unique_dates": 1380,
   "status_counts": {
@@ -71,8 +71,8 @@
     "duplicate_date_source_price": 10,
     "invalid_price": 1
   },
-  "missing_publication_timestamp_observations": 3233,
-  "unknown_effective_date_observations": 3229,
+  "missing_publication_timestamp_observations": 3234,
+  "unknown_effective_date_observations": 3230,
   "gap_candidates": 170,
   "cross_source_absent_dates": 375,
   "official_ids_on_multiple_dates": {
@@ -91,7 +91,7 @@
       "valid_unique_dates": 1316,
       "earliest_source_date": "2008-01-02",
       "latest_source_date": "2026-12-11",
-      "age_days": 0,
+      "age_days": 1,
       "stale": false,
       "invalid_observations": 0,
       "within_source_conflict_dates": [
@@ -101,35 +101,35 @@
         "2025-09-30"
       ],
       "duplicate_date_extra_observations": 4,
-      "exact_duplicate_rows_in_captures": 92,
+      "exact_duplicate_rows_in_captures": 93,
       "last_successful_run": {
-        "id": 472,
-        "finished_at": "2026-12-11T18:59:17.709493+00:00",
+        "id": 475,
+        "finished_at": "2026-12-12T01:01:32.857519+00:00",
         "details": {
           "parsed_rows": 1321,
           "new_observations": 0,
-          "capture_id": 1956
+          "capture_id": 1969
         }
       }
     },
     "taqtek": {
-      "unique_source_observations": 922,
-      "valid_unique_dates": 922,
+      "unique_source_observations": 923,
+      "valid_unique_dates": 923,
       "earliest_source_date": "2010-10-27",
-      "latest_source_date": "2026-12-08",
-      "age_days": 3,
+      "latest_source_date": "2026-12-11",
+      "age_days": 1,
       "stale": false,
       "invalid_observations": 0,
       "within_source_conflict_dates": [],
       "duplicate_date_extra_observations": 0,
       "exact_duplicate_rows_in_captures": 0,
       "last_successful_run": {
-        "id": 458,
-        "finished_at": "2026-12-10T21:22:53.850230+00:00",
+        "id": 478,
+        "finished_at": "2026-12-12T01:01:56.125733+00:00",
         "details": {
-          "parsed_rows": 922,
+          "parsed_rows": 923,
           "new_observations": 1,
-          "capture_id": 1893
+          "capture_id": 1979
         }
       }
     },
@@ -138,8 +138,8 @@
       "valid_unique_dates": 918,
       "earliest_source_date": "2010-10-27",
       "latest_source_date": "2026-12-01",
-      "age_days": 10,
-      "stale": false,
+      "age_days": 11,
+      "stale": true,
       "invalid_observations": 1,
       "within_source_conflict_dates": [
         "2022-01-14",
@@ -171,8 +171,8 @@
       "duplicate_date_extra_observations": 33,
       "exact_duplicate_rows_in_captures": 0,
       "last_successful_run": {
-        "id": 474,
-        "finished_at": "2026-12-11T18:59:36.038842+00:00",
+        "id": 477,
+        "finished_at": "2026-12-12T01:01:51.791175+00:00",
         "details": {
           "parsed_rows": 9,
           "new_observations": 0,
@@ -185,7 +185,7 @@
       "valid_unique_dates": 4,
       "earliest_source_date": "2010-10-27",
       "latest_source_date": "2025-05-29",
-      "age_days": 561,
+      "age_days": 562,
       "stale": true,
       "invalid_observations": 0,
       "within_source_conflict_dates": [],
@@ -206,7 +206,7 @@
       "valid_unique_dates": 17,
       "earliest_source_date": "2026-01-16",
       "latest_source_date": "2026-11-13",
-      "age_days": 28,
+      "age_days": 29,
       "stale": true,
       "invalid_observations": 0,
       "within_source_conflict_dates": [],
@@ -227,19 +227,19 @@
       "valid_unique_dates": 7,
       "earliest_source_date": "2026-11-17",
       "latest_source_date": "2026-12-08",
-      "age_days": 3,
+      "age_days": 4,
       "stale": false,
       "invalid_observations": 0,
       "within_source_conflict_dates": [],
       "duplicate_date_extra_observations": 0,
       "exact_duplicate_rows_in_captures": 0,
       "last_successful_run": {
-        "id": 459,
-        "finished_at": "2026-12-10T21:22:59.046151+00:00",
+        "id": 479,
+        "finished_at": "2026-12-12T01:02:01.650264+00:00",
         "details": {
           "parsed_rows": 1,
-          "new_observations": 1,
-          "capture_id": 1895
+          "new_observations": 0,
+          "capture_id": 1981
         }
       }
     },
@@ -248,19 +248,19 @@
       "valid_unique_dates": 7,
       "earliest_source_date": "2026-11-20",
       "latest_source_date": "2026-12-11",
-      "age_days": 0,
+      "age_days": 1,
       "stale": false,
       "invalid_observations": 0,
       "within_source_conflict_dates": [],
       "duplicate_date_extra_observations": 0,
       "exact_duplicate_rows_in_captures": 0,
       "last_successful_run": {
-        "id": 473,
-        "finished_at": "2026-12-11T18:59:25.995491+00:00",
+        "id": 476,
+        "finished_at": "2026-12-12T01:01:41.506490+00:00",
         "details": {
           "parsed_rows": 1,
           "new_observations": 0,
-          "capture_id": 1960
+          "capture_id": 1973
         }
       }
     }
@@ -4049,6 +4049,70 @@
       "finished_at": "2026-12-11T18:59:36.038842+00:00",
       "status": "success",
       "details": "{\"parsed_rows\": 9, \"new_observations\": 0, \"pages\": 1}"
+    },
+    {
+      "id": 475,
+      "source_id": "ipt",
+      "started_at": "2026-12-12T01:01:12.683677+00:00",
+      "finished_at": "2026-12-12T01:01:32.857519+00:00",
+      "status": "success",
+      "details": "{\"parsed_rows\": 1321, \"new_observations\": 0, \"capture_id\": 1969}"
+    },
+    {
+      "id": 476,
+      "source_id": "totalenergies",
+      "started_at": "2026-12-12T01:01:33.368664+00:00",
+      "finished_at": "2026-12-12T01:01:41.506490+00:00",
+      "status": "success",
+      "details": "{\"parsed_rows\": 1, \"new_observations\": 0, \"capture_id\": 1973}"
+    },
+    {
+      "id": 477,
+      "source_id": "ministry",
+      "started_at": "2026-12-12T01:01:42.021763+00:00",
+      "finished_at": "2026-12-12T01:01:51.791175+00:00",
+      "status": "success",
+      "details": "{\"parsed_rows\": 9, \"new_observations\": 0, \"pages\": 1}"
+    },
+    {
+      "id": 478,
+      "source_id": "taqtek",
+      "started_at": "2026-12-12T01:01:52.295682+00:00",
+      "finished_at": "2026-12-12T01:01:56.125733+00:00",
+      "status": "success",
+      "details": "{\"parsed_rows\": 923, \"new_observations\": 1, \"capture_id\": 1979}"
+    },
+    {
+      "id": 479,
+      "source_id": "thefuelprice",
+      "started_at": "2026-12-12T01:01:56.631652+00:00",
+      "finished_at": "2026-12-12T01:02:01.650264+00:00",
+      "status": "success",
+      "details": "{\"parsed_rows\": 1, \"new_observations\": 0, \"capture_id\": 1981}"
+    },
+    {
+      "id": 480,
+      "source_id": "market_eia",
+      "started_at": "2026-12-12T01:02:02.178216+00:00",
+      "finished_at": "2026-12-12T01:02:46.274603+00:00",
+      "status": "success",
+      "details": "{\"results\": [{\"series\": \"brent_spot\", \"parsed_rows\": 9147, \"new_observations\": 0, \"capture_id\": 1984}, {\"series\": \"nyh_gasoline\", \"parsed_rows\": 9195, \"new_observations\": 0, \"capture_id\": 1986}, {\"series\": \"us_gasoline_stocks\", \"parsed_rows\": 1927, \"new_observations\": 0, \"capture_id\": 1988}, {\"series\": \"us_crude_stocks\", \"parsed_rows\": 2306, \"new_observations\": 0, \"capture_id\": 1990}, {\"series\": \"us_refinery_utilization\", \"parsed_rows\": 1884, \"new_observations\": 0, \"capture_id\": 1992}]}"
+    },
+    {
+      "id": 481,
+      "source_id": "market_ec",
+      "started_at": "2026-12-12T01:02:46.678359+00:00",
+      "finished_at": "2026-12-12T01:02:56.736969+00:00",
+      "status": "success",
+      "details": "{\"results\": [{\"series\": \"italy_gasoline_ex_tax\", \"parsed_rows\": 1096, \"new_observations\": 0, \"capture_id\": 1995}, {\"series\": \"greece_gasoline_ex_tax\", \"parsed_rows\": 1096, \"new_observations\": 0, \"capture_id\": 1995}]}"
+    },
+    {
+      "id": 482,
+      "source_id": "market_fed",
+      "started_at": "2026-12-12T01:02:57.098023+00:00",
+      "finished_at": "2026-12-12T01:03:04.702867+00:00",
+      "status": "success",
+      "details": "{\"results\": [{\"series\": \"eurusd\", \"parsed_rows\": 7285, \"new_observations\": 0, \"capture_id\": 1998}]}"
     }
   ],
   "readiness": "Adequate for source reconciliation and exploratory target analysis. Not ready for an institutional as-of forecasting backtest: effective/release times, unresolved conflicts, coverage and regimes need review."
