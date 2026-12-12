@@ -26,7 +26,7 @@ def style(fig, y_title, height=410):
         template="plotly_white", paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor=SECTION,
         height=height, margin=dict(l=16, r=16, t=36, b=36), yaxis_title=y_title,
         dragmode="pan",
-        font=dict(family="Readex Pro, sans-serif", color=TEXT, size=12),
+        font=dict(family="Source Sans, sans-serif", color=TEXT, size=12),
         legend=dict(orientation="h", y=1.04, x=0, yanchor="bottom",
                     font=dict(size=12, color=MUTED), bgcolor="rgba(0,0,0,0)"),
         hoverlabel=dict(bgcolor=GLASS, bordercolor=TEAL, font=dict(color=TEXT, size=12)),

@@ -250,11 +250,7 @@ def mediterranean_assessments():
         'for research. The dashboard’s current estimate uses the active Hybrid model with public market proxies.'
     )
     _assessment_links()
-    _show_public_assessments('public_med_widgets')
-
-
-def _show_public_assessments(key):
-    public_widgets = st.expander('Public CommodityScope assessments', on_change='rerun', key=key)
+    public_widgets = st.expander('Public CommodityScope assessments', on_change='rerun', key='public_med_widgets')
     if public_widgets.open:
         with public_widgets:
             _public_assessment_widgets()
@@ -353,23 +349,20 @@ def overview(root, snap, settings, row, refresh_controls, open_workspace, price_
             st.subheader('Observed prices and next estimate')
             price_history()
     with st.container(key='driver_lower'):
-        source, markets = st.columns([1, 1.8])
-        with source, st.container(key='driver_evidence'):
-            st.subheader('Source evidence')
-            st.caption('Review where the recorded price and any saved research estimate came from.')
-            st.markdown('[Snapshot manifest](https://github.com/drew-1423/fuelb/blob/main/reports/operations/published_storage.json)')
+        tools, markets = st.columns([1, 1.8])
+        with tools, st.container(key='driver_resources'):
+            with st.container(key='driver_evidence'):
+                st.subheader('Source evidence')
+                st.caption('Find the published snapshot for the recorded price and saved research estimate.')
+                st.markdown('[Snapshot manifest](https://github.com/drew-1423/fuelb/blob/main/reports/operations/published_storage.json)')
+            _overview_tools(current, row, settings, snap['prices'], health)
+            health_strip(health, row)
         with markets, st.container(key='driver_mediterranean'):
             st.subheader('Mediterranean gasoline')
             st.caption('CommodityScope · Gasoline 10 ppm · USD per metric tonne')
             _assessment_links()
-            _show_public_assessments('overview_public_med_widgets')
-            st.markdown('[Global energy markets](?view=markets)')
-    with st.container(key='driver_resources'):
-        tools, status = st.columns([1, 1.8])
-        with tools:
-            _overview_tools(current, row, settings, snap['prices'], health)
-        with status:
-            health_strip(health, row)
+            _public_assessment_widgets()
+            st.link_button('Global energy markets', '?view=markets')
     refresh_controls(snap, row)
 
 

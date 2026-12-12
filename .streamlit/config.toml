@@ -4,22 +4,8 @@ primaryColor = "#21665C"
 backgroundColor = "#F4F6F6"
 secondaryBackgroundColor = "#EAF1F0"
 textColor = "#202A2F"
-font = "Readex Pro, sans-serif"
-codeFont = "Readex Pro, sans-serif"
-
-[[theme.fontFaces]]
-family = "Readex Pro"
-url = "app/static/readex-pro-latin.woff2"
-weight = "400 700"
-
-[[theme.fontFaces]]
-family = "Readex Pro"
-url = "app/static/readex-pro-arabic.woff2"
-weight = "400 700"
-unicodeRange = "U+0600-06FF, U+0750-077F, U+0870-08FF, U+FB50-FDFF, U+FE70-FEFC"
-
-[server]
-enableStaticServing = true
+font = "sans serif"
+codeFont = "Source Sans, sans-serif"
 
 [browser]
 gatherUsageStats = false
