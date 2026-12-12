@@ -1,26 +1,22 @@
 [theme]
 base = "light"
-primaryColor = "#21645A"
-backgroundColor = "#F3F3EC"
-secondaryBackgroundColor = "#E9EFE8"
-textColor = "#182E2B"
-font = "Manrope, sans-serif"
+primaryColor = "#21665C"
+backgroundColor = "#F4F6F6"
+secondaryBackgroundColor = "#EAF1F0"
+textColor = "#202A2F"
+font = "Readex Pro, sans-serif"
+codeFont = "Readex Pro, sans-serif"
 
 [[theme.fontFaces]]
-family = "Manrope"
-url = "app/static/manrope-latin.woff2"
-weight = "400 800"
+family = "Readex Pro"
+url = "app/static/readex-pro-latin.woff2"
+weight = "400 700"
 
 [[theme.fontFaces]]
-family = "Newsreader"
-url = "app/static/newsreader-latin.woff2"
-weight = "500"
-
-[theme.sidebar]
-backgroundColor = "#142F30"
-secondaryBackgroundColor = "#234244"
-textColor = "#F5F7F2"
-primaryColor = "#B1D9CB"
+family = "Readex Pro"
+url = "app/static/readex-pro-arabic.woff2"
+weight = "400 700"
+unicodeRange = "U+0600-06FF, U+0750-077F, U+0870-08FF, U+FB50-FDFF, U+FE70-FEFC"
 
 [server]
 enableStaticServing = true

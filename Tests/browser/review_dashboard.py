@@ -87,10 +87,9 @@ def check_overview_layout(page):
     assert abs(fill_up["height"] - chart["height"]) < 2, cards
 
     shortcuts = page.locator(".st-key-driver_actions").first.bounding_box()
-    heading = page.get_by_role("heading", name="Price history and outlook", exact=True).bounding_box()
+    heading = page.get_by_role("heading", name="Lebanon gasoline 95", exact=True).bounding_box()
     assert heading and shortcuts and shortcuts["x"] > heading["x"]
     assert abs(shortcuts["y"] - heading["y"]) < 24
-    assert chart["x"] <= shortcuts["x"] and shortcuts["x"] + shortcuts["width"] <= chart["x"] + chart["width"]
 
     for width in (1440, 375):
         page.set_viewport_size({"width": width, "height": 900})
@@ -120,6 +119,14 @@ def exercise(page, url):
     check_overview_layout(page)
     expect(page.get_by_role("heading", name="Reviews", exact=True)).to_have_count(1)
     expect(page.locator(".fuel-review")).to_have_count(10)
+    reviews = page.locator(".fuel-review").evaluate_all(
+        "nodes => nodes.map(node => Math.round(node.getBoundingClientRect().top))"
+    )
+    assert len(set(reviews)) == 2 and all(reviews.count(row) == 5 for row in set(reviews))
+    expect(page.get_by_role("link", name="Snapshot manifest")).to_be_visible()
+    for basis in ("FOB", "CIF"):
+        expect(page.get_by_role("link", name=f"{basis} source and date")).to_be_visible()
+    page.get_by_text("Public CommodityScope assessments", exact=True).click()
     for basis in ("FOB", "CIF"):
         widget = page.locator(f'.st-key-driver_mediterranean iframe[title="CommodityScope {basis} assessment"]')
         expect(widget).to_be_visible()

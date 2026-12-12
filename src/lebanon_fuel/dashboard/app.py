@@ -473,11 +473,9 @@ def price_view(snap):
     else:
         forecast = production.iloc[0]
         tier = json.loads(forecast.target_json).get('tier')
-        with st.container(key='trajectory_quote'):
-            quote, status = st.columns([1, 1], vertical_alignment='center')
-            quote.metric('Estimated future price · LBP / 20 L', amount(forecast.predicted_price),
-                         **driver.change_metric(forecast))
-            status.caption('Validated estimate' if tier == 1 else 'Research estimate · Production approval pending')
+        st.metric('Estimated future price · LBP / 20 L', amount(forecast.predicted_price),
+                  **driver.change_metric(forecast))
+        st.caption('Validated estimate' if tier == 1 else 'Research estimate · Production approval pending')
     replay = pd.DataFrame()
     if include_replay:
         rows = get_ledger(horizon, "retrospective_research")
@@ -1014,41 +1012,9 @@ def terminal_styles():
     return Path(__file__).with_name("terminal.css").read_text(encoding="utf-8")
 
 
-# The native drawer replaces its opener on toggle. Restore focus to the newly
-# mounted control for keyboard activation and support Escape from inside it.
-SIDEBAR_KEYBOARD = """<script>
-(() => {
-    if (window.fuelbSidebarKeyboardBound) return;
-    window.fuelbSidebarKeyboardBound = true;
-    const open = 'button[data-testid="stExpandSidebarButton"]';
-    const close = '[data-testid="stSidebarCollapseButton"] button[aria-label="Collapse sidebar"]';
-    const focusAfterToggle = (selector) => {
-        requestAnimationFrame(() => requestAnimationFrame(() => {
-            document.querySelector(selector)?.focus({preventScroll: true});
-        }));
-    };
-    document.addEventListener('click', (event) => {
-        if (event.detail !== 0 || !(event.target instanceof Element)) return;
-        const toggle = event.target.closest(open + ',' + close);
-        if (toggle) focusAfterToggle(toggle.matches(open) ? close : open);
-    }, true);
-    document.addEventListener('keydown', (event) => {
-        if (event.key !== 'Escape' || event.defaultPrevented || !(event.target instanceof Element)) return;
-        const drawer = event.target.closest('[data-testid="stSidebar"][data-collapsed="false"]');
-        const closer = drawer?.querySelector(close);
-        if (closer) {
-            event.preventDefault();
-            closer.click();
-        }
-    });
-})();
-</script>"""
-
-
 def main():
     st.set_page_config(page_title="FuelB | Lebanon Gasoline 95", layout="wide", initial_sidebar_state="auto")
     st.html(f"<style>{terminal_styles()}</style>")
-    st.html(SIDEBAR_KEYBOARD, unsafe_allow_javascript=True)
     try:
         st.session_state._settings = data.config(ROOT)
         storage = served.select_snapshot(ROOT)
@@ -1080,16 +1046,15 @@ def main():
         if view == 'Model performance' and st.query_params.get('detail') == 'actual':
             st.session_state['quant_detail'] = 'Predicted vs actual'
     with st.sidebar:
-        st.html('<div class="terminal-brand"><strong>Fuel<span>B</span></strong>'
-                '<p>Lebanon fuel intelligence</p></div>')
+        st.html('<div class="terminal-brand"><div class="terminal-brand-copy">'
+                '<strong class="terminal-wordmark">FEU<span>L</span><span>B</span></strong>'
+                '<span class="terminal-brand-caption">Lebanon gasoline 95</span></div></div>')
         perspective = st.radio("Perspective", list(PERSPECTIVES), format_func=lambda name: name.split(' ', 1)[1],
                                key="perspective", on_change=_perspective_changed)
         choices = PERSPECTIVES[perspective]
         if st.session_state.get('view') not in choices:
             st.session_state['view'] = next(iter(choices))
         view = st.radio("Workspace", list(choices), format_func=choices.get, key="view", on_change=_view_changed)
-        if view == 'Overview':
-            st.markdown('[Reviews](#fuel-reviews-title)')
         st.divider()
         st.caption('All times in Beirut')
         if _configured_passcode() and data.owner_refresh_available(ROOT):
@@ -1097,7 +1062,6 @@ def main():
                 st.text_input("Admin passcode", type="password", key="admin_passcode_entered",
                               help="Unlock live source collection on public cloud deployments.")
                 st.caption("Unlocked · live refresh enabled" if _refresh_authorized() else "Read-only public mode")
-    st.html('<div class="terminal-mobile-brand" aria-hidden="true">Fuel<span>B</span></div>')
     if view in {"Overview", "Price & forecasts", "Analyst report", "Alerts", "Data quality"}:
         st.session_state._active_forecasts = current_forecasts(
             st.session_state._ledger_path, st.session_state._settings, st.session_state._decision, latest_record
@@ -1116,16 +1080,19 @@ def main():
         markets_view(snap)
     elif view == "Analyst report":
         title("Senior analyst report", "Plain-English market briefing · what is driving Lebanon's gasoline price right now")
+        st.markdown(
+            '<div class="plain-guide"><strong>Plain-language briefing:</strong> A structured summary of the latest corroborated pump price, '
+            'international oil movements, regulatory context, and model accuracy—written without jargon and downloadable in one click.</div>',
+            unsafe_allow_html=True,
+        )
         result = active("decision_1")
         current = st.session_state._decision.get("selection", {}).get("decision_1", {})
         hybrid_decision = st.session_state._decision if current.get("family") == "G_hybrid" else {}
         sections = analyst.brief(latest, previous, snap["market"], hybrid_decision,
                                  result.iloc[0] if not result.empty else None, root=ROOT)
-        with st.container(key="analyst_brief"):
-            for index, (heading, content) in enumerate(sections.items()):
-                with st.container(key="brief_summary" if index == 0 else f"brief_section_{index}"):
-                    st.subheader(heading)
-                    st.write(content)
+        for heading, content in sections.items():
+            st.subheader(heading)
+            st.write(content)
         st.download_button("Download analyst report", "\n\n".join(f"## {k}\n\n{v}" for k, v in sections.items()),
                            "lebanon-energy-brief.md", "text/markdown")
     elif view == "Forecast review":
