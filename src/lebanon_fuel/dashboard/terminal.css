@@ -224,7 +224,7 @@ button:is([data-testid="stBaseButton-primary"], [data-testid="stBaseButton-prima
 [data-testid="stNumberInput"] button { min-width: 44px; min-height: 44px; }
 button[data-testid="stExpandSidebarButton"] { min-width: 44px; min-height: 44px; }
 button[data-testid="stExpandSidebarButton"]::after {
-  content: "Menu";
+  content: "Sidebar";
   padding-inline-end: .3rem;
   font: 750 .8125rem/1 var(--sans);
 }
