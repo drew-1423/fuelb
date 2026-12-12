@@ -60,7 +60,7 @@ def test_ovx_chart_shows_trailing_year_regime_thresholds():
     assert any('p25 · Low / Normal' in text for text in annotations)
     assert any('p75 · Elevated' in text for text in annotations)
     assert any('p90 · Stress' in text for text in annotations)
-    assert fig.layout.font.family == 'Inter, system-ui, sans-serif'
+    assert fig.layout.font.family == 'Source Sans, sans-serif'
 
 
 def test_file_version_tracks_atomic_json_replacement(tmp_path):

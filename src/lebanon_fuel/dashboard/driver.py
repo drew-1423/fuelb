@@ -257,10 +257,11 @@ def mediterranean_assessments():
 
 
 def _assessment_links():
-    st.markdown(
-        '[FOB assessment and publication date](https://commodityscope.com/markets/gasoline-10ppm-mediterranean-fob) · '
-        '[CIF assessment and publication date](https://commodityscope.com/markets/gasoline-10ppm-mediterranean-cif)'
-    )
+    with st.container(key='assessment_links'):
+        st.markdown(
+            '[FOB source and date](https://commodityscope.com/markets/gasoline-10ppm-mediterranean-fob) '
+            '[CIF source and date](https://commodityscope.com/markets/gasoline-10ppm-mediterranean-cif)'
+        )
 
 
 def _public_assessment_widgets():
@@ -350,12 +351,17 @@ def overview(root, snap, settings, row, refresh_controls, open_workspace, price_
     with st.container(key='driver_lower'):
         tools, markets = st.columns([1, 1.8])
         with tools, st.container(key='driver_resources'):
+            with st.container(key='driver_evidence'):
+                st.subheader('Source evidence')
+                st.caption('Find the published snapshot for the recorded price and saved research estimate.')
+                st.markdown('[Snapshot manifest](https://github.com/drew-1423/fuelb/blob/main/reports/operations/published_storage.json)')
             _overview_tools(current, row, settings, snap['prices'], health)
             health_strip(health, row)
         with markets, st.container(key='driver_mediterranean'):
             st.subheader('Mediterranean gasoline')
-            _public_assessment_widgets()
+            st.caption('CommodityScope · Gasoline 10 ppm · USD per metric tonne')
             _assessment_links()
+            _public_assessment_widgets()
             st.link_button('Global energy markets', '?view=markets')
     refresh_controls(snap, row)
 
