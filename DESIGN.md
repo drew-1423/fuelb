@@ -1,19 +1,35 @@
-# FuelB dashboard
+# FuelB design system
 
-The driver opens FuelB to see the latest eligible pump price, the direction of the next estimate and what the difference means for a fill-up. The analyst follows the source dates and controls behind that estimate, then checks separately recorded evidence.
+FuelB applies the hierarchy of a financial price sheet to a decision a driver can make at the pump. The overview starts with two equal columns, one observed price and one estimate. Provenance and validation sit immediately beneath their values. A compact calculator and a wider chart form the next row. The sidebar uses FuelB’s petrol color as a consistent landmark from the overview to the research workspaces.
 
-| Role | Design |
-| --- | --- |
-| Canvas | Cool gray `#F4F6F6` in daylight, white `#FFFFFF` for data surfaces |
-| Current quote | Deep petrol `#173637`, with source status and observation date attached |
-| Text | Ink `#202A2F`, secondary `#4F5C61` |
-| Selection and focus | Petrol green `#21665C`; selection also has a selected control state |
-| Forecast series | Violet `#504A83` with outlined marks; historical replay uses amber `#8C5319` |
-| Type and spacing | Native sans stack, tabular digits for numbers, headings 27–33 px, compact 6/10/14/18/24/32 px spacing, modest 12 px radii |
-| Status | Plain text identifies freshness, validation, holds and missing inputs. Semantic color reinforces the label. |
+## Palette
 
-Give the current recorded price greater visual weight than the projection. Keep the provenance hierarchy visible on narrow viewports. Chart legends, line patterns, point marks and accessible text distinguish series. Dates use Beirut time where a verified clock is available. A calendar endpoint, projected date, and verified announcement are different pieces of evidence.
+| Role | Color | Use |
+| --- | --- | --- |
+| Canvas | `#F3F3EC` | Main workspace background |
+| Surface | `#FBFAF7` | Price sheet, chart and form surfaces |
+| Secondary surface | `#E9EFE8` | Selection, output and forecast context |
+| Ink | `#182E2B` | Headings, body and price values |
+| Secondary ink | `#51635D` | Dates, units, hints and chart labels |
+| Rule | `#D2D9CF` | Surface and table divisions |
+| Strong rule | `#7B9187` | Interactive outlines |
+| Petrol | `#142F30` | Navigation and brand |
+| Accent and focus | `#21645A` | Actions, focus and observed series |
+| Increase / decrease | `#19604B` / `#A1362A` | Signed movement with a directional word or mark |
+| Warning / error | `#80500F` / `#902B32` | Explicitly labeled validation and operational states |
+| Forecast / replay | `#315F82` / `#825422` | Outlined forecast marker and separately labeled saved replay |
 
-The market workspace moves from relative wholesale movements to dated quotes and the transmission to the pump. Align public series on shared observation dates for the relative comparison. Public provider reference widgets load on demand. The research workspace keeps retrospective scores, prospective outcomes and system quality distinct. Use the plain terminology established by the evidence and keep research and production statuses visible.
+## Type and spacing
 
-The layout uses native Streamlit controls with visible focus rings and responsive stacking. Chart gestures have toolbar controls and the historical price chart has a data view. Long tables can scroll within the table. The page must reflow at a 375 px viewport.
+Newsreader 500 is reserved for the workspace title. Manrope 400–800 handles controls, section titles, prices and reading. Both files are local Latin subsets with system fallbacks for other scripts. Display prices use tabular figures at 32–52 px. Units and dates use 13–14 px, UI copy uses 14–16 px, and section headings use 18–24 px. Standard insets and gaps use 4, 8, 12, 16, 20, 24, 32 and 48 px. Shorter gaps keep related content together.
+
+Font sources are Google Fonts Manrope v23 and Newsreader v26, fixed at optical size 36 and weight 500. Both use the SIL Open Font License. The license texts are in `static/` and were retrieved from Google Fonts revision `97b86ff6f36da243cc5de16185f9e82eebec2970`.
+
+## Components and layout
+
+- The paired price sheet uses a shared edge and the same typography for both prices. A small amount of tint differentiates the projected column. A research estimate or missing-input state stays explicit.
+- Workspace sections align to the same gutters. On desktop, the calculator and chart align along their top and bottom edges. At narrow widths the quote sheet stacks, followed by the calculator, chart, evidence, provider assessments and Reviews.
+- Chart actions sit in the chart header. Plot controls remain reachable from the keyboard. Use a stepped observation trace, a standalone target marker, quiet horizontal guides and a legend with words as well as shapes. Preserve original coverage, date semantics and uncertainty release rules.
+- Native controls share a visible hover and focus treatment. Space important targets for touch, and suppress optional motion with the browser’s reduced-motion preference.
+- Provider embeds show licensed public content. Keep direct FOB and CIF evidence links available alongside the embed states. Use words to distinguish verified, provisional, research-only, insufficient evidence and unavailable states.
+- Preserve every workspace, the immutable forecast route and all ten homepage Reviews. Forecast Review is a separate research workspace.

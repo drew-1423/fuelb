@@ -1,6 +1,7 @@
 """Collect browser evidence from the public dashboard or a hosted candidate."""
 import base64
 import json
+import os
 from pathlib import Path
 import sys
 from time import perf_counter
@@ -9,7 +10,7 @@ from urllib.parse import urljoin
 from playwright.sync_api import Error, expect, sync_playwright
 
 ROOT = Path("/tmp/fuelb-review")
-WIDTHS = (375, 390, 430, 768, 1280, 1440)
+WIDTHS = (320, 375, 390, 430, 768, 1024, 1280, 1440, 1920)
 PAGES = (
     "driver", "calculator", "alerts", "trajectory", "markets", "briefing",
     "forecast-review", "performance", "timeline", "volatility", "quality",
@@ -21,7 +22,7 @@ def capture(page, url, slug, width, output, *, detail=None):
     start = perf_counter()
     suffix = f"&detail={detail}" if detail else ""
     address = url if output.name == "live" and slug == "driver" else f"{url.rstrip('/')}/?view={slug}{suffix}"
-    request = page.goto(address, timeout=35_000)
+    request = page.goto(address, wait_until="domcontentloaded", timeout=35_000)
     if output.name == "live":
         print(f"Live probe HTTP {request.status if request else 'unavailable'}", flush=True)
     if detail == "actual" and output.name == "before":
@@ -30,13 +31,14 @@ def capture(page, url, slug, width, output, *, detail=None):
         heading = page.locator('[data-testid="stMain"] h1').first
     heading.wait_for(timeout=20_000)
     page.locator('[data-testid="stStatusWidget"]').wait_for(state="hidden", timeout=10_000)
+    page.locator('[data-test-script-state="notRunning"]').wait_for(timeout=10_000)
     ready_ms = round((perf_counter() - start) * 1000)
     page.evaluate("document.fonts.ready")
     chart = page.locator('[data-testid="stPlotlyChart"]').first
     if chart.count():
         chart.locator(".js-plotly-plot").first.wait_for(timeout=8000)
     tag = f"{slug}-{detail}-{width}" if detail else f"{slug}-{width}"
-    if width in (375, 768, 1440):
+    if width in (320, 375, 768, 1440):
         page.screenshot(path=output / f"{tag}.jpg", full_page=True, type="jpeg", quality=72)
     if output.name != "live" and width in (375, 1440) and slug in ("driver", "markets", "performance", "trajectory") and not detail:
         page.set_viewport_size({"width": width, "height": 900 if width == 1440 else 760})
@@ -59,7 +61,7 @@ def capture(page, url, slug, width, output, *, detail=None):
     if width in (375, 1440):
         page.add_script_tag(path=AXE)
         shell["accessibility"] = page.evaluate("""async () => {
-            const result = await axe.run({runOnly: {type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa']}});
+            const result = await axe.run({runOnly: {type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']}});
             return result.violations.map(v => ({id: v.id, impact: v.impact, nodes: v.nodes.length}));
         }""")
         expansions = []
@@ -85,8 +87,10 @@ def check_overview_layout(page):
     assert abs(fill_up["height"] - chart["height"]) < 2, cards
 
     shortcuts = page.locator(".st-key-driver_actions").first.bounding_box()
-    heading = page.get_by_role("heading", name="Lebanon gasoline 95", exact=True).bounding_box()
+    heading = page.get_by_role("heading", name="Price history and outlook", exact=True).bounding_box()
     assert heading and shortcuts and shortcuts["x"] > heading["x"]
+    assert abs(shortcuts["y"] - heading["y"]) < 24
+    assert chart["x"] <= shortcuts["x"] and shortcuts["x"] + shortcuts["width"] <= chart["x"] + chart["width"]
 
     for width in (1440, 375):
         page.set_viewport_size({"width": width, "height": 900})
@@ -114,6 +118,8 @@ def exercise(page, url):
     open_view("driver")
     page.locator(".st-key-driver_chart .js-plotly-plot").wait_for()
     check_overview_layout(page)
+    expect(page.get_by_role("heading", name="Reviews", exact=True)).to_have_count(1)
+    expect(page.locator(".fuel-review")).to_have_count(10)
     for basis in ("FOB", "CIF"):
         widget = page.locator(f'.st-key-driver_mediterranean iframe[title="CommodityScope {basis} assessment"]')
         expect(widget).to_be_visible()
@@ -123,8 +129,16 @@ def exercise(page, url):
     page.get_by_role("button", name="Source evidence", exact=True).click()
     expect(page.get_by_text("Older quotes are evidence history", exact=False)).to_be_visible()
     page.keyboard.press("Escape")
+    liters = page.locator(".st-key-tank_liters input")
+    page.get_by_role("button", name="+20 L", exact=True).click()
+    expect(liters).to_have_value("40")
+    expect(page.get_by_text("For 20 L at the current recorded price", exact=False)).to_be_visible()
+    page.get_by_role("button", name="Calculate", exact=True).click()
+    expect(page.get_by_text("For 40 L at the current recorded price", exact=False)).to_be_visible()
     page.get_by_text("USD budget", exact=True).click()
     amount = page.get_by_role("spinbutton", name="Budget · USD")
+    expect(amount).to_have_value("50.00")
+    expect(page.get_by_text("$50.00 at the current recorded price", exact=True)).to_be_visible()
     amount.fill("65")
     page.get_by_role("button", name="Calculate", exact=True).click()
     expect(page.get_by_text("$65.00 at the current recorded price", exact=True)).to_be_visible()
@@ -217,7 +231,8 @@ def main():
     output.mkdir(parents=True, exist_ok=True)
     rows = []
     with sync_playwright() as p:
-        browser = p.chromium.launch()
+        executable = os.environ.get('FUELB_BROWSER_EXECUTABLE')
+        browser = p.chromium.launch(executable_path=executable)
         for width in ((375,) if label == "live" else WIDTHS):
             page = browser.new_page(viewport={"width": width, "height": 920 if width >= 768 else 812})
             views = [(slug, None) for slug in PAGES] if width in (375, 768, 1440) else [("driver", None)]

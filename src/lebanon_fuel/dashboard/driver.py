@@ -1,5 +1,7 @@
 """Consumer and immutable-record views over the existing read-only contracts."""
 from datetime import datetime, timezone
+from base64 import b64encode
+from hashlib import sha256
 from html import escape
 import json
 import math
@@ -100,41 +102,61 @@ def change_metric(forecast):
 
 def quote_units(price):
     units = data.currency_values(price)
-    st.caption(f'~${units["usd_20l"]:,.2f} USD / 20 L  ·  {units["lbp_liter"]:,.0f} LBP / L  ·  ~${units["usd_liter"]:,.2f} USD / L')
+    st.caption(f'{units["lbp_liter"]:,.0f} LBP / L · ≈${units["usd_liter"]:,.2f} USD / L')
+
+
+def quote_lead(label, price, *, change=None, base=None):
+    """Give the value, unit, and direction independent typographic roles."""
+    if isinstance(price, str):
+        content = f'<p class="fuel-quote-unavailable">{escape(price)}</p>'
+    else:
+        units = data.currency_values(price)
+        amount = (f'<p class="fuel-quote-value"><strong>{price:,.0f}</strong> '
+                  '<span>LBP / 20 L</span></p>')
+        usd = f'<span class="fuel-quote-usd">≈${units["usd_20l"]:,.2f} USD</span>'
+        movement = ''
+        if change is not None:
+            direction = 'down' if change < 0 else 'up' if change > 0 else 'flat'
+            label_direction = {'down': 'Down', 'up': 'Up', 'flat': 'No change'}[direction]
+            detail = f' {abs(change):,.0f} LBP' if change else ''
+            if change and base:
+                detail += f' ({change / base:+.2%})'
+            movement = f'<span class="fuel-quote-movement {direction}">{label_direction}{detail}</span>'
+        content = f'{amount}<p class="fuel-quote-support">{usd}{movement}</p>'
+    st.html(f'<div class="fuel-quote-lead"><h2>{escape(label)}</h2>{content}</div>')
 
 
 def price_panels(current, reason, prices, forecast, *, forecasting_enabled):
     with st.container(key='driver_prices'):
         recorded, estimate = st.columns(2)
         with recorded, st.container(key='recorded_quote'):
-            st.metric('Current recorded price', f'{current["price_lbp_20l"]:,.0f} LBP' if current else 'Needs verification')
             if current:
-                quote_units(current['price_lbp_20l'])
-                with st.container(key='recorded_details'):
+                price = current['price_lbp_20l']
+                previous = previous_update(prices, current)
+                change = price - previous['price_lbp_20l'] if previous else None
+                quote_lead('Current recorded price', price, change=change)
+                status = data.STATUS.get(current['verification_status'], 'Evidence under review')
+                if current['verification_status'] == data.PROVISIONAL_PRICE:
+                    sources = {item['id'] for item in current.get('corroborating_sources', [])}
+                    partner = 'TotalEnergies' if 'totalenergies' in sources else 'Taqtek' if 'taqtek' in sources else 'another source'
+                    status = f'Provisional · IPT + {partner}'
+                st.caption(f'{status} · Observed {current["source_date"]}')
+                with st.expander('Recorded price details'):
+                    quote_units(price)
                     age = current['age_days']
-                    observation = f'Observed {current["source_date"]} · {age} {"day" if age == 1 else "days"} old'
-                    if current['verification_status'] == data.PROVISIONAL_PRICE:
-                        sources = {item['id'] for item in current.get('corroborating_sources', [])}
-                        partner = 'TotalEnergies' if 'totalenergies' in sources else 'Taqtek' if 'taqtek' in sources else 'another source'
-                        st.caption(f'Provisional · IPT + {partner} · {observation}')
-                    else:
-                        status = data.STATUS.get(current['verification_status'], 'Evidence under review')
-                        st.caption(f'{status} · {observation}')
-                    previous = previous_update(prices, current)
+                    if age:
+                        st.caption(f'{age} {"day" if age == 1 else "days"} since observation.')
                     if previous:
-                        change = current["price_lbp_20l"] - previous["price_lbp_20l"]
                         st.caption(f"{change:+,} LBP / 20 L since the preceding eligible price on {previous['source_date']}.")
-                archive = current.get("previous_verified_price")
-                archive_date = current.get("previous_verified_date")
-                if archive and archive_date and current['verification_status'] == data.PROVISIONAL_PRICE:
-                    st.caption(f'Last government-backed record · {archive:,.0f} LBP / 20 L on {archive_date}.')
-                if archive and (not previous or previous["source_date"] != archive_date):
-                    change = current["price_lbp_20l"] - archive
-                    with st.expander("Earlier government-backed price"):
-                        st.caption(f"{change:+,} LBP / 20 L since the government-backed record on "
-                                   f"{archive_date}. That span can cover multiple updates.")
-
+                    archive = current.get('previous_verified_price')
+                    archive_date = current.get('previous_verified_date')
+                    if archive and archive_date and (current['verification_status'] == data.PROVISIONAL_PRICE
+                                                     or not previous or previous['source_date'] != archive_date):
+                        st.caption(f'Last government-backed record · {archive:,.0f} LBP / 20 L on {archive_date}.')
+                        if not previous or previous['source_date'] != archive_date:
+                            st.caption(f'{price - archive:+,} LBP / 20 L since that record. The span can cover multiple updates.')
             else:
+                quote_lead('Current recorded price', 'Needs verification')
                 st.caption(reason)
                 latest = max(prices, key=lambda record: record['source_date']) if prices else {}
                 quote = latest.get('price_lbp_20l')
@@ -144,7 +166,7 @@ def price_panels(current, reason, prices, forecast, *, forecasting_enabled):
                         st.link_button('View latest quoted source', latest['source_url'])
         with estimate, st.container(key='forecast_quote'):
             if forecast is None:
-                st.metric('Predicted price', 'Awaiting eligible inputs' if forecasting_enabled else 'Forecasting disabled')
+                quote_lead('Predicted price', 'Awaiting eligible inputs' if forecasting_enabled else 'Forecasting disabled')
                 if forecasting_enabled:
                     st.warning('No current absolute-price forecast is available. See Data Quality for the reason.')
                 st.link_button('Open Data Quality', '?view=quality')
@@ -155,17 +177,15 @@ def price_panels(current, reason, prices, forecast, *, forecasting_enabled):
                 price = forecast['predicted_price']
                 base = forecast['base_price']
                 change = forecast['predicted_change']
-                st.metric('Predicted price', f'{price:,.0f} LBP', **change_metric(forecast))
+                quote_lead('Predicted price', price, change=change, base=base)
                 with st.container(key='forecast_schedule'):
                     label = 'Validated estimate' if tier == 1 else 'Research estimate'
-                    st.caption(f'{label} · {view["schedule"]}')
-                if tier != 1:
-                    st.caption('Production approval pending.')
-                quote_units(price)
-                if not any(ux.released_bounds(forecast, level) for level in (80, 90)):
-                    with st.container(key='forecast_range'):
+                    approval = ' · Production approval pending' if tier != 1 else ''
+                    st.caption(f'{label}{approval} · {view["schedule"]}')
+                with st.expander('Forecast price details'):
+                    quote_units(price)
+                    if not any(ux.released_bounds(forecast, level) for level in (80, 90)):
                         st.caption("Validated prediction range pending.")
-                with st.container(key='forecast_details'):
                     st.caption("Issued · " + data.beirut_time(forecast.get("created_at") or forecast.get("origin")))
                     base_date = spec.get('base_source_date')
                     date_note = f' on {base_date}' if base_date and (current is None or current['source_date'] != base_date) else ''
@@ -256,39 +276,87 @@ def mediterranean_assessments():
             _public_assessment_widgets()
 
 
+ASSESSMENTS = (
+    ('FOB', 'CS-MED-MOG10', 'https://commodityscope.com/markets/gasoline-10ppm-mediterranean-fob'),
+    ('CIF', 'CS-MED-MOG10-CIF', 'https://commodityscope.com/markets/gasoline-10ppm-mediterranean-cif'),
+)
+
+# The public embed sends this readiness message from its own origin. An iframe
+# load event alone also fires for error documents, so keep the source fallback
+# visible until the provider frame reports a valid size for the requested code.
+ASSESSMENT_READY = """window.addEventListener('message', (event) => {
+  const frame = document.querySelector('iframe');
+  const {source, code, height} = event.data || {};
+  if ((event.origin === 'https://commodityscope.com' || event.origin === 'null') &&
+      event.source === frame?.contentWindow &&
+      source === 'commodityscope-embed' && code === document.body.dataset.series &&
+      Number.isFinite(height) && height >= 80 && height <= 640) {
+    const size = Math.ceil(height);
+    frame.style.height = size + 'px';
+    document.body.classList.add('loaded');
+    window.parent.postMessage({source: 'fuelb-public-assessment', code, height: size}, '*');
+  }
+});"""
+ASSESSMENT_SCRIPT_HASH = b64encode(sha256(ASSESSMENT_READY.encode()).digest()).decode('ascii')
+
+# Only the app's opaque assessment frames can resize their own viewport.
+ASSESSMENT_LAYOUT = """<script>
+(() => {
+  if (window.fuelbAssessmentLayoutBound) return;
+  window.fuelbAssessmentLayoutBound = true;
+  window.addEventListener('message', (event) => {
+    const {source, code, height} = event.data || {};
+    if (event.origin !== 'null' || source !== 'fuelb-public-assessment' ||
+        !Number.isInteger(height) || height < 80 || height > 640) return;
+    const frame = [...document.querySelectorAll('iframe.assessment-frame')].find(
+      item => item.contentWindow === event.source && item.dataset.series === code
+    );
+    if (frame) frame.style.height = (height + 2) + 'px';
+  });
+})();
+</script>"""
+
+
 def _assessment_links():
-    st.markdown(
-        '[FOB assessment and publication date](https://commodityscope.com/markets/gasoline-10ppm-mediterranean-fob) · '
-        '[CIF assessment and publication date](https://commodityscope.com/markets/gasoline-10ppm-mediterranean-cif)'
+    links = ''.join(
+        f'<a href="{url}" target="_blank" rel="noopener noreferrer">{basis} source and date</a>'
+        for basis, _, url in ASSESSMENTS
     )
+    st.html(f'<div class="fuel-assessment-links">{links}</div>')
 
 
 def _public_assessment_widgets():
     with st.container(key='assessment_widgets'):
-        st.caption('Public provider embeds · USD per metric tonne. See the source pages if an embed is unavailable.')
-        fob, cif = st.columns(2)
-        for column, basis, code in (
-            (fob, 'FOB', 'CS-MED-MOG10'),
-            (cif, 'CIF', 'CS-MED-MOG10-CIF'),
-        ):
+        st.html(ASSESSMENT_LAYOUT, unsafe_allow_javascript=True)
+        st.caption('CommodityScope · Gasoline 10 ppm · USD per metric tonne')
+        for column, (basis, code, _) in zip(st.columns(2), ASSESSMENTS, strict=True):
             # Run the official embed loader in a frame with an opaque origin.
             widget = (
                 '<!doctype html><html lang="en"><meta charset="utf-8">'
                 '<meta name="viewport" content="width=device-width, initial-scale=1">'
                 '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; '
-                'script-src https://commodityscope.com; frame-src https://commodityscope.com; '
+                f"script-src https://commodityscope.com 'sha256-{ASSESSMENT_SCRIPT_HASH}'; frame-src https://commodityscope.com; "
                 'style-src \'unsafe-inline\'; base-uri \'none\'">'
-                '<body style="margin:0">'
+                '<style>body{margin:0;color:#182e2b;font:14px/1.45 Arial,sans-serif}'
+                'main{display:grid;align-content:center;min-height:124px;padding:12px 16px;box-sizing:border-box}'
+                'strong{font-size:17px}p{margin:6px 0 0}iframe{min-width:0!important;max-width:100%!important}'
+                'body:not(.loaded) iframe{visibility:hidden;position:absolute;inset:0}body.loaded main{display:none}</style>'
+                f'<body data-series="{code}"><main><strong>{basis} gasoline</strong>'
+                '<p>See the provider’s source page for the latest published assessment.</p></main>'
+                f'<script>{ASSESSMENT_READY}</script>'
                 f'<script src="https://commodityscope.com/embed.js" data-series="{code}" data-theme="light" async></script>'
                 '</body></html>'
             )
+            # Keep the outer Markdown block on one line. The HTML parser
+            # restores the original script newlines before CSP validation.
+            srcdoc = escape(widget, quote=True).replace('\n', '&#10;')
             with column:
                 st.markdown(
                     f'<iframe title="CommodityScope {basis} assessment" '
                     'sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" '
                     'referrerpolicy="no-referrer" loading="lazy" '
-                    'style="display:block;width:100%;height:196px;border:0" '
-                    f'srcdoc="{escape(widget, quote=True)}"></iframe>',
+                    f'class="assessment-frame" data-series="{code}" '
+                    f'srcdoc="{srcdoc}"></iframe>',
                     unsafe_allow_html=True,
                 )
 
@@ -327,25 +395,27 @@ def overview(root, snap, settings, row, refresh_controls, open_workspace, price_
     current, reason = ux.current_price(snap['prices'], maximum_age_days=settings['collection']['stale_after_days'])
     health = build(root, snap, row)
     with st.container(key='driver_header'):
-        heading, shortcuts = st.columns([1.1, 1], vertical_alignment='center')
+        heading, capture = st.columns([1.5, 1], vertical_alignment='bottom')
         with heading, st.container(key='driver_heading'):
             st.title('Lebanon gasoline 95')
-            st.caption('Pump price in LBP per 20 L · Last capture ' + data.beirut_time(snap.get('latest_capture')))
-        with shortcuts, st.container(key='driver_actions'):
-            st.button('Price trajectory', on_click=open_workspace, args=('trajectory',), key='overview_trajectory',
-                      icon=':material/show_chart:', width='stretch')
-            st.button('Predicted vs actual', on_click=open_workspace, args=('performance', 'actual'),
-                      key='overview_comparison', icon=':material/compare_arrows:', width='stretch')
+        with capture, st.container(key='driver_capture'):
+            st.caption('Last capture · ' + data.beirut_time(snap.get('latest_capture')))
 
     price_panels(current, reason, snap['prices'], row,
                  forecasting_enabled=settings.get('forecasting', {}).get('enabled') is True)
     with st.container(key='driver_workspace'):
-        utility, chart = st.columns([1, 1.8])
+        utility, chart = st.columns([1, 2])
         with utility, st.container(key='driver_utility'):
             fill_up(row, current_price=current['price_lbp_20l'] if current else None)
             st.caption(f'Approximate USD conversion uses {data.DISPLAY_FX:,.0f} LBP per USD.')
         with chart, st.container(key='driver_chart'):
-            st.subheader('Observed prices and next estimate')
+            with st.container(key='driver_chart_header'):
+                st.subheader('Price history and outlook')
+                with st.container(key='driver_actions'):
+                    st.button('Price trajectory', on_click=open_workspace, args=('trajectory',),
+                              key='overview_trajectory', width='stretch')
+                    st.button('Predicted vs actual', on_click=open_workspace, args=('performance', 'actual'),
+                              key='overview_comparison', width='stretch')
             price_history()
     with st.container(key='driver_lower'):
         tools, markets = st.columns([1, 1.8])
@@ -354,8 +424,8 @@ def overview(root, snap, settings, row, refresh_controls, open_workspace, price_
             health_strip(health, row)
         with markets, st.container(key='driver_mediterranean'):
             st.subheader('Mediterranean gasoline')
-            _public_assessment_widgets()
             _assessment_links()
+            _public_assessment_widgets()
             st.link_button('Global energy markets', '?view=markets')
     refresh_controls(snap, row)
 

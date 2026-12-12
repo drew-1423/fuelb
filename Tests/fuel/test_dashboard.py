@@ -60,7 +60,7 @@ def test_ovx_chart_shows_trailing_year_regime_thresholds():
     assert any('p25 · Low / Normal' in text for text in annotations)
     assert any('p75 · Elevated' in text for text in annotations)
     assert any('p90 · Stress' in text for text in annotations)
-    assert fig.layout.font.family == 'Inter, system-ui, sans-serif'
+    assert fig.layout.font.family == charts.CHART_FONT
 
 
 def test_file_version_tracks_atomic_json_replacement(tmp_path):
@@ -119,7 +119,9 @@ def test_dashboard_views_and_interactions(monkeypatch, dashboard_root):
     monkeypatch.setenv("LEBANON_FUEL_ACTIONS_TOKEN", "test-token")
     app = AppTest.from_file(str(APP), default_timeout=20).run()
     assert not app.exception
-    assert app.metric[0].label == "Current recorded price"
+    quotes = [element.proto.body for element in app.get('html') if 'class="fuel-quote-lead"' in element.proto.body]
+    assert '<h2>Current recorded price</h2>' in quotes[0]
+    assert '<h2>Predicted price</h2>' in quotes[1]
     settings = data.config(dashboard_root)
     db, ledger = data.database_paths(dashboard_root, settings)
     latest_record = data.market_and_prices(dashboard_root, db)['prices'][-1]
@@ -129,10 +131,10 @@ def test_dashboard_views_and_interactions(monkeypatch, dashboard_root):
                                    'decision_1', latest_record)
     if expected.empty:
         assert any('No current absolute-price forecast' in warning.value for warning in app.warning)
-        assert next(m for m in app.metric if m.label == 'Predicted price').value == 'Awaiting eligible inputs'
+        assert 'Awaiting eligible inputs' in quotes[1]
     else:
         row = expected.iloc[0]
-        assert next(m for m in app.metric if m.label == 'Predicted price').value == f'{row.predicted_price:,.0f} LBP'
+        assert f'<strong>{row.predicted_price:,.0f}</strong> <span>LBP / 20 L</span>' in quotes[1]
         assert any("Research estimate" in item.value or "Validated estimate" in item.value for item in app.caption)
     assert app.get("plotly_chart")
     app.button(key="overview_comparison").click().run()
@@ -698,10 +700,12 @@ def test_mediterranean_assessments_use_official_sandboxed_widgets():
         assert frame["title"] == f"CommodityScope {basis} assessment"
         assert "allow-scripts" in frame["sandbox"]
         assert "allow-same-origin" not in frame["sandbox"]
-        scripts = BeautifulSoup(frame["srcdoc"], "html.parser").find_all("script")
-        assert len(scripts) == 1
-        assert scripts[0]["src"] == "https://commodityscope.com/embed.js"
+        embedded = BeautifulSoup(frame["srcdoc"], "html.parser")
+        scripts = embedded.find_all("script", src=True)
+        assert [script["src"] for script in scripts] == ["https://commodityscope.com/embed.js"]
         assert scripts[0]["data-series"] == code
+        assert "provider’s source page" in embedded.main.get_text()
+        assert "'sha256-" in embedded.find("meta", attrs={"http-equiv": "Content-Security-Policy"})["content"]
     assert "commodityscope.com/desk/api/feed" not in markup
 
 

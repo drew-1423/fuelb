@@ -106,7 +106,7 @@ def render(root, ledger):
 
     matched = journal["current_matches"]
     pending = journal["counts"].get("pending", 0)
-    with st.container(border=True):
+    with st.container(border=True, key="forecast_review_summary"):
         st.markdown("**Evidence for the next model review**")
         st.write(f'{matched} of {journal["review_checkpoint"]} matched outcomes for the latest selected model version.')
         st.progress(min(1.0, matched / journal["review_checkpoint"]))

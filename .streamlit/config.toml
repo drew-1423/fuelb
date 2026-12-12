@@ -1,10 +1,29 @@
 [theme]
 base = "light"
-primaryColor = "#21665C"
-backgroundColor = "#F4F6F6"
-secondaryBackgroundColor = "#EAF1F0"
-textColor = "#202A2F"
-font = "sans serif"
+primaryColor = "#21645A"
+backgroundColor = "#F3F3EC"
+secondaryBackgroundColor = "#E9EFE8"
+textColor = "#182E2B"
+font = "Manrope, sans-serif"
+
+[[theme.fontFaces]]
+family = "Manrope"
+url = "app/static/manrope-latin.woff2"
+weight = "400 800"
+
+[[theme.fontFaces]]
+family = "Newsreader"
+url = "app/static/newsreader-latin.woff2"
+weight = "500"
+
+[theme.sidebar]
+backgroundColor = "#142F30"
+secondaryBackgroundColor = "#234244"
+textColor = "#F5F7F2"
+primaryColor = "#B1D9CB"
+
+[server]
+enableStaticServing = true
 
 [browser]
 gatherUsageStats = false
