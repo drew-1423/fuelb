@@ -1,5 +1,5 @@
 {
-  "origin": "2026-12-13T12:56:22.804302+00:00",
+  "origin": "2026-12-13T18:56:33.730900+00:00",
   "anchor": {
     "absolute_price_change": -16000,
     "candidate_values": [
@@ -52,7 +52,7 @@
   "forecasts": [
     {
       "horizon": "decision_1",
-      "origin": "2026-12-13T12:56:22.804302+00:00",
+      "origin": "2026-12-13T18:56:33.730900+00:00",
       "endpoint": null,
       "target_label": "Price after 1 recorded update(s)",
       "decision_date": "2026-12-15",
@@ -275,12 +275,12 @@
         "prior_update_revision": 4885,
         "interval_median": 3.5
       },
-      "forecast_id": 46044,
-      "snapshot_id": "07a0a21eea64edf41d678cf6ae6737b374ba85c7de206da3dec7fa9a684012b2"
+      "forecast_id": 46052,
+      "snapshot_id": "f2b0444645df41a3d87fd1e2a0309fac1c2584637ed1de76f79ce68a52c89649"
     },
     {
       "horizon": "decision_2",
-      "origin": "2026-12-13T12:56:22.804302+00:00",
+      "origin": "2026-12-13T18:56:33.730900+00:00",
       "endpoint": null,
       "target_label": "Price after 2 recorded update(s)",
       "decision_date": "2026-12-18",
@@ -503,12 +503,12 @@
         "prior_update_revision": 4885,
         "interval_median": 3.5
       },
-      "forecast_id": 46045,
-      "snapshot_id": "07a0a21eea64edf41d678cf6ae6737b374ba85c7de206da3dec7fa9a684012b2"
+      "forecast_id": 46053,
+      "snapshot_id": "f2b0444645df41a3d87fd1e2a0309fac1c2584637ed1de76f79ce68a52c89649"
     },
     {
       "horizon": "decision_4",
-      "origin": "2026-12-13T12:56:22.804302+00:00",
+      "origin": "2026-12-13T18:56:33.730900+00:00",
       "endpoint": null,
       "target_label": "Price after 4 recorded update(s)",
       "decision_date": "2026-12-25",
@@ -731,13 +731,13 @@
         "prior_update_revision": 4885,
         "interval_median": 3.5
       },
-      "forecast_id": 46046,
-      "snapshot_id": "07a0a21eea64edf41d678cf6ae6737b374ba85c7de206da3dec7fa9a684012b2"
+      "forecast_id": 46054,
+      "snapshot_id": "f2b0444645df41a3d87fd1e2a0309fac1c2584637ed1de76f79ce68a52c89649"
     },
     {
       "horizon": "day_1",
-      "origin": "2026-12-13T12:56:22.804302+00:00",
-      "endpoint": "2026-12-14T14:56:22.804302+02:00",
+      "origin": "2026-12-13T18:56:33.730900+00:00",
+      "endpoint": "2026-12-14T20:56:33.730900+02:00",
       "target_label": "Prevailing price in 1 calendar days",
       "decision_date": null,
       "scheduled_effective": null,
@@ -939,17 +939,17 @@
         },
         "benchmark_version": "last-change-2026-v1",
         "model_version": "part3-34aaede583a9d2fb6290-day_1-G_hybrid",
-        "observation_cutoff": "2026-12-14T14:56:22.804302+02:00",
+        "observation_cutoff": "2026-12-14T20:56:33.730900+02:00",
         "prior_update_revision": 4885,
         "interval_median": 3.5
       },
-      "forecast_id": 46047,
-      "snapshot_id": "07a0a21eea64edf41d678cf6ae6737b374ba85c7de206da3dec7fa9a684012b2"
+      "forecast_id": 46055,
+      "snapshot_id": "f2b0444645df41a3d87fd1e2a0309fac1c2584637ed1de76f79ce68a52c89649"
     },
     {
       "horizon": "day_3",
-      "origin": "2026-12-13T12:56:22.804302+00:00",
-      "endpoint": "2026-12-16T14:56:22.804302+02:00",
+      "origin": "2026-12-13T18:56:33.730900+00:00",
+      "endpoint": "2026-12-16T20:56:33.730900+02:00",
       "target_label": "Prevailing price in 3 calendar days",
       "decision_date": null,
       "scheduled_effective": null,
@@ -1151,17 +1151,17 @@
         },
         "benchmark_version": "last-change-2026-v1",
         "model_version": "part3-d0289ebedc304dcc4de7-day_3-G_hybrid",
-        "observation_cutoff": "2026-12-16T14:56:22.804302+02:00",
+        "observation_cutoff": "2026-12-16T20:56:33.730900+02:00",
         "prior_update_revision": 4885,
         "interval_median": 3.5
       },
-      "forecast_id": 46048,
-      "snapshot_id": "07a0a21eea64edf41d678cf6ae6737b374ba85c7de206da3dec7fa9a684012b2"
+      "forecast_id": 46056,
+      "snapshot_id": "f2b0444645df41a3d87fd1e2a0309fac1c2584637ed1de76f79ce68a52c89649"
     },
     {
       "horizon": "day_7",
-      "origin": "2026-12-13T12:56:22.804302+00:00",
-      "endpoint": "2026-12-20T14:56:22.804302+02:00",
+      "origin": "2026-12-13T18:56:33.730900+00:00",
+      "endpoint": "2026-12-20T20:56:33.730900+02:00",
       "target_label": "Prevailing price in 7 calendar days",
       "decision_date": null,
       "scheduled_effective": null,
@@ -1363,17 +1363,17 @@
         },
         "benchmark_version": "last-change-2026-v1",
         "model_version": "part3-f0afdf92c8244b3ee4d9-day_7-G_hybrid",
-        "observation_cutoff": "2026-12-20T14:56:22.804302+02:00",
+        "observation_cutoff": "2026-12-20T20:56:33.730900+02:00",
         "prior_update_revision": 4885,
         "interval_median": 3.5
       },
-      "forecast_id": 46049,
-      "snapshot_id": "07a0a21eea64edf41d678cf6ae6737b374ba85c7de206da3dec7fa9a684012b2"
+      "forecast_id": 46057,
+      "snapshot_id": "f2b0444645df41a3d87fd1e2a0309fac1c2584637ed1de76f79ce68a52c89649"
     },
     {
       "horizon": "day_14",
-      "origin": "2026-12-13T12:56:22.804302+00:00",
-      "endpoint": "2026-12-27T14:56:22.804302+02:00",
+      "origin": "2026-12-13T18:56:33.730900+00:00",
+      "endpoint": "2026-12-27T20:56:33.730900+02:00",
       "target_label": "Prevailing price in 14 calendar days",
       "decision_date": null,
       "scheduled_effective": null,
@@ -1575,17 +1575,17 @@
         },
         "benchmark_version": "last-change-2026-v1",
         "model_version": "part3-461e1fe1925f7c456b9a-day_14-G_hybrid",
-        "observation_cutoff": "2026-12-27T14:56:22.804302+02:00",
+        "observation_cutoff": "2026-12-27T20:56:33.730900+02:00",
         "prior_update_revision": 4885,
         "interval_median": 3.5
       },
-      "forecast_id": 46050,
-      "snapshot_id": "07a0a21eea64edf41d678cf6ae6737b374ba85c7de206da3dec7fa9a684012b2"
+      "forecast_id": 46058,
+      "snapshot_id": "f2b0444645df41a3d87fd1e2a0309fac1c2584637ed1de76f79ce68a52c89649"
     },
     {
       "horizon": "day_30",
-      "origin": "2026-12-13T12:56:22.804302+00:00",
-      "endpoint": "2027-01-12T14:56:22.804302+02:00",
+      "origin": "2026-12-13T18:56:33.730900+00:00",
+      "endpoint": "2027-01-12T20:56:33.730900+02:00",
       "target_label": "Prevailing price in 30 calendar days",
       "decision_date": null,
       "scheduled_effective": null,
@@ -1787,12 +1787,12 @@
         },
         "benchmark_version": "last-change-2026-v1",
         "model_version": "part3-a0207757c08a2f4b4e4f-day_30-G_hybrid",
-        "observation_cutoff": "2027-01-12T14:56:22.804302+02:00",
+        "observation_cutoff": "2027-01-12T20:56:33.730900+02:00",
         "prior_update_revision": 4885,
         "interval_median": 3.5
       },
-      "forecast_id": 46051,
-      "snapshot_id": "07a0a21eea64edf41d678cf6ae6737b374ba85c7de206da3dec7fa9a684012b2"
+      "forecast_id": 46059,
+      "snapshot_id": "f2b0444645df41a3d87fd1e2a0309fac1c2584637ed1de76f79ce68a52c89649"
     }
   ],
   "available_market_inputs": {
@@ -2048,16 +2048,16 @@
     "change_since_previous_recorded_price": 4000
   },
   "forecast_ids": [
-    46044,
-    46045,
-    46046,
-    46047,
-    46048,
-    46049,
-    46050,
-    46051
+    46052,
+    46053,
+    46054,
+    46055,
+    46056,
+    46057,
+    46058,
+    46059
   ],
   "snapshot_ids": [
-    "07a0a21eea64edf41d678cf6ae6737b374ba85c7de206da3dec7fa9a684012b2"
+    "f2b0444645df41a3d87fd1e2a0309fac1c2584637ed1de76f79ce68a52c89649"
   ]
 }
