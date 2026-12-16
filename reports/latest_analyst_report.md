@@ -1,6 +1,6 @@
 # Lebanon gasoline 95 analyst report
 
-Generated 2026-12-15T19:05:25.353577+00:00
+Generated 2026-12-16T10:38:41.678960+00:00
 
 ## Executive summary
 
@@ -24,7 +24,7 @@ The current pricing formula and regulatory regime remain unresolved in the proje
 
 ## Risks and uncertainty
 
-90% interval coverage does not meet 80%–98% on every evaluated prediction. Fewer than 20 holdout origins; evidence too small for Tier 1. Official effective clocks and complete target sequence are uncertified. Sparse holdout outcomes and assumed historical availability limit reliability.
+90% interval coverage does not meet 80%–98% on every evaluated prediction. Fewer than 20 holdout origins; evidence too small for Tier 1. Official effective clocks and complete target sequence are uncertified. Sparse holdout outcomes and assumed historical availability limit reliability. This issuance used delayed market observations: nyh_gasoline, brent_spot.
 
 ## What could change the forecast
 
@@ -45,5 +45,6 @@ G_hybrid, next recorded update (decision_1). 2026 archive holdout used for model
 - Yahoo HO=F NYMEX NY Harbor ULSD / heating oil futures: no_available_observation.
 - Cboe Crude Oil ETF Volatility Index (OVX): stale.
 - Current pricing policy needs a dated, evidence-backed human review.
+- New fuel/tax headlines appeared on the captured ministry page. Review the original instruments.
 - No numerical prospective forecasts have verified settled outcomes. Live accuracy is unavailable.
 - Part 6 rejects production approval for all selected horizons.
