@@ -1,10 +1,10 @@
 {
-  "generated_at": "2026-12-18T03:16:14.057470+00:00",
+  "generated_at": "2026-12-18T11:49:56.876538+00:00",
   "data_quality": {
     "conflict_dates": 42,
-    "missing_publication_clocks": 3239,
-    "missing_effective_dates": 3235,
-    "candidate_dates": 1381,
+    "missing_publication_clocks": 3241,
+    "missing_effective_dates": 3237,
+    "candidate_dates": 1382,
     "suspicious_dates": 4
   },
   "alerts": [
@@ -70,12 +70,12 @@
     }
   ],
   "latest_verified_record": {
-    "absolute_price_change": -15000,
+    "absolute_price_change": -12000,
     "candidate_values": [
-      2120000
+      2123000
     ],
     "change_basis": "previous_verified_record_not_certified_previous_decision",
-    "chosen_observation_id": 3238,
+    "chosen_observation_id": 3241,
     "corroborating_sources": [
       {
         "id": "ipt",
@@ -84,43 +84,37 @@
       {
         "id": "totalenergies",
         "url": "https://pricing.totalenergies.com.lb/fuelprice/"
-      },
-      {
-        "id": "taqtek",
-        "url": "https://taqteklb.com/en/fuel/"
       }
     ],
     "date_role": "source_label",
     "decision_numbers": [],
     "issues": [],
     "observation_ids": [
-      3237,
-      3238,
-      3239,
-      3240
+      3241,
+      3242
     ],
     "official_effective_date": null,
-    "percentage_price_change": -0.702576112412178,
+    "percentage_price_change": -0.5620608899297423,
     "previous_verified_date": "2026-12-01",
     "previous_verified_price": 2135000,
-    "price_lbp_20l": 2120000,
+    "price_lbp_20l": 2123000,
     "publication_date": null,
     "publication_timestamp": null,
     "regime": "2026_fiscal_changes_unresolved",
     "regime_status": "provisional_research_bucket",
     "resolution_id": null,
-    "retrieved_at": "2026-12-15T13:16:08.468696+00:00",
-    "source_date": "2026-12-15",
+    "retrieved_at": "2026-12-18T11:47:36.574661+00:00",
+    "source_date": "2026-12-18",
     "source_priority": 3,
     "source_url": "https://www.iptgroup.com.lb/ipt/en/our-stations/fuel-prices",
     "timezone": "Asia/Beirut",
     "unit": "LBP/20L",
     "verification_status": "provisional_corroborated",
-    "revision_id": 4893
+    "revision_id": 4895
   },
   "market": {
-    "origin_utc": "2026-12-18T03:16:14.057470+00:00",
-    "origin_beirut": "2026-12-18T05:16:14.057470+02:00",
+    "origin_utc": "2026-12-18T11:49:56.876538+00:00",
+    "origin_beirut": "2026-12-18T13:49:56.876538+02:00",
     "mode": "strict",
     "backtest_eligible": true,
     "series": {
@@ -433,7 +427,7 @@
         "value": 89.04,
         "unit": "USD/bbl",
         "latest_observation_date": "2026-12-15",
-        "age_calendar_days": 2,
+        "age_calendar_days": 3,
         "allowed_age_days": 14,
         "return_1_observation": -0.011655011655011593,
         "return_7_calendar_days": -0.07383136740934904,
@@ -737,7 +731,7 @@
         "value": 226.344,
         "unit": "million_bbl",
         "latest_observation_date": "2026-12-11",
-        "age_calendar_days": 6,
+        "age_calendar_days": 7,
         "allowed_age_days": 21,
         "return_1_observation": 0.013927027571841277,
         "return_7_calendar_days": 0.013927027571841277,
@@ -1040,7 +1034,7 @@
         "value": 422.481,
         "unit": "million_bbl",
         "latest_observation_date": "2026-12-11",
-        "age_calendar_days": 6,
+        "age_calendar_days": 7,
         "allowed_age_days": 21,
         "return_1_observation": -0.00488511500276767,
         "return_7_calendar_days": -0.00488511500276767,
@@ -1343,7 +1337,7 @@
         "value": 96.9,
         "unit": "percent",
         "latest_observation_date": "2026-12-11",
-        "age_calendar_days": 6,
+        "age_calendar_days": 7,
         "allowed_age_days": 21,
         "return_1_observation": -0.008188331627430934,
         "return_7_calendar_days": -0.008188331627430934,
@@ -1646,7 +1640,7 @@
         "value": 1.079,
         "unit": "USD/EUR",
         "latest_observation_date": "2026-12-11",
-        "age_calendar_days": 6,
+        "age_calendar_days": 7,
         "allowed_age_days": 14,
         "return_1_observation": -0.0013882461823230274,
         "return_7_calendar_days": -0.004704363066137862,
@@ -2578,7 +2572,7 @@
         "status": "stale",
         "value": null,
         "latest_observation_date": "2026-11-12",
-        "age_calendar_days": 35,
+        "age_calendar_days": 36,
         "observation_ids": [
           46037
         ]
@@ -2619,7 +2613,7 @@
   },
   "policy_headlines": {
     "status": "captured_headlines_only",
-    "retrieved_at": "2026-12-18T03:13:32.436096+00:00",
+    "retrieved_at": "2026-12-18T11:47:49.139618+00:00",
     "items": [
       {
         "url": "/ar/details/101238/%D9%82%D8%A7%D9%85-%D9%88%D8%B2%D9%8A%D8%B1-%D8%A7%D9%84%D8%B7%D8%A7%D9%82%D8%A9-%D9%88%D8%A7%D9%84%D9%85%D9%8A%D8%A7%D9%87-%D8%AC%D9%88-%D8%A7%D9%84%D8%B5%D8%AF%D9%8A-%D8%A8%D8%B2%D9%8A%D8%A7%D8%B1%D8%A9-%D8%B1%D8%B3%D9%85%D9%8A%D8%A9-%D8%A7%D9%84%D9%89-%D9%82%D8%A8%D8%B1%D8%B5",
