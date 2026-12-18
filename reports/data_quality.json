@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-18T11:47:56.272300+00:00",
+  "generated_at": "2026-12-18T17:07:34.564370+00:00",
   "as_of_beirut": "2026-12-18",
   "timezone": "Asia/Beirut",
   "ledger_unique_dates": 1382,
@@ -101,14 +101,14 @@
         "2025-09-30"
       ],
       "duplicate_date_extra_observations": 4,
-      "exact_duplicate_rows_in_captures": 113,
+      "exact_duplicate_rows_in_captures": 114,
       "last_successful_run": {
-        "id": 565,
-        "finished_at": "2026-12-18T11:47:36.772332+00:00",
+        "id": 568,
+        "finished_at": "2026-12-18T17:07:15.940279+00:00",
         "details": {
           "parsed_rows": 1323,
-          "new_observations": 1,
-          "capture_id": 2355
+          "new_observations": 0,
+          "capture_id": 2368
         }
       }
     },
@@ -171,8 +171,8 @@
       "duplicate_date_extra_observations": 33,
       "exact_duplicate_rows_in_captures": 0,
       "last_successful_run": {
-        "id": 567,
-        "finished_at": "2026-12-18T11:47:55.246820+00:00",
+        "id": 570,
+        "finished_at": "2026-12-18T17:07:33.900492+00:00",
         "details": {
           "parsed_rows": 9,
           "new_observations": 0,
@@ -255,12 +255,12 @@
       "duplicate_date_extra_observations": 0,
       "exact_duplicate_rows_in_captures": 0,
       "last_successful_run": {
-        "id": 566,
-        "finished_at": "2026-12-18T11:47:45.134611+00:00",
+        "id": 569,
+        "finished_at": "2026-12-18T17:07:23.644501+00:00",
         "details": {
           "parsed_rows": 1,
-          "new_observations": 1,
-          "capture_id": 2359
+          "new_observations": 0,
+          "capture_id": 2372
         }
       }
     }
@@ -4791,6 +4791,30 @@
       "source_id": "ministry",
       "started_at": "2026-12-18T11:47:45.674694+00:00",
       "finished_at": "2026-12-18T11:47:55.246820+00:00",
+      "status": "success",
+      "details": "{\"parsed_rows\": 9, \"new_observations\": 0, \"pages\": 1}"
+    },
+    {
+      "id": 568,
+      "source_id": "ipt",
+      "started_at": "2026-12-18T17:06:59.776705+00:00",
+      "finished_at": "2026-12-18T17:07:15.940279+00:00",
+      "status": "success",
+      "details": "{\"parsed_rows\": 1323, \"new_observations\": 0, \"capture_id\": 2368}"
+    },
+    {
+      "id": 569,
+      "source_id": "totalenergies",
+      "started_at": "2026-12-18T17:07:16.271289+00:00",
+      "finished_at": "2026-12-18T17:07:23.644501+00:00",
+      "status": "success",
+      "details": "{\"parsed_rows\": 1, \"new_observations\": 0, \"capture_id\": 2372}"
+    },
+    {
+      "id": 570,
+      "source_id": "ministry",
+      "started_at": "2026-12-18T17:07:23.976716+00:00",
+      "finished_at": "2026-12-18T17:07:33.900492+00:00",
       "status": "success",
       "details": "{\"parsed_rows\": 9, \"new_observations\": 0, \"pages\": 1}"
     }
