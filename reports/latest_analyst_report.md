@@ -1,6 +1,6 @@
 # Lebanon gasoline 95 analyst report
 
-Generated 2026-12-18T21:28:57.053503+00:00
+Generated 2026-12-19T16:19:21.061490+00:00
 
 ## Executive summary
 
@@ -8,11 +8,11 @@ The latest corroborated gasoline 95 record is **2,123,000 LBP / 20 L** on 2026-1
 
 ## Expected price movement
 
-QUANTITATIVE MODEL FORECAST: 2,119,322 LBP / 20 L, -3,678 LBP (-0.17%). Estimated announcement: 22 Dec 2026 (Tue cadence). A calibrated 90% interval is not supported for this issuance. Directional probabilities are awaiting calibrated live evidence.
+QUANTITATIVE MODEL FORECAST: 2,122,063 LBP / 20 L, -937 LBP (-0.04%). Estimated announcement: 22 Dec 2026 (Tue cadence). A calibrated 90% interval is not supported for this issuance. Directional probabilities are awaiting calibrated live evidence.
 
 ## Primary market drivers
 
-Gasoline / Brent proxy contribution (combined): -2,129 LBP; Domestic lagged adjustment: +1,537 LBP; Fiscal shock indicator: +0 LBP; Other model features: -1,503 LBP; Model intercept: -1,583 LBP. Statistical attribution, not causation. Brent futures has no fresh stored observation. RBOB futures has no fresh stored observation. Brent spot proxy last printed 83.33 USD/bbl on 2026-12-15, -17.79% over the trailing seven-day comparison. [Source](https://www.eia.gov/dnav/pet/hist/RBRTED.htm) New York Harbor gasoline proxy last printed 89.04 USD/bbl on 2026-12-15, -7.38% over the trailing seven-day comparison. [Source](https://www.eia.gov/dnav/pet/hist/EER_EPMRU_PF4_Y35NY_DPGD.htm)
+Gasoline / Brent proxy contribution (combined): -1,138 LBP; Domestic lagged adjustment: +1,498 LBP; Fiscal shock indicator: +0 LBP; Other model features: +286 LBP; Model intercept: -1,583 LBP. Statistical attribution, not causation. Brent futures has no fresh stored observation. RBOB futures has no fresh stored observation. Brent spot proxy last printed 83.33 USD/bbl on 2026-12-15, -17.79% over the trailing seven-day comparison. [Source](https://www.eia.gov/dnav/pet/hist/RBRTED.htm) New York Harbor gasoline proxy last printed 89.04 USD/bbl on 2026-12-15, -7.38% over the trailing seven-day comparison. [Source](https://www.eia.gov/dnav/pet/hist/EER_EPMRU_PF4_Y35NY_DPGD.htm)
 
 ## Commodity market conditions
 

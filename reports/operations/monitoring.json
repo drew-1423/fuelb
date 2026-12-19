@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-12-18T21:28:57.053503+00:00",
+  "generated_at": "2026-12-19T16:19:21.061490+00:00",
   "data_quality": {
     "conflict_dates": 42,
-    "missing_publication_clocks": 3241,
-    "missing_effective_dates": 3237,
+    "missing_publication_clocks": 3242,
+    "missing_effective_dates": 3238,
     "candidate_dates": 1382,
     "suspicious_dates": 4
   },
@@ -84,6 +84,10 @@
       {
         "id": "totalenergies",
         "url": "https://pricing.totalenergies.com.lb/fuelprice/"
+      },
+      {
+        "id": "taqtek",
+        "url": "https://taqteklb.com/en/fuel/"
       }
     ],
     "date_role": "source_label",
@@ -91,7 +95,8 @@
     "issues": [],
     "observation_ids": [
       3241,
-      3242
+      3242,
+      3243
     ],
     "official_effective_date": null,
     "percentage_price_change": -0.5620608899297423,
@@ -110,11 +115,11 @@
     "timezone": "Asia/Beirut",
     "unit": "LBP/20L",
     "verification_status": "provisional_corroborated",
-    "revision_id": 4895
+    "revision_id": 4896
   },
   "market": {
-    "origin_utc": "2026-12-18T21:28:57.053503+00:00",
-    "origin_beirut": "2026-12-18T23:28:57.053503+02:00",
+    "origin_utc": "2026-12-19T16:19:21.061490+00:00",
+    "origin_beirut": "2026-12-19T18:19:21.061490+02:00",
     "mode": "strict",
     "backtest_eligible": true,
     "series": {
@@ -123,7 +128,7 @@
         "value": 83.33,
         "unit": "USD/bbl",
         "latest_observation_date": "2026-12-15",
-        "age_calendar_days": 3,
+        "age_calendar_days": 4,
         "allowed_age_days": 14,
         "return_1_observation": -0.011271950640721395,
         "return_7_calendar_days": -0.17788082083662193,
@@ -134,7 +139,7 @@
         "trend_above_trailing_mean20": 0,
         "high_vol_vs_prior_trailing_median": 0,
         "lag_1_observation_value": 84.28,
-        "max_available_at": "2026-12-18T03:13:54.023073+00:00",
+        "max_available_at": "2026-12-19T16:16:47.502158+00:00",
         "availability_basis": [
           "capture_time_latest_vintage"
         ],
@@ -427,7 +432,7 @@
         "value": 89.04,
         "unit": "USD/bbl",
         "latest_observation_date": "2026-12-15",
-        "age_calendar_days": 3,
+        "age_calendar_days": 4,
         "allowed_age_days": 14,
         "return_1_observation": -0.011655011655011593,
         "return_7_calendar_days": -0.07383136740934904,
@@ -438,7 +443,7 @@
         "trend_above_trailing_mean20": 0,
         "high_vol_vs_prior_trailing_median": 0,
         "lag_1_observation_value": 90.09,
-        "max_available_at": "2026-12-18T03:14:00.154991+00:00",
+        "max_available_at": "2026-12-19T16:16:54.164900+00:00",
         "availability_basis": [
           "capture_time_latest_vintage"
         ],
@@ -731,7 +736,7 @@
         "value": 226.344,
         "unit": "million_bbl",
         "latest_observation_date": "2026-12-11",
-        "age_calendar_days": 7,
+        "age_calendar_days": 8,
         "allowed_age_days": 21,
         "return_1_observation": 0.013927027571841277,
         "return_7_calendar_days": 0.013927027571841277,
@@ -742,7 +747,7 @@
         "trend_above_trailing_mean20": 1,
         "high_vol_vs_prior_trailing_median": 0,
         "lag_1_observation_value": 223.235,
-        "max_available_at": "2026-12-18T03:14:07.426046+00:00",
+        "max_available_at": "2026-12-19T16:17:01.485854+00:00",
         "availability_basis": [
           "capture_time_latest_vintage"
         ],
@@ -1034,7 +1039,7 @@
         "value": 422.481,
         "unit": "million_bbl",
         "latest_observation_date": "2026-12-11",
-        "age_calendar_days": 7,
+        "age_calendar_days": 8,
         "allowed_age_days": 21,
         "return_1_observation": -0.00488511500276767,
         "return_7_calendar_days": -0.00488511500276767,
@@ -1045,7 +1050,7 @@
         "trend_above_trailing_mean20": 1,
         "high_vol_vs_prior_trailing_median": 1,
         "lag_1_observation_value": 424.555,
-        "max_available_at": "2026-12-18T03:14:15.424471+00:00",
+        "max_available_at": "2026-12-19T16:17:09.486222+00:00",
         "availability_basis": [
           "capture_time_latest_vintage"
         ],
@@ -1337,7 +1342,7 @@
         "value": 96.9,
         "unit": "percent",
         "latest_observation_date": "2026-12-11",
-        "age_calendar_days": 7,
+        "age_calendar_days": 8,
         "allowed_age_days": 21,
         "return_1_observation": -0.008188331627430934,
         "return_7_calendar_days": -0.008188331627430934,
@@ -1348,7 +1353,7 @@
         "trend_above_trailing_mean20": 1,
         "high_vol_vs_prior_trailing_median": 0,
         "lag_1_observation_value": 97.7,
-        "max_available_at": "2026-12-18T03:14:23.152446+00:00",
+        "max_available_at": "2026-12-19T16:17:16.855780+00:00",
         "availability_basis": [
           "capture_time_latest_vintage"
         ],
@@ -1640,7 +1645,7 @@
         "value": 1.079,
         "unit": "USD/EUR",
         "latest_observation_date": "2026-12-11",
-        "age_calendar_days": 7,
+        "age_calendar_days": 8,
         "allowed_age_days": 14,
         "return_1_observation": -0.0013882461823230274,
         "return_7_calendar_days": -0.004704363066137862,
@@ -1651,7 +1656,7 @@
         "trend_above_trailing_mean20": 0,
         "high_vol_vs_prior_trailing_median": 1,
         "lag_1_observation_value": 1.0805,
-        "max_available_at": "2026-12-18T03:14:38.556151+00:00",
+        "max_available_at": "2026-12-19T16:17:32.892043+00:00",
         "availability_basis": [
           "capture_time_latest_vintage"
         ],
@@ -1943,7 +1948,7 @@
         "value": 0.8688950819672132,
         "unit": "EUR/L",
         "latest_observation_date": "2026-12-14",
-        "age_calendar_days": 4,
+        "age_calendar_days": 5,
         "allowed_age_days": 21,
         "return_1_observation": -0.013282796033219024,
         "return_7_calendar_days": -0.013282796033219024,
@@ -1954,7 +1959,7 @@
         "trend_above_trailing_mean20": 0,
         "high_vol_vs_prior_trailing_median": 1,
         "lag_1_observation_value": 0.8805918032786886,
-        "max_available_at": "2026-12-18T03:14:30.929203+00:00",
+        "max_available_at": "2026-12-19T16:17:24.554801+00:00",
         "availability_basis": [
           "capture_time_latest_vintage"
         ],
@@ -2246,7 +2251,7 @@
         "value": 0.802401935483871,
         "unit": "EUR/L",
         "latest_observation_date": "2026-12-14",
-        "age_calendar_days": 4,
+        "age_calendar_days": 5,
         "allowed_age_days": 21,
         "return_1_observation": 0.0010060580793305185,
         "return_7_calendar_days": 0.0010060580793305185,
@@ -2257,7 +2262,7 @@
         "trend_above_trailing_mean20": 0,
         "high_vol_vs_prior_trailing_median": 1,
         "lag_1_observation_value": 0.8015954838709678,
-        "max_available_at": "2026-12-18T03:14:30.929203+00:00",
+        "max_available_at": "2026-12-19T16:17:24.554801+00:00",
         "availability_basis": [
           "capture_time_latest_vintage"
         ],
@@ -2548,7 +2553,7 @@
         "status": "stale",
         "value": null,
         "latest_observation_date": "2025-05-29",
-        "age_calendar_days": 568,
+        "age_calendar_days": 569,
         "observation_ids": [
           29360
         ]
@@ -2572,7 +2577,7 @@
         "status": "stale",
         "value": null,
         "latest_observation_date": "2026-11-12",
-        "age_calendar_days": 36,
+        "age_calendar_days": 37,
         "observation_ids": [
           46037
         ]
@@ -2587,7 +2592,7 @@
         46133,
         46138
       ],
-      "max_available_at": "2026-12-18T03:14:00.154991+00:00"
+      "max_available_at": "2026-12-19T16:16:54.164900+00:00"
     },
     "rbob_minus_brent": {
       "value": null,
@@ -2613,7 +2618,7 @@
   },
   "policy_headlines": {
     "status": "captured_headlines_only",
-    "retrieved_at": "2026-12-18T21:27:08.251787+00:00",
+    "retrieved_at": "2026-12-19T16:16:24.364736+00:00",
     "items": [
       {
         "url": "/ar/details/101238/%D9%82%D8%A7%D9%85-%D9%88%D8%B2%D9%8A%D8%B1-%D8%A7%D9%84%D8%B7%D8%A7%D9%82%D8%A9-%D9%88%D8%A7%D9%84%D9%85%D9%8A%D8%A7%D9%87-%D8%AC%D9%88-%D8%A7%D9%84%D8%B5%D8%AF%D9%8A-%D8%A8%D8%B2%D9%8A%D8%A7%D8%B1%D8%A9-%D8%B1%D8%B3%D9%85%D9%8A%D8%A9-%D8%A7%D9%84%D9%89-%D9%82%D8%A8%D8%B1%D8%B5",
