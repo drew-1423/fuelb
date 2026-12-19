@@ -1,0 +1,32 @@
+--- a/src/lebanon_fuel/validation/decision_tracking.py
++++ b/src/lebanon_fuel/validation/decision_tracking.py
+@@ -323,5 +323,5 @@
+     if not eligible:
+         return
+-    policy = protocol(root)
++    policy = protocol(root, at)
+     with _read(ledger_path) as db:
+         if policy and _clock(at) >= stamp(policy["starts_at"]):
+--- a/src/lebanon_fuel/validation/review_journal.py
++++ b/src/lebanon_fuel/validation/review_journal.py
+@@ -67,5 +67,5 @@
+         decision and entry["recorded_date"] and entry["expected_date"]) else None
+     baselines = {name: dict(price=price, absolute_error=abs(price - actual))
+-                 for name, price in entry["baseline_prices"].items()}
++                 for name, price in entry["baseline_prices"].items() if price is not None}
+     momentum = context["attribution"].get("lagged_domestic_momentum")
+     topics = []
+@@ -81,5 +81,5 @@
+     elif abs(error) > deadband and abs(actual_change) > deadband:
+         topics.append("Move size")
+-    if "Last change" in baselines and baselines["Last change"]["absolute_error"] < abs(error):
++    if any(baselines[k]["absolute_error"] < abs(error) for k in ("Last change", "Z_repeat_one_change") if k in baselines):
+         topics.append("Last change benchmark")
+     return dict(entry, **{key: value for key, value in context.items() if key not in entry},
+@@ -91,5 +91,5 @@
+ def load(root, ledger, horizon, at):
+     """Keep legacy references out of prospective counts and use one scored outcome per date."""
+-    policy = protocol(root)
++    policy = protocol(root, at)
+     if policy is None:
+         raise ValueError("The live score protocol is missing")
