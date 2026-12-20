@@ -1,6 +1,6 @@
 # Lebanese gasoline 95 data quality report
 
-As of 2026-12-20, Asia/Beirut. Generated 2026-12-20T02:51:41.128823+00:00. Counts are database queries over actual captures.
+As of 2026-12-20, Asia/Beirut. Generated 2026-12-20T16:33:37.290556+00:00. Counts are database queries over actual captures.
 
 | Completion measure | Observed result |
 | --- | --- |
@@ -23,7 +23,7 @@ Verification: `document_verified` requires an original government PDF and record
 | ministry | 952 | 918 | 2010-10-27 | 2026-12-01 | 19 | True |
 | official_document | 4 | 4 | 2010-10-27 | 2025-05-29 | 570 | True |
 | manual | 21 | 17 | 2026-01-16 | 2026-11-13 | 37 | True |
-| thefuelprice | 9 | 9 | 2026-11-17 | 2026-12-15 | 5 | False |
+| thefuelprice | 10 | 10 | 2026-11-17 | 2026-12-18 | 2 | False |
 | totalenergies | 9 | 9 | 2026-11-20 | 2026-12-18 | 2 | False |
 
 Latest successful IPT import parsed 1323 original rows. Semantic observations and unique dates differ because all raw row occurrences, including duplicates and same-day alternatives, are retained in `sightings`.
@@ -48,7 +48,7 @@ Observed source-date frequency is in [frequency_by_year.csv](frequency_by_year.c
 
 Status counts: `{"archive_corroborated": 814, "conflict": 42, "document_verified": 4, "government_archive": 58, "provisional_corroborated": 7, "supplementary_observed": 1, "supplier_observed": 456}`. All contradictory valid source values remain in the immutable observation table; disputed dates have null canonical prices. [conflicting_observations.csv](conflicting_observations.csv) links them to observation IDs.
 
-Unknown publication timestamps: 3242 observations. Unknown official effective dates: 3238. Original Excel/HTML dates have no invented midnight release timestamp. Retrieval is stored in UTC and rendered with Asia/Beirut rules.
+Unknown publication timestamps: 3243 observations. Unknown official effective dates: 3239. Original Excel/HTML dates have no invented midnight release timestamp. Retrieval is stored in UTC and rendered with Asia/Beirut rules.
 
 The export records the change since the previous government-backed record and the change since the previous eligible recorded update in separate fields. The recorded-update comparison allows corroborated supplier prices and skips repeated supplementary quotes. An official predecessor requires a complete, verified decision sequence.
 
