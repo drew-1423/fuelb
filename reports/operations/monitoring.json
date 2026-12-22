@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-21T13:52:22.797218+00:00",
+  "generated_at": "2026-12-22T04:56:01.391632+00:00",
   "data_quality": {
     "conflict_dates": 42,
     "missing_publication_clocks": 3243,
@@ -119,8 +119,8 @@
     "revision_id": 4897
   },
   "market": {
-    "origin_utc": "2026-12-21T13:52:22.797218+00:00",
-    "origin_beirut": "2026-12-21T15:52:22.797218+02:00",
+    "origin_utc": "2026-12-22T04:56:01.391632+00:00",
+    "origin_beirut": "2026-12-22T06:56:01.391632+02:00",
     "mode": "strict",
     "backtest_eligible": true,
     "series": {
@@ -129,7 +129,7 @@
         "value": 83.33,
         "unit": "USD/bbl",
         "latest_observation_date": "2026-12-15",
-        "age_calendar_days": 6,
+        "age_calendar_days": 7,
         "allowed_age_days": 14,
         "return_1_observation": -0.011271950640721395,
         "return_7_calendar_days": -0.17788082083662193,
@@ -140,7 +140,7 @@
         "trend_above_trailing_mean20": 0,
         "high_vol_vs_prior_trailing_median": 0,
         "lag_1_observation_value": 84.28,
-        "max_available_at": "2026-12-20T16:32:46.784615+00:00",
+        "max_available_at": "2026-12-22T04:53:18.234073+00:00",
         "availability_basis": [
           "capture_time_latest_vintage"
         ],
@@ -444,7 +444,7 @@
         "trend_above_trailing_mean20": 0,
         "high_vol_vs_prior_trailing_median": 0,
         "lag_1_observation_value": 90.09,
-        "max_available_at": "2026-12-20T16:32:53.281747+00:00",
+        "max_available_at": "2026-12-22T04:53:24.561254+00:00",
         "availability_basis": [
           "capture_time_latest_vintage"
         ],
@@ -748,7 +748,7 @@
         "trend_above_trailing_mean20": 1,
         "high_vol_vs_prior_trailing_median": 0,
         "lag_1_observation_value": 223.235,
-        "max_available_at": "2026-12-20T16:33:01.146485+00:00",
+        "max_available_at": "2026-12-22T04:53:32.183652+00:00",
         "availability_basis": [
           "capture_time_latest_vintage"
         ],
@@ -1051,7 +1051,7 @@
         "trend_above_trailing_mean20": 1,
         "high_vol_vs_prior_trailing_median": 1,
         "lag_1_observation_value": 424.555,
-        "max_available_at": "2026-12-20T16:33:10.259795+00:00",
+        "max_available_at": "2026-12-22T04:53:40.769976+00:00",
         "availability_basis": [
           "capture_time_latest_vintage"
         ],
@@ -1354,7 +1354,7 @@
         "trend_above_trailing_mean20": 1,
         "high_vol_vs_prior_trailing_median": 0,
         "lag_1_observation_value": 97.7,
-        "max_available_at": "2026-12-20T16:33:19.207443+00:00",
+        "max_available_at": "2026-12-22T04:53:47.910919+00:00",
         "availability_basis": [
           "capture_time_latest_vintage"
         ],
@@ -1643,30 +1643,25 @@
       },
       "eurusd": {
         "status": "available",
-        "value": 1.079,
+        "value": 1.0693,
         "unit": "USD/EUR",
-        "latest_observation_date": "2026-12-11",
-        "age_calendar_days": 10,
+        "latest_observation_date": "2026-12-18",
+        "age_calendar_days": 3,
         "allowed_age_days": 14,
-        "return_1_observation": -0.0013882461823230274,
-        "return_7_calendar_days": -0.004704363066137862,
-        "momentum_30_calendar_days": -0.03254729669147316,
-        "rolling_mean_5_observations": 1.08408,
-        "rolling_mean_20_observations": 1.090965,
-        "volatility_20_returns_annualized": 0.055294897980605745,
+        "return_1_observation": -0.0018668906935499496,
+        "return_7_calendar_days": -0.008989805375347548,
+        "momentum_30_calendar_days": -0.025072939460248023,
+        "rolling_mean_5_observations": 1.07168,
+        "rolling_mean_20_observations": 1.0838700000000001,
+        "volatility_20_returns_annualized": 0.06301251644382139,
         "trend_above_trailing_mean20": 0,
         "high_vol_vs_prior_trailing_median": 1,
-        "lag_1_observation_value": 1.0805,
-        "max_available_at": "2026-12-20T16:33:35.567562+00:00",
+        "lag_1_observation_value": 1.0713,
+        "max_available_at": "2026-12-22T04:54:04.342249+00:00",
         "availability_basis": [
           "capture_time_latest_vintage"
         ],
         "observation_ids": [
-          40848,
-          40849,
-          40851,
-          40852,
-          40853,
           40854,
           40855,
           40856,
@@ -1934,14 +1929,19 @@
           46125,
           46126,
           46127,
-          46128
+          46128,
+          46144,
+          46145,
+          46146,
+          46147,
+          46148
         ],
-        "mean3": 1.0823,
-        "mean4": 1.083425,
-        "mean5": 1.08408,
-        "mean10": 1.08429,
-        "return3": -0.0071770334928229484,
-        "return5": -0.004704363066137862,
+        "mean3": 1.0693333333333332,
+        "mean4": 1.07105,
+        "mean5": 1.07168,
+        "mean10": 1.07788,
+        "return3": -0.006411447686303751,
+        "return5": -0.008989805375347548,
         "short_window_convention": "trailing_observed_sessions_not_calendar_days"
       },
       "italy_gasoline_ex_tax": {
@@ -1949,7 +1949,7 @@
         "value": 0.8688950819672132,
         "unit": "EUR/L",
         "latest_observation_date": "2026-12-14",
-        "age_calendar_days": 7,
+        "age_calendar_days": 8,
         "allowed_age_days": 21,
         "return_1_observation": -0.013282796033219024,
         "return_7_calendar_days": -0.013282796033219024,
@@ -1960,7 +1960,7 @@
         "trend_above_trailing_mean20": 0,
         "high_vol_vs_prior_trailing_median": 1,
         "lag_1_observation_value": 0.8805918032786886,
-        "max_available_at": "2026-12-20T16:33:27.148016+00:00",
+        "max_available_at": "2026-12-22T04:53:55.926600+00:00",
         "availability_basis": [
           "capture_time_latest_vintage"
         ],
@@ -2252,7 +2252,7 @@
         "value": 0.802401935483871,
         "unit": "EUR/L",
         "latest_observation_date": "2026-12-14",
-        "age_calendar_days": 7,
+        "age_calendar_days": 8,
         "allowed_age_days": 21,
         "return_1_observation": 0.0010060580793305185,
         "return_7_calendar_days": 0.0010060580793305185,
@@ -2263,7 +2263,7 @@
         "trend_above_trailing_mean20": 0,
         "high_vol_vs_prior_trailing_median": 1,
         "lag_1_observation_value": 0.8015954838709678,
-        "max_available_at": "2026-12-20T16:33:27.148016+00:00",
+        "max_available_at": "2026-12-22T04:53:55.926600+00:00",
         "availability_basis": [
           "capture_time_latest_vintage"
         ],
@@ -2554,7 +2554,7 @@
         "status": "stale",
         "value": null,
         "latest_observation_date": "2025-05-29",
-        "age_calendar_days": 571,
+        "age_calendar_days": 572,
         "observation_ids": [
           29360
         ]
@@ -2593,7 +2593,7 @@
         46133,
         46138
       ],
-      "max_available_at": "2026-12-20T16:32:53.281747+00:00"
+      "max_available_at": "2026-12-22T04:53:24.561254+00:00"
     },
     "rbob_minus_brent": {
       "value": null,
@@ -2619,7 +2619,7 @@
   },
   "policy_headlines": {
     "status": "captured_headlines_only",
-    "retrieved_at": "2026-12-21T13:50:21.425965+00:00",
+    "retrieved_at": "2026-12-22T04:52:54.804043+00:00",
     "items": [
       {
         "url": "/ar/details/101238/%D9%82%D8%A7%D9%85-%D9%88%D8%B2%D9%8A%D8%B1-%D8%A7%D9%84%D8%B7%D8%A7%D9%82%D8%A9-%D9%88%D8%A7%D9%84%D9%85%D9%8A%D8%A7%D9%87-%D8%AC%D9%88-%D8%A7%D9%84%D8%B5%D8%AF%D9%8A-%D8%A8%D8%B2%D9%8A%D8%A7%D8%B1%D8%A9-%D8%B1%D8%B3%D9%85%D9%8A%D8%A9-%D8%A7%D9%84%D9%89-%D9%82%D8%A8%D8%B1%D8%B5",
