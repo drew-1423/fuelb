@@ -1,6 +1,6 @@
 # Lebanese gasoline 95 data quality report
 
-As of 2026-12-23, Asia/Beirut. Generated 2026-12-23T04:01:47.890130+00:00. Counts are database queries over actual captures.
+As of 2026-12-23, Asia/Beirut. Generated 2026-12-23T12:55:30.099474+00:00. Counts are database queries over actual captures.
 
 | Completion measure | Observed result |
 | --- | --- |
@@ -19,11 +19,11 @@ Verification: `document_verified` requires an original government PDF and record
 | Source | Observations | Unique valid dates | Earliest | Latest | Age days | Stale |
 | --- | ---: | ---: | --- | --- | ---: | --- |
 | ipt | 1323 | 1319 | 2008-01-02 | 2026-12-22 | 1 | False |
-| taqtek | 925 | 925 | 2010-10-27 | 2026-12-18 | 5 | False |
+| taqtek | 926 | 926 | 2010-10-27 | 2026-12-22 | 1 | False |
 | ministry | 952 | 918 | 2010-10-27 | 2026-12-01 | 22 | True |
 | official_document | 4 | 4 | 2010-10-27 | 2025-05-29 | 573 | True |
 | manual | 21 | 17 | 2026-01-16 | 2026-11-13 | 40 | True |
-| thefuelprice | 10 | 10 | 2026-11-17 | 2026-12-18 | 5 | False |
+| thefuelprice | 11 | 11 | 2026-11-17 | 2026-12-22 | 1 | False |
 | totalenergies | 10 | 10 | 2026-11-20 | 2026-12-22 | 1 | False |
 
 Latest successful IPT import parsed 1324 original rows. Semantic observations and unique dates differ because all raw row occurrences, including duplicates and same-day alternatives, are retained in `sightings`.
@@ -48,7 +48,7 @@ Observed source-date frequency is in [frequency_by_year.csv](frequency_by_year.c
 
 Status counts: `{"archive_corroborated": 814, "conflict": 42, "document_verified": 4, "government_archive": 58, "provisional_corroborated": 8, "supplementary_observed": 1, "supplier_observed": 456}`. All contradictory valid source values remain in the immutable observation table; disputed dates have null canonical prices. [conflicting_observations.csv](conflicting_observations.csv) links them to observation IDs.
 
-Unknown publication timestamps: 3245 observations. Unknown official effective dates: 3241. Original Excel/HTML dates have no invented midnight release timestamp. Retrieval is stored in UTC and rendered with Asia/Beirut rules.
+Unknown publication timestamps: 3247 observations. Unknown official effective dates: 3243. Original Excel/HTML dates have no invented midnight release timestamp. Retrieval is stored in UTC and rendered with Asia/Beirut rules.
 
 The export records the change since the previous government-backed record and the change since the previous eligible recorded update in separate fields. The recorded-update comparison allows corroborated supplier prices and skips repeated supplementary quotes. An official predecessor requires a complete, verified decision sequence.
 
