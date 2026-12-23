@@ -66,7 +66,7 @@ def _review(entry, context, deadband, *, decision):
     timing = (date.fromisoformat(entry["recorded_date"]) - date.fromisoformat(entry["expected_date"])).days if (
         decision and entry["recorded_date"] and entry["expected_date"]) else None
     baselines = {name: dict(price=price, absolute_error=abs(price - actual))
-                 for name, price in entry["baseline_prices"].items()}
+                 for name, price in entry["baseline_prices"].items() if price is not None}
     momentum = context["attribution"].get("lagged_domestic_momentum")
     topics = []
     if (abs(error) > deadband and momentum is not None and change
@@ -80,7 +80,7 @@ def _review(entry, context, deadband, *, decision):
         topics.append("Directional miss")
     elif abs(error) > deadband and abs(actual_change) > deadband:
         topics.append("Move size")
-    if "Last change" in baselines and baselines["Last change"]["absolute_error"] < abs(error):
+    if any(baselines[k]["absolute_error"] < abs(error) for k in ("Last change", "Z_repeat_one_change") if k in baselines):
         topics.append("Last change benchmark")
     return dict(entry, **{key: value for key, value in context.items() if key not in entry},
                 signed_error=error, absolute_error=abs(error), forecast_change=change, actual_change=actual_change,
@@ -90,7 +90,7 @@ def _review(entry, context, deadband, *, decision):
 
 def load(root, ledger, horizon, at):
     """Keep legacy references out of prospective counts and use one scored outcome per date."""
-    policy = protocol(root)
+    policy = protocol(root, at)
     if policy is None:
         raise ValueError("The live score protocol is missing")
     with _read(ledger) as db:
