@@ -3,6 +3,7 @@ import argparse
 from contextlib import closing
 from datetime import datetime, timezone
 import fcntl
+import gzip
 import json
 import tomllib
 import os
@@ -34,13 +35,25 @@ GROUPS = ("databases", "captures")
 DATABASE_RECEIPT = ".verified-databases.json"
 
 
+def _regular_file(info):
+    """Remove host metadata only. The stored payload and receipt bytes are immutable."""
+    if not info.isfile():
+        raise ValueError("Publication requires regular files")
+    info.mtime = info.uid = info.gid = 0
+    info.uname = info.gname = ""
+    info.mode = 0o600
+    return info
+
+
 def _archive(root, paths, output, group):
     parts = []
     with tempfile.TemporaryDirectory(dir=output) as directory:
         bundle = Path(directory) / f"{group}.tar.gz"
-        with tarfile.open(bundle, "w:gz", compresslevel=3) as archive:
-            for name in paths:
-                archive.add(root / name, arcname=name.as_posix(), recursive=False)
+        with (bundle.open("wb") as raw,
+              gzip.GzipFile(filename="", fileobj=raw, mode="wb", compresslevel=3, mtime=0) as stream,
+              tarfile.open(fileobj=stream, mode="w") as archive):
+            for name in sorted(paths):
+                archive.add(root / name, arcname=name.as_posix(), recursive=False, filter=_regular_file)
         with bundle.open("rb") as stream:
             while block := stream.read(PART_BYTES):
                 name = f"{group}-{len(parts):04d}.part"
@@ -113,7 +126,12 @@ def download(url, destination, *, attempts=4):
             if (isinstance(exc, HTTPError) and exc.code not in {404, 408, 429, 500, 502, 503, 504}
                     or attempt + 1 >= attempts):
                 raise
-            time.sleep(2**attempt)
+            delay = 2**attempt
+            if isinstance(exc, HTTPError) and exc.headers and exc.headers.get("Retry-After"):
+                # Do not poll before a server deadline or extend the bounded writer.
+                # A later scheduled hydration can retry from the intact pointer.
+                raise
+            time.sleep(delay)
 
 
 def _extract(archive_path, destination, group):
