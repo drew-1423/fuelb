@@ -90,15 +90,41 @@ def collection_source_id(source):
     return source if source in DOMESTIC_SOURCES else "market_" + source
 
 
+def collection_health(outcome):
+    """Bounded categories only. Acquisition status never certifies freshness."""
+    if outcome["status"] == "success":
+        return "collected"
+    if outcome["status"] == "skipped":
+        return "not_attempted"
+    message = outcome.get("stderr", "").casefold()
+    for category, markers in (
+        ("robots_denied", ("denied by robots",)),
+        ("robots_unverified", ("cannot establish robots",)),
+        ("rate_limit", ("http 429", "too many requests")),
+        ("access_restricted", ("http 401", "http 403", "http 406", "browser challenge")),
+        ("timeout", ("timed out", "timeout", "collector exceeded")),
+        ("network", ("network is unreachable", "connection reset", "name resolution")),
+        ("source_schema", ("header drift", "no longer confirms", "expected one eia-hosted")),
+    ):
+        if any(marker in message for marker in markers):
+            return category
+    return "unknown_failure"
+
+
 def access_cooldown(store, source, started, cfg):
     source_id = collection_source_id(source)
-    rows = store.db.execute("SELECT http_status,retrieved_at,metadata_json FROM captures WHERE source_id=? AND retrieved_at>=? AND http_status IN (401,403,406,429)",
+    rows = store.db.execute("SELECT http_status,retrieved_at,metadata_json FROM captures WHERE source_id=? AND retrieved_at>=? AND http_status IN (401,403,406,429,503)",
                             (source_id, started)).fetchall()
     deadlines = []
     for status, captured, metadata in rows:
         at = datetime.fromisoformat(captured)
         deadline = at + timedelta(hours=cfg["collection"]["access_failure_pause_hours"])
         retry = json.loads(metadata).get("headers", {}).get("retry-after")
+        # Respect a provider's temporary outage deadline as well as access limits.
+        if status == 503:
+            if not retry:
+                continue
+            deadline = at
         if retry:
             try:
                 requested = at + timedelta(seconds=int(retry)) if retry.isdigit() else parsedate_to_datetime(retry)
@@ -106,7 +132,8 @@ def access_cooldown(store, source, started, cfg):
                     deadline = max(deadline, requested)
             except (ValueError, TypeError, OverflowError):
                 pass
-        deadlines.append(deadline)
+        if deadline > at:
+            deadlines.append(deadline)
     return max(deadlines).isoformat() if deadlines else None
 
 
@@ -188,11 +215,11 @@ def run(root, *, scheduled=False, sources=None, offline=False, collector=execute
                 for source in requested:
                     if source == "fred" and not ovx_collection_allowed():
                         result["source_results"][source] = dict(
-                            status="skipped", reason="ovx_redistribution_permission_unrecorded")
+                            status="skipped", collection_health="not_attempted", reason="ovx_redistribution_permission_unrecorded")
                         continue
                     pause = cooldown(source, journal, ops, now())
                     if pause:
-                        result["source_results"][source] = dict(status="skipped", reason=pause)
+                        result["source_results"][source] = dict(status="skipped", collection_health="not_attempted", reason=pause)
                         continue
                     started = now().isoformat()
                     journal.append(run_id, "source_attempt", source, {})
@@ -207,6 +234,7 @@ def run(root, *, scheduled=False, sources=None, offline=False, collector=execute
                         interrupted = source_store.db.execute("SELECT id FROM collection_runs WHERE source_id=? AND status='running'", (source_id,)).fetchall()
                         for row in interrupted:
                             source_store.finish_run(row[0], "failed", {"error": "Collector interrupted or timed out", "operations_run": run_id})
+                    outcome["collection_health"] = collection_health(outcome)
                     result["source_results"][source] = outcome
                     journal.append(run_id, "source_result", source, outcome)
                     write_json(folder / "progress.json", result)
