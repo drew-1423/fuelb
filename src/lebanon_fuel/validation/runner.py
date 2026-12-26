@@ -105,6 +105,24 @@ def common_origins(pred, core_families):
     return set.intersection(*(full_groups or groups))
 
 
+def comparison_grid(pred, required):
+    """Preserve coverage and paired losses even when no common ranking exists."""
+    wide = pred.pivot(index="origin", columns="family", values="prediction")
+    wide = wide.reindex(columns=required).replace([np.inf, -np.inf], np.nan)
+    actual = pred.groupby("origin").target_change_lbp_20l
+    if (actual.nunique(dropna=False) != 1).any() or not np.isfinite(actual.first()).all():
+        raise ValueError("Inconsistent target on comparison grid")
+    loss = wide.sub(actual.first(), axis=0).abs()
+    common = set(wide.dropna().index)
+    support = {}
+    for name in required:
+        pair = loss[[name, "G_hybrid"]].dropna() if name != "G_hybrid" else loss[["G_hybrid"]].dropna()
+        support[name] = dict(common_n=len(common), paired_hybrid_n=len(pair),
+                             paired_mae=pair[name].mean(), paired_hybrid_mae=pair.G_hybrid.mean(),
+                             unavailable_origins=json.dumps(list(map(str, wide.index[wide[name].isna()]))))
+    return common, support
+
+
 def validation_metrics(predictions):
     result = metrics(predictions)
     # Compatibility columns for dashboard consumers; class metrics use ±3000 LBP.
@@ -148,18 +166,20 @@ def run(root):
         previous=development[development.horizon.eq(horizon)].copy()
         pred=walk_forward_bundle(bundle, targets, previous)
         families=list(bundle['models'])+['H_ensemble']
-        for family in sorted(set(bundle['config']['families'])|set(families)|{'B_official_structural'}):
+        required = protocol['quantitative_families'] + protocol['required_baselines']
+        ids, support = comparison_grid(pred, required) if len(pred) else (set(), {})
+        for family in sorted(set(required)|set(bundle['config']['families'])|set(families)|{'B_official_structural'}):
             n=int(pred.family.eq(family).sum()) if len(pred) else 0
-            coverage.append(dict(horizon=horizon,family=family,eligible_origin_n=len(targets),predictions_n=n,
+            coverage.append(dict(horizon=horizon,family=family,eligible_origin_n=len(targets),predictions_n=n, **support.get(family, {}),
                 reason='' if n else ('no_holdout_targets' if targets.empty else bundle['gates'].get(family,'dated_official_formula_inputs_missing'))))
         measured=pd.DataFrame()
         all_measured=pd.DataFrame()
         if len(pred):
             predictions.append(pred)
             all_measured=validation_metrics(pred)
-            ids=common_origins(pred, protocol['quantitative_families']+protocol['required_baselines'])
-            measured=validation_metrics(pred[pred.origin.isin(ids)])
-            comparisons.append(measured)
+            if ids:
+                measured=validation_metrics(pred[pred.origin.isin(ids) & pred.family.isin(required)])
+                comparisons.append(measured)
             for family,g in pred.groupby('family'):
                 for name,code in [('decrease',-1),('unchanged_price',0),('increase',1)]:
                     probabilities=g['p_'+name]
@@ -203,7 +223,7 @@ def run(root):
     allpred=pd.concat(predictions,ignore_index=True)
     allpred.to_csv(folder/'research_walk_forward_predictions.csv',index=False)
     validation_metrics(allpred).to_csv(folder/'metrics.csv',index=False)
-    pd.concat(comparisons,ignore_index=True).to_csv(folder/'common_origin_metrics.csv',index=False)
+    (pd.concat(comparisons,ignore_index=True) if comparisons else pd.DataFrame(columns=["horizon","family","n"])).to_csv(folder/'common_origin_metrics.csv',index=False)
     pd.DataFrame(coverage).to_csv(folder/'model_coverage.csv',index=False)
     pd.DataFrame(bins).to_csv(folder/'probability_reliability.csv',index=False)
     decision=dict(protocol_version=protocol['version'],decided_at=now(),run_id=run_id,

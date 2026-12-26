@@ -322,7 +322,7 @@ def apply_live_calibration(root, ledger_path, forecasts, at):
                 and row['status'] == 'issued' and row.get('tier') == 2]
     if not eligible:
         return
-    policy = protocol(root)
+    policy = protocol(root, at)
     with _read(ledger_path) as db:
         if policy and _clock(at) >= stamp(policy["starts_at"]):
             selected, _ = selections(db, policy, at)
