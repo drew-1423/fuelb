@@ -108,7 +108,7 @@ class MarketStore(Store):
                 count += 1
         return {'series':series_id,'parsed_rows':count,'new_observations':added,'capture_id':capture_id}
 
-    def history(self, series_id, origin, mode='strict'):
+    def history(self, series_id, origin, mode='strict', *, compact_strict=False):
         """One value per date as known at origin; ambiguous simultaneous rows excluded.
 
         Research mode intentionally uses the newest captured revision plus an assumed
@@ -123,7 +123,25 @@ class MarketStore(Store):
                  c.retrieved_at, c.url AS source_url FROM market_observations o
                  JOIN market_sightings ms ON ms.observation_id=o.id
                  JOIN captures c ON c.id=ms.capture_id WHERE o.series_id=?"""
-        rows = self.db.execute(sql, (series_id,)).fetchall()
+        params = (series_id,)
+        if compact_strict:
+            if mode != "strict":
+                raise ValueError("Sighting reduction requires strict mode")
+            # Same observation ID means identical value and validity. Only its
+            # best visible sighting can win. Keep *every* observation ID for
+            # the original same-time conflict and invalid-edition checks below.
+            sql = """SELECT o.*, ms.available_at, ms.availability_basis, ms.capture_id,
+                     c.retrieved_at, c.url AS source_url FROM market_observations o
+                     JOIN market_sightings ms ON ms.rowid = (
+                        SELECT s.rowid FROM market_sightings s JOIN captures t ON t.id=s.capture_id
+                        WHERE s.observation_id=o.id AND s.available_at<=?
+                        ORDER BY max(s.available_at,coalesce(o.publication_timestamp,'')) DESC,
+                                 t.retrieved_at DESC, s.capture_id, s.rowid LIMIT 1)
+                     JOIN captures c ON c.id=ms.capture_id
+                     WHERE o.series_id=? AND o.observation_date<=?
+                       AND coalesce(o.publication_timestamp,'')<=?"""
+            params = (origin, series_id, market_day, origin)
+        rows = self.db.execute(sql, params).fetchall()
         groups = {}
         for raw in rows:
             row = dict(raw)

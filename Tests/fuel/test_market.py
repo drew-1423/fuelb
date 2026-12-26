@@ -422,3 +422,23 @@ def test_explicit_spot_override_never_silently_switches_to_futures(market):
     assert row['refined_gasoline_source']=='nyh_gasoline' and row['brent_source']=='brent_spot'
     records=[dict(source_date='2025-01-20',price_lbp_20l=1000000,revision_id=1,verification_status='archive_corroborated')]
     assert structural_delta(records,at,source,config)['structural_benchmark_source']=='nyh_gasoline'
+
+
+@pytest.mark.parametrize("cutoff", [
+    "2025-01-02T11:59:59+00:00",
+    "2025-01-02T12:00:00+00:00",
+    "2025-01-03T12:00:00+00:00",
+    "2025-01-04T12:00:00+00:00",
+    "2025-01-05T12:00:00+00:00",
+])
+def test_compact_dashboard_preserves_strict_editions(market, cutoff):
+    add(market, value=100)
+    add(market, value=110, seen="2025-01-03T12:00:00+00:00")
+    add(market, value=100, seen="2025-01-04T12:00:00+00:00")
+    add(market, value=108, seen="2025-01-05T12:00:00+00:00")
+    add(market, value=112, seen="2025-01-05T12:00:00+00:00")
+    add(market, day="2025-01-02", value=108, publication_timestamp="2025-01-05T12:00:00+00:00")
+    expected = market.history("brent_spot", cutoff)
+    assert market.history("brent_spot", cutoff, compact_strict=True) == expected
+    with pytest.raises(ValueError):
+        market.history("brent_spot", cutoff, "captured", compact_strict=True)
