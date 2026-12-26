@@ -120,7 +120,7 @@ def market_and_prices(root, db_path, *, at=None):
     with closing(MarketStore(root, db_path, readonly=True)) as store:
         store.db.execute("BEGIN")
         prices = store.ledger()
-        histories = {sid: store.history(sid, now.isoformat()) for sid in SERIES}
+        histories = {sid: store.history(sid, now.isoformat(), compact_strict=True) for sid in SERIES}
         runs = pd.read_sql_query("""
             SELECT r.source_id, r.status, r.started_at, r.finished_at, r.details
             FROM collection_runs r
