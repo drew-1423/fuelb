@@ -2011,7 +2011,7 @@
     "starts_at": "2026-11-30T00:00:00+02:00",
     "counts": {
       "selected": 24,
-      "missed_entry": 4,
+      "missed_entry": 5,
       "coverage_gap": 16,
       "abstained": 1,
       "pending": 7
@@ -2530,7 +2530,7 @@
         "expected_date": "2026-12-28",
         "recorded_date": null,
         "status": "pending",
-        "reason": "not_matured",
+        "reason": "missing_endpoint_observation",
         "model_version": "part3-34aaede583a9d2fb6290-day_1-G_hybrid-experimental",
         "snapshot_id": "325103615438050fa48c8606811a60fed4ce3503799a89b3ebf42114f9f55a76",
         "base_price": 2134000.0,
@@ -3929,10 +3929,10 @@
     "starts_at": "2026-11-30T00:00:00+02:00",
     "counts": {
       "selected": 24,
-      "missed_entry": 4,
-      "coverage_gap": 13,
+      "missed_entry": 5,
+      "coverage_gap": 14,
       "abstained": 1,
-      "pending": 10
+      "pending": 9
     },
     "comparisons": [],
     "entries": [
@@ -4249,7 +4249,7 @@
         "issued_at": "2026-12-17T03:57:15.713624+00:00",
         "expected_date": "2026-12-20",
         "recorded_date": null,
-        "status": "pending",
+        "status": "coverage_gap",
         "reason": "missing_endpoint_observation",
         "model_version": "part3-d0289ebedc304dcc4de7-day_3-G_hybrid-experimental",
         "snapshot_id": "89eb450029393f2481b7920ede9c9a612e02236e6e719dd3558b11f21271b7fb",
@@ -4404,7 +4404,7 @@
         "expected_date": "2026-12-28",
         "recorded_date": null,
         "status": "pending",
-        "reason": "not_matured",
+        "reason": "missing_endpoint_observation",
         "model_version": "part3-d0289ebedc304dcc4de7-day_3-G_hybrid-experimental",
         "snapshot_id": "9ef713c2c4c83f5ea7a0bcf4879cfbd1b2bd95beb462c222417cb17b74738d40",
         "base_price": 2134000.0,
@@ -5847,9 +5847,9 @@
     "starts_at": "2026-11-30T00:00:00+02:00",
     "counts": {
       "selected": 24,
-      "missed_entry": 4,
-      "coverage_gap": 11,
-      "pending": 12,
+      "missed_entry": 5,
+      "coverage_gap": 12,
+      "pending": 11,
       "abstained": 1
     },
     "comparisons": [],
@@ -6101,7 +6101,7 @@
         "issued_at": "2026-12-13T01:15:44.589048+00:00",
         "expected_date": "2026-12-20",
         "recorded_date": null,
-        "status": "pending",
+        "status": "coverage_gap",
         "reason": "missing_endpoint_observation",
         "model_version": "part3-f0afdf92c8244b3ee4d9-day_7-G_hybrid-experimental",
         "snapshot_id": "1f15f8656c889a6c5e1f5940592c937f261a75f62a12d320a7b5ca375a14c012",
@@ -6234,7 +6234,7 @@
         "expected_date": "2026-12-28",
         "recorded_date": null,
         "status": "pending",
-        "reason": "not_matured",
+        "reason": "missing_endpoint_observation",
         "model_version": "part3-f0afdf92c8244b3ee4d9-day_7-G_hybrid-experimental",
         "snapshot_id": "37004ed92bfed3436a955d750fc7cea608bccb2a8b793a8857b8375712598f1d",
         "base_price": 2123000.0,
@@ -7765,9 +7765,9 @@
     "starts_at": "2026-11-30T00:00:00+02:00",
     "counts": {
       "selected": 24,
-      "missed_entry": 4,
-      "coverage_gap": 6,
-      "pending": 17,
+      "missed_entry": 5,
+      "coverage_gap": 7,
+      "pending": 16,
       "abstained": 1
     },
     "comparisons": [],
@@ -7887,7 +7887,7 @@
         "issued_at": "2026-12-06T00:41:07.337992+00:00",
         "expected_date": "2026-12-20",
         "recorded_date": null,
-        "status": "pending",
+        "status": "coverage_gap",
         "reason": "missing_endpoint_observation",
         "model_version": "part3-461e1fe1925f7c456b9a-day_14-G_hybrid-experimental",
         "snapshot_id": "0acfc7acca97c8db9447632303ea4952e4f63032b3789f45b3c65df7ac710170",
@@ -8042,7 +8042,7 @@
         "expected_date": "2026-12-28",
         "recorded_date": null,
         "status": "pending",
-        "reason": "not_matured",
+        "reason": "missing_endpoint_observation",
         "model_version": "part3-461e1fe1925f7c456b9a-day_14-G_hybrid-experimental",
         "snapshot_id": "833475b632d4381a10b35d27880dee48605e2890e46dd9bf5e6831bb53cedab0",
         "base_price": 2119000.0,
@@ -9683,7 +9683,7 @@
     "starts_at": "2026-11-30T00:00:00+02:00",
     "counts": {
       "selected": 24,
-      "missed_entry": 4,
+      "missed_entry": 5,
       "pending": 23,
       "abstained": 1
     },
