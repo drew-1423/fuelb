@@ -1047,7 +1047,8 @@ def main():
             st.session_state['quant_detail'] = 'Predicted vs actual'
     with st.sidebar:
         st.html('<div class="terminal-brand"><div class="terminal-brand-copy">'
-                '<strong>FuelB</strong><span>Lebanon gasoline 95</span></div></div>')
+                '<strong class="terminal-wordmark">FEU<span>L</span><span>B</span></strong>'
+                '<span class="terminal-brand-caption">Lebanon gasoline 95</span></div></div>')
         perspective = st.radio("Perspective", list(PERSPECTIVES), format_func=lambda name: name.split(' ', 1)[1],
                                key="perspective", on_change=_perspective_changed)
         choices = PERSPECTIVES[perspective]
