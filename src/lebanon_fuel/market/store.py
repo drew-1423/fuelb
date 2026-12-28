@@ -130,12 +130,15 @@ class MarketStore(Store):
             # Same observation ID means identical value and validity. Only its
             # best visible sighting can win. Keep *every* observation ID for
             # the original same-time conflict and invalid-edition checks below.
+            # SQLite versions on hosted runners cannot resolve outer names
+            # in subquery ORDER BY. Resolve the same observation locally.
             sql = """SELECT o.*, ms.available_at, ms.availability_basis, ms.capture_id,
                      c.retrieved_at, c.url AS source_url FROM market_observations o
                      JOIN market_sightings ms ON ms.rowid = (
                         SELECT s.rowid FROM market_sightings s JOIN captures t ON t.id=s.capture_id
+                        JOIN market_observations edition ON edition.id=s.observation_id
                         WHERE s.observation_id=o.id AND s.available_at<=?
-                        ORDER BY max(s.available_at,coalesce(o.publication_timestamp,'')) DESC,
+                        ORDER BY max(s.available_at,coalesce(edition.publication_timestamp,'')) DESC,
                                  t.retrieved_at DESC, s.capture_id, s.rowid LIMIT 1)
                      JOIN captures c ON c.id=ms.capture_id
                      WHERE o.series_id=? AND o.observation_date<=?
