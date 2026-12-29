@@ -1,66 +1,172 @@
-"""Check the public Streamlit-rendered snapshot after a deployment sync."""
+"""Require a rendered FuelB page, canonical snapshot and exact widget on every release."""
+
 import argparse
-from datetime import datetime
 from hashlib import sha256
 import json
 from pathlib import Path
+import sys
 import time
+from urllib.parse import urlparse
+from urllib.request import urlopen
 
-from playwright.sync_api import Error, sync_playwright
+ROOT = Path(__file__).resolve().parents[1]
+BASE = "https://raw.githubusercontent.com/drew-1423/fuelb/main/reports/operations/"
+SITE = "https://fuelb95.streamlit.app/"
+ROUTES = {
+    "": ("Lebanon gasoline 95", "Your fill-up"),
+    "?view=calculator": ("Scenario simulator", "Macro scenarios"),
+    "?view=performance&detail=actual": ("Model performance", "Predicted vs actual"),
+}
 
 
-def inspect(public_url, expected, seconds):
-    deadline = time.monotonic() + seconds
-    result = {"status": "unreachable", "expected_release": expected["tag"]}
+def canonical(manifest):
+    """Do not accept a stale deployment or a newer, unpinned pointer."""
+    raw = manifest.read_bytes()
+    widget = json.loads(manifest.with_name("widget_snapshot.json").read_bytes())
+    with urlopen(BASE + "published_storage.json", timeout=18) as response:
+        if response.read() != raw:
+            raise ValueError("canonical publication changed")
+    with urlopen(BASE + "widget_snapshot.json", timeout=18) as response:
+        if json.load(response) != widget:
+            raise ValueError("live widget mismatch")
+    if (
+        len(widget) != 3
+        or type(widget[2]) is not int
+        or widget[2] < 0
+        or widget[2] > time.time() + 1
+        or (widget[1] is not None and (not widget[0] or not widget[2]))
+        or any(x is not None and (type(x) is not int or x <= 0) for x in widget[:2])
+    ):
+        raise ValueError("invalid widget")
+    return dict(
+        tag=json.loads(raw)["tag"], identity=sha256(raw).hexdigest(), widget=widget
+    )
+
+
+def verdict(expected, route, view):
+    if view.get("exception"):
+        return "application_exception"
+    if view.get("busy") or not all(h in view["headings"] for h in ROUTES[route]):
+        return "route_pending"
+    if view.get("state") not in ("current", "unverified"):
+        return "snapshot_pending"
+    # The app's canonical lookup may be pending. Independently check the exact
+    # pointer and widget over HTTPS on both sides of this browser transaction.
+    for key in ("tag", "identity", "code"):
+        if key in expected and view.get(key) != expected[key]:
+            return key + "_mismatch"
+    if route == "":
+        for value, label, actual in zip(
+            expected["widget"][:2],
+            ("Needs verification", "Awaiting eligible inputs"),
+            view["prices"],
+            strict=True,
+        ):
+            if actual != (f"{value:,} LBP" if value is not None else label):
+                return "rendered_price_mismatch"
+    return "verified"
+
+
+# Community Cloud wraps the app in an iframe. Only accept the visible FuelB
+# document on the intended host. The loading shell can render a heading too.
+READ_VIEW = """() => {
+ const root=document.querySelector('[data-testid=stMain]');
+ const marker=document.querySelector('#fuel-publication');
+ if(!root || !marker || !root.getClientRects().length) return null;
+ const text=n=>n?.innerText?.trim();
+ const headings=Array.from(root.querySelectorAll("h1,h2,h3"))
+     .filter(n=>n.getClientRects().length>0).map(text);
+ return {headings, tag:marker.dataset.servedRelease, identity:marker.dataset.snapshotId,
+         code:marker.dataset.servedCode, state:marker.dataset.publicationState,
+         busy:!!document.querySelector('[data-testid="stStatusWidget"]')?.getClientRects().length,
+         exception:!!root.querySelector('[data-testid=stException]'),
+         prices:['recorded','forecast'].map(key=>text(root.querySelector(
+            '.st-key-'+key+'_quote [data-testid=stMetricValue]')))};
+}"""
+
+
+def check_route(page, site, route, expected, deadline):
+    from playwright.sync_api import Error
+
+    start = time.monotonic()
+    response = page.goto(site + route, wait_until="domcontentloaded", timeout=35000)
+    if not response or not response.ok:
+        raise RuntimeError("host response unavailable")
+    reason = "no_app_frame"
+    while time.monotonic() < deadline:
+        for frame in page.frames:
+            if urlparse(frame.url).netloc != urlparse(site).netloc:
+                continue
+            try:
+                if frame != page.main_frame and not frame.frame_element().is_visible():
+                    continue
+                view = frame.evaluate(READ_VIEW)
+                if not view:
+                    continue
+                reason = verdict(expected, route, view)
+                if reason == "verified":
+                    print(
+                        json.dumps(
+                            dict(
+                                route=route or "overview",
+                                frame="embedded"
+                                if frame != page.main_frame
+                                else "main",
+                                tag=view["tag"],
+                                identity=view["identity"],
+                                code=view.get("code"),
+                                elapsed_s=round(time.monotonic() - start, 2),
+                                result=reason,
+                            )
+                        ),
+                        flush=True,
+                    )
+                    return
+            except Error:
+                reason = "frame_navigation"
+        page.wait_for_timeout(500)
+    raise RuntimeError(f"Required live view {route or 'overview'} failed ({reason})")
+
+
+def inspect(site, expected, seconds):
+    from playwright.sync_api import sync_playwright
+
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
-        page = browser.new_page()
-        while time.monotonic() < deadline:
-            try:
-                page.goto(public_url, wait_until="domcontentloaded", timeout=12000)
-                wait = min(deadline, time.monotonic() + 24)
-                while time.monotonic() < wait:
-                    for frame in page.frames:
-                        marker = frame.locator("#fuel-publication")
-                        if marker.count():
-                            loaded = marker.get_attribute("data-served-release")
-                            identity = marker.get_attribute("data-snapshot-id")
-                            status = marker.get_attribute("data-publication-state")
-                            created = marker.get_attribute("data-served-at")
-                            result.update(status=status, served_release=loaded, snapshot_id=identity)
-                            forecast = frame.get_by_text("Predicted price", exact=True).count() > 0
-                            observed = frame.get_by_text("Current recorded price", exact=True).count() > 0
-                            if (loaded and identity and created and observed and forecast
-                                    and ((loaded == expected["tag"] and identity == expected["identity"]) or
-                                         (loaded == marker.get_attribute("data-latest-release") and
-                                          datetime.fromisoformat(created) > datetime.fromisoformat(expected["created_at"])))):
-                                result["status"] = "verified"
-                                return result
-                        elif frame.get_by_text("Yes, get this app back up!", exact=True).count():
-                            result["status"] = "hosting_sleep"
-                            return result
-                        elif frame.get_by_text("Your app is in the oven", exact=True).count():
-                            result["status"] = "hosting_startup"
-                        elif frame.get_by_role("heading", name="Lebanon gasoline 95").count():
-                            result["status"] = "app_snapshot_identity_unavailable"
-                    page.wait_for_timeout(2000)
-            except Error:
-                continue
-    return result
+        try:
+            page = browser.new_page(viewport={"width": 375, "height": 812})
+            for route in ROUTES:
+                check_route(page, site, route, expected, time.monotonic() + seconds)
+        finally:
+            browser.close()
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--manifest", type=Path, default=Path("reports/operations/published_storage.json"))
-    parser.add_argument("--seconds", type=int, default=220)
+    parser.add_argument(
+        "--manifest",
+        type=Path,
+        default=ROOT / "reports/operations/published_storage.json",
+    )
+    parser.add_argument("--seconds", type=int, default=150)
+    parser.add_argument(
+        "--review",
+        action="store_true",
+        help="Pre-merge check of the existing production release",
+    )
     args = parser.parse_args()
-    content = args.manifest.read_bytes()
-    expected = json.loads(content)
-    expected["identity"] = sha256(content).hexdigest()
-    result = inspect("https://fuelb95.streamlit.app/", expected, args.seconds)
-    print(json.dumps(result))
-    return 0 if result["status"] == "verified" else 1
+    expected = canonical(args.manifest)
+    request = expected.copy()
+    if not args.review:
+        sys.path.insert(0, str(ROOT / "src"))
+        from lebanon_fuel.automation import release
+
+        request["code"] = release.identity(release.files(ROOT))
+    inspect(SITE, request, args.seconds)
+    if canonical(args.manifest) != expected:
+        raise RuntimeError("publication changed during check")
+    print(json.dumps(dict(status="verified", **request)))
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    main()
