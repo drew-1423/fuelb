@@ -54,12 +54,17 @@ jobs:
       - name: Render the PR base with the same published data
         if: always() && github.event_name == 'pull_request'
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
           LEBANON_FUEL_ROOT: ${{ github.workspace }}
           LEBANON_FUEL_LOCAL_STORAGE: '1'
           PYTEST_CURRENT_TEST: browser-review
         run: |
-          git worktree add --detach /tmp/fuelb-base "$BASE_SHA"
+          # The PR event can predate a data publication on main. Compare the
+          # actual tested merge with its exact first parent in the depth-2 checkout.
+          test "$(git rev-parse --verify HEAD^2)" = "$PR_HEAD"
+          base=$(git rev-parse --verify HEAD^1)
+          echo "Comparison base: $base"
+          git worktree add --detach /tmp/fuelb-base "$base"
           (
             cd /tmp/fuelb-base
             python -m streamlit run streamlit_app.py --server.headless true --server.port 8502
