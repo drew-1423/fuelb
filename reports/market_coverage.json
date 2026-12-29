@@ -1,5 +1,5 @@
 {
-  "as_of": "2026-12-29T01:23:29.204734+00:00",
+  "as_of": "2026-12-29T22:59:08.535562+00:00",
   "series": [
     {
       "series": "brent_spot",
@@ -27,7 +27,7 @@
       "latest": "2026-12-22",
       "latest_value": 96.76799999999999,
       "unit": "USD/bbl",
-      "age_days": 6,
+      "age_days": 7,
       "stale": false,
       "known_publication_timestamps": 0,
       "documented_historical_vintages": 0,
@@ -43,7 +43,7 @@
       "latest": "2026-12-18",
       "latest_value": 227.221,
       "unit": "million_bbl",
-      "age_days": 10,
+      "age_days": 11,
       "stale": false,
       "known_publication_timestamps": 0,
       "documented_historical_vintages": 0,
@@ -59,7 +59,7 @@
       "latest": "2026-12-18",
       "latest_value": 423.309,
       "unit": "million_bbl",
-      "age_days": 10,
+      "age_days": 11,
       "stale": false,
       "known_publication_timestamps": 0,
       "documented_historical_vintages": 0,
@@ -75,7 +75,7 @@
       "latest": "2026-12-18",
       "latest_value": 98.2,
       "unit": "percent",
-      "age_days": 10,
+      "age_days": 11,
       "stale": false,
       "known_publication_timestamps": 0,
       "documented_historical_vintages": 0,
@@ -86,19 +86,19 @@
     {
       "series": "eurusd",
       "role": "FX_USD_per_EUR_not_LBP",
-      "valid_unique_dates": 7012,
-      "stored_observations": 7303,
-      "invalid_or_missing_observations": 291,
+      "valid_unique_dates": 7016,
+      "stored_observations": 7308,
+      "invalid_or_missing_observations": 292,
       "earliest": "1999-01-04",
-      "latest": "2026-12-18",
-      "latest_value": 1.0693,
+      "latest": "2026-12-24",
+      "latest_value": 1.0711,
       "unit": "USD/EUR",
-      "age_days": 10,
+      "age_days": 5,
       "stale": false,
       "known_publication_timestamps": 0,
       "documented_historical_vintages": 0,
       "issues": {
-        "missing_or_invalid_value": 291
+        "missing_or_invalid_value": 292
       }
     },
     {
@@ -147,7 +147,7 @@
       "latest": "2025-05-29",
       "latest_value": 89700.0,
       "unit": "LBP/USD",
-      "age_days": 579,
+      "age_days": 580,
       "stale": true,
       "known_publication_timestamps": 0,
       "documented_historical_vintages": 0,
@@ -211,7 +211,7 @@
       "latest": "2026-11-12",
       "latest_value": 51.72,
       "unit": "percent_annualized",
-      "age_days": 46,
+      "age_days": 47,
       "stale": true,
       "known_publication_timestamps": 0,
       "documented_historical_vintages": 0,
@@ -228,28 +228,28 @@
       "details": "{\"status\": \"ok\", \"source_id\": \"market_cboe\", \"source_url\": \"https://fred.stlouisfed.org/graph/fredgraph.csv?id=OVXCLS\", \"capture_id\": 255, \"series\": \"cboe_ovx\", \"publisher\": \"FRED\", \"parsed_rows\": 4912, \"new_observations\": 0, \"rows_ingested\": 4912, \"latest_observation_date\": \"2026-11-12\", \"fred_series_id\": \"OVXCLS\"}"
     },
     "market_ec": {
-      "id": 681,
+      "id": 692,
       "source_id": "market_ec",
-      "started_at": "2026-12-28T15:08:32.687756+00:00",
-      "finished_at": "2026-12-28T15:08:40.878249+00:00",
+      "started_at": "2026-12-29T22:58:50.866917+00:00",
+      "finished_at": "2026-12-29T22:58:59.564733+00:00",
       "status": "success",
-      "details": "{\"results\": [{\"series\": \"italy_gasoline_ex_tax\", \"parsed_rows\": 1098, \"new_observations\": 0, \"capture_id\": 2853}, {\"series\": \"greece_gasoline_ex_tax\", \"parsed_rows\": 1098, \"new_observations\": 0, \"capture_id\": 2853}]}"
+      "details": "{\"results\": [{\"series\": \"italy_gasoline_ex_tax\", \"parsed_rows\": 1098, \"new_observations\": 0, \"capture_id\": 2900}, {\"series\": \"greece_gasoline_ex_tax\", \"parsed_rows\": 1098, \"new_observations\": 0, \"capture_id\": 2900}]}"
     },
     "market_eia": {
-      "id": 680,
+      "id": 691,
       "source_id": "market_eia",
-      "started_at": "2026-12-28T15:07:54.654201+00:00",
-      "finished_at": "2026-12-28T15:08:32.407399+00:00",
+      "started_at": "2026-12-29T22:58:11.144042+00:00",
+      "finished_at": "2026-12-29T22:58:50.459494+00:00",
       "status": "success",
-      "details": "{\"results\": [{\"series\": \"brent_spot\", \"parsed_rows\": 9157, \"new_observations\": 0, \"capture_id\": 2842}, {\"series\": \"nyh_gasoline\", \"parsed_rows\": 9205, \"new_observations\": 0, \"capture_id\": 2844}, {\"series\": \"us_gasoline_stocks\", \"parsed_rows\": 1929, \"new_observations\": 0, \"capture_id\": 2846}, {\"series\": \"us_crude_stocks\", \"parsed_rows\": 2308, \"new_observations\": 0, \"capture_id\": 2848}, {\"series\": \"us_refinery_utilization\", \"parsed_rows\": 1886, \"new_observations\": 0, \"capture_id\": 2850}]}"
+      "details": "{\"results\": [{\"series\": \"brent_spot\", \"parsed_rows\": 9157, \"new_observations\": 0, \"capture_id\": 2889}, {\"series\": \"nyh_gasoline\", \"parsed_rows\": 9205, \"new_observations\": 0, \"capture_id\": 2891}, {\"series\": \"us_gasoline_stocks\", \"parsed_rows\": 1929, \"new_observations\": 0, \"capture_id\": 2893}, {\"series\": \"us_crude_stocks\", \"parsed_rows\": 2308, \"new_observations\": 0, \"capture_id\": 2895}, {\"series\": \"us_refinery_utilization\", \"parsed_rows\": 1886, \"new_observations\": 0, \"capture_id\": 2897}]}"
     },
     "market_fed": {
-      "id": 682,
+      "id": 693,
       "source_id": "market_fed",
-      "started_at": "2026-12-28T15:08:41.105534+00:00",
-      "finished_at": "2026-12-28T15:08:48.271269+00:00",
+      "started_at": "2026-12-29T22:58:59.932881+00:00",
+      "finished_at": "2026-12-29T22:59:07.525528+00:00",
       "status": "success",
-      "details": "{\"results\": [{\"series\": \"eurusd\", \"parsed_rows\": 7295, \"new_observations\": 0, \"capture_id\": 2856}]}"
+      "details": "{\"results\": [{\"series\": \"eurusd\", \"parsed_rows\": 7300, \"new_observations\": 5, \"capture_id\": 2903}]}"
     },
     "market_official_review": {
       "id": 84,
@@ -286,8 +286,8 @@
   "conflicting_capture_dates": 0,
   "raw_hash_failures": [],
   "historical_strict_alignment": {
-    "origins": 1384,
-    "origins_with_any_strict_market_observation": 14
+    "origins": 1385,
+    "origins_with_any_strict_market_observation": 15
   },
   "comparison_rows": 735,
   "historical_comparison_status": "assumed_date_origins_lags_latest_vintage_NOT_A_BACKTEST",
