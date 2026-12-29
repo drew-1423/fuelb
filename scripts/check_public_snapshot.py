@@ -100,8 +100,7 @@ READ_VIEW = """() => {
 }"""
 
 
-def check_route(page, site, route, expected, deadline):
-    from playwright.sync_api import Error
+def check_route(page, site, route, expected, deadline, *, navigation_error=()):
 
     start = time.monotonic()
     response = page.goto(site + route, wait_until="domcontentloaded", timeout=35000)
@@ -159,7 +158,7 @@ def check_route(page, site, route, expected, deadline):
                         flush=True,
                     )
                     return
-            except Error:
+            except navigation_error:
                 reason = "frame_navigation"
         # Existing websockets may remain on the previous worker during rollout.
         # Allow one fresh document, never extend the budget or accept stale code.
@@ -178,14 +177,21 @@ def check_route(page, site, route, expected, deadline):
 
 
 def inspect(site, expected, seconds):
-    from playwright.sync_api import sync_playwright
+    from playwright.sync_api import sync_playwright, Error
 
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
         try:
             page = browser.new_page(viewport={"width": 375, "height": 812})
             for route in ROUTES:
-                check_route(page, site, route, expected, time.monotonic() + seconds)
+                check_route(
+                    page,
+                    site,
+                    route,
+                    expected,
+                    time.monotonic() + seconds,
+                    navigation_error=Error,
+                )
         finally:
             browser.close()
 
