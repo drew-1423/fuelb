@@ -3,6 +3,7 @@ import base64
 import json
 from pathlib import Path
 import sys
+import subprocess
 from time import perf_counter
 from urllib.parse import urljoin
 
@@ -20,10 +21,8 @@ AXE = str(ROOT / "axe.min.js")
 def capture(page, url, slug, width, output, *, detail=None):
     start = perf_counter()
     suffix = f"&detail={detail}" if detail else ""
-    address = url if output.name == "live" and slug == "driver" else f"{url.rstrip('/')}/?view={slug}{suffix}"
-    request = page.goto(address, timeout=35_000)
-    if output.name == "live":
-        print(f"Live probe HTTP {request.status if request else 'unavailable'}", flush=True)
+    address = f"{url.rstrip('/')}/?view={slug}{suffix}"
+    page.goto(address, timeout=35_000)
     if detail == "actual" and output.name == "before":
         heading = page.get_by_role("heading", name="Predicted vs actual", exact=True)
     else:
@@ -38,7 +37,7 @@ def capture(page, url, slug, width, output, *, detail=None):
     tag = f"{slug}-{detail}-{width}" if detail else f"{slug}-{width}"
     if width in (375, 768, 1440):
         page.screenshot(path=output / f"{tag}.jpg", full_page=True, type="jpeg", quality=72)
-    if output.name != "live" and width in (375, 1440) and slug in ("driver", "markets", "performance", "trajectory") and not detail:
+    if width in (375, 1440) and slug in ("driver", "markets", "performance", "trajectory") and not detail:
         page.set_viewport_size({"width": width, "height": 900 if width == 1440 else 760})
         thumb = page.screenshot(type="jpeg", quality=34, scale="css")
         print(f"THUMB {output.name}/{tag} {base64.b64encode(thumb).decode()}", flush=True)
@@ -213,16 +212,20 @@ def exercise(page, url):
 
 def main():
     url, label = sys.argv[1:3]
+    if label == "live":
+        if url.rstrip("/") != "https://fuelb95.streamlit.app":
+            raise ValueError("Unexpected deployment target")
+        probe = Path(__file__).resolve().parents[2] / "scripts/check_public_snapshot.py"
+        subprocess.run([sys.executable, str(probe), "--review"], check=True)
+        return
     output = ROOT / "evidence" / label
     output.mkdir(parents=True, exist_ok=True)
     rows = []
     with sync_playwright() as p:
         browser = p.chromium.launch()
-        for width in ((375,) if label == "live" else WIDTHS):
+        for width in WIDTHS:
             page = browser.new_page(viewport={"width": width, "height": 920 if width >= 768 else 812})
             views = [(slug, None) for slug in PAGES] if width in (375, 768, 1440) else [("driver", None)]
-            if label == "live":
-                views = views[:2]
             if width in (375, 1440):
                 views.append(("performance", "actual"))
             for slug, detail in views:
@@ -235,8 +238,6 @@ def main():
                 rows.append(row)
                 (output / "audit.json").write_text(json.dumps(rows, indent=2), encoding="utf-8")
                 print("AUDIT", json.dumps(row), flush=True)
-                if label == "live" and len(rows) >= 2 and all("error" in r for r in rows):
-                    raise SystemExit("The deployed site did not render the first two views")
             page.close()
         if label == "after":
             page = browser.new_page(viewport={"width": 1440, "height": 900})
