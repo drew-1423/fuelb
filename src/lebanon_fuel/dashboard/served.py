@@ -2,6 +2,7 @@
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from html import escape
+from functools import lru_cache
 import logging
 import os
 from pathlib import Path
@@ -12,7 +13,7 @@ import time
 
 import streamlit as st
 
-from lebanon_fuel.automation import dashboard_snapshot as cloud
+from lebanon_fuel.automation import dashboard_snapshot as cloud, release
 from . import data
 
 LOGGER = logging.getLogger(__name__)
@@ -56,12 +57,22 @@ def report_path(root, relative):
     return root / relative
 
 
+@lru_cache(maxsize=1)
+def served_code():
+    """Identify the running checkout independently of the data release."""
+    try:
+        return release.identity(release.files(Path(__file__).resolve().parents[3]))
+    except (OSError, release.VerificationError):
+        LOGGER.warning("Cannot attest the running code inventory")
+        return ""
+
+
 def public_status(record, canonical, state, *, summary=False):
     tag = escape(record["tag"] if record else "")
     identity = escape(record["identity"] if record else "")
     latest = escape(canonical["tag"] if canonical else "")
     loaded_at = escape(record["created_at"] if record else "")
-    st.html(f'<span id="fuel-publication" data-served-release="{tag}" data-snapshot-id="{identity}" '
+    st.html(f'<span id="fuel-publication" data-served-code="{served_code()}" data-served-release="{tag}" data-snapshot-id="{identity}" '
             f'data-latest-release="{latest}" data-served-at="{loaded_at}" data-publication-state="{escape(state)}"></span>')
     if record:
         label = "Bundled summary" if summary else "Loaded snapshot"

@@ -96,7 +96,7 @@ def collection_health(outcome):
         return "collected"
     if outcome["status"] == "skipped":
         return "not_attempted"
-    message = outcome.get("stderr", "").casefold()
+    message = str(outcome.get("stderr") or "").casefold()
     for category, markers in (
         ("robots_denied", ("denied by robots",)),
         ("robots_unverified", ("cannot establish robots",)),
@@ -119,7 +119,8 @@ def access_cooldown(store, source, started, cfg):
     for status, captured, metadata in rows:
         at = datetime.fromisoformat(captured)
         deadline = at + timedelta(hours=cfg["collection"]["access_failure_pause_hours"])
-        retry = json.loads(metadata).get("headers", {}).get("retry-after")
+        headers = json.loads(metadata).get("headers") or {}
+        retry = next((str(v).strip() for k, v in headers.items() if k.casefold() == "retry-after"), None)
         # Respect a provider's temporary outage deadline as well as access limits.
         if status == 503:
             if not retry:

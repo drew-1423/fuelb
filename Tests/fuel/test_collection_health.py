@@ -62,3 +62,17 @@ def test_same_bytes_across_host_metadata(tmp_path):
     assert publication._archive(tmp_path,[name],tmp_path,"captures")==one
     src.write_bytes(b"new receipt")
     assert publication._archive(tmp_path,[name],tmp_path,"captures")!=one
+
+
+def test_mixed_case_retry_header():
+    at = "2026-12-01T13:00:00+00:00"
+    class Store:
+        db = sqlite3.connect(":memory:")
+    try:
+        Store.db.execute("create table captures(source_id,retrieved_at,http_status,metadata_json)")
+        Store.db.execute("insert into captures values(?,?,?,?)",
+                         ("ipt",at,503,json.dumps({"headers":{"Retry-After":" 900 "}})))
+        cfg={"collection":{"access_failure_pause_hours":24}}
+        assert runner.access_cooldown(Store,"ipt",at,cfg) == "2026-12-01T13:15:00+00:00"
+    finally:
+        Store.db.close()

@@ -6,6 +6,8 @@ on:
     paths:
       - 'src/lebanon_fuel/dashboard/**'
       - 'Tests/browser/**'
+      - 'scripts/check_public_snapshot.py'
+      - '.github/workflows/dashboard-browser.yml'
       - '.streamlit/config.toml'
 permissions:
   contents: read
@@ -69,7 +71,6 @@ jobs:
           python Tests/browser/review_dashboard.py http://127.0.0.1:8502 before
       - name: Check the public deployment
         if: always()
-        continue-on-error: true
         run: python Tests/browser/review_dashboard.py https://fuelb95.streamlit.app live
       - name: Upload review evidence
         if: always()
