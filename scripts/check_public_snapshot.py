@@ -85,6 +85,16 @@ READ_VIEW = """() => {
 }"""
 
 
+def diagnosis(expected, route, view):
+    """Explain simultaneous failures without treating partial matches as success."""
+    reason = verdict(expected, route, view)
+    if reason != "code_mismatch":
+        return reason
+    status = "different" if view.get("code") else "missing"
+    data = verdict({k: v for k, v in expected.items() if k != "code"}, route, view)
+    return f"code_mismatch, marker={status}, data={data}"
+
+
 def check_route(page, site, route, expected, deadline):
     from playwright.sync_api import Error
 
@@ -103,7 +113,7 @@ def check_route(page, site, route, expected, deadline):
                 view = frame.evaluate(READ_VIEW)
                 if not view:
                     continue
-                reason = verdict(expected, route, view)
+                reason = diagnosis(expected, route, view)
                 if reason == "verified":
                     print(
                         json.dumps(
