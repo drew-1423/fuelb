@@ -88,10 +88,11 @@ def test_distinguish_marker_and_quote_failures(marker):
 
 def test_manual_sync_always_runs_strict_browser_verification():
     workflow = (ROOT / ".github/workflows/sync-streamlit.yml").read_text()
-    condition = "if: steps.sync.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'"
+    condition = "if: success() && (steps.sync.outputs.changed == 'true' || github.event_name != 'schedule')"
     for name in ("Prepare browser snapshot verification", "Verify snapshot loaded on the public app"):
         step = workflow.split("- name: " + name, 1)[1].split("- name:", 1)[0]
         assert condition in step
         assert "continue-on-error" not in step
+    assert "python scripts/previous_sync.py" in workflow
     assert "Live browser verification skipped" in workflow
     assert "python scripts/check_public_snapshot.py --review" not in workflow
