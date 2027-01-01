@@ -1,5 +1,5 @@
 {
-  "as_of": "2026-12-31T22:58:33.134370+00:00",
+  "as_of": "2027-01-01T04:41:11.556111+00:00",
   "series": [
     {
       "series": "brent_spot",
@@ -11,7 +11,7 @@
       "latest": "2026-12-29",
       "latest_value": 88.09,
       "unit": "USD/bbl",
-      "age_days": 2,
+      "age_days": 3,
       "stale": false,
       "known_publication_timestamps": 0,
       "documented_historical_vintages": 0,
@@ -111,7 +111,7 @@
       "latest": "2026-12-28",
       "latest_value": 0.8520672131147542,
       "unit": "EUR/L",
-      "age_days": 3,
+      "age_days": 4,
       "stale": false,
       "known_publication_timestamps": 0,
       "documented_historical_vintages": 0,
@@ -129,7 +129,7 @@
       "latest": "2026-12-28",
       "latest_value": 0.8120793548387097,
       "unit": "EUR/L",
-      "age_days": 3,
+      "age_days": 4,
       "stale": false,
       "known_publication_timestamps": 0,
       "documented_historical_vintages": 0,
@@ -228,28 +228,28 @@
       "details": "{\"status\": \"ok\", \"source_id\": \"market_cboe\", \"source_url\": \"https://fred.stlouisfed.org/graph/fredgraph.csv?id=OVXCLS\", \"capture_id\": 255, \"series\": \"cboe_ovx\", \"publisher\": \"FRED\", \"parsed_rows\": 4912, \"new_observations\": 0, \"rows_ingested\": 4912, \"latest_observation_date\": \"2026-11-12\", \"fred_series_id\": \"OVXCLS\"}"
     },
     "market_ec": {
-      "id": 706,
+      "id": 720,
       "source_id": "market_ec",
-      "started_at": "2026-12-30T23:07:29.278232+00:00",
-      "finished_at": "2026-12-30T23:07:37.605824+00:00",
+      "started_at": "2027-01-01T04:40:52.845249+00:00",
+      "finished_at": "2027-01-01T04:41:02.654211+00:00",
       "status": "success",
-      "details": "{\"results\": [{\"series\": \"italy_gasoline_ex_tax\", \"parsed_rows\": 1099, \"new_observations\": 1, \"capture_id\": 2960}, {\"series\": \"greece_gasoline_ex_tax\", \"parsed_rows\": 1099, \"new_observations\": 1, \"capture_id\": 2960}]}"
+      "details": "{\"results\": [{\"series\": \"italy_gasoline_ex_tax\", \"parsed_rows\": 1099, \"new_observations\": 0, \"capture_id\": 3020}, {\"series\": \"greece_gasoline_ex_tax\", \"parsed_rows\": 1099, \"new_observations\": 0, \"capture_id\": 3020}]}"
     },
     "market_eia": {
-      "id": 705,
+      "id": 719,
       "source_id": "market_eia",
-      "started_at": "2026-12-30T23:06:46.868758+00:00",
-      "finished_at": "2026-12-30T23:07:28.988669+00:00",
+      "started_at": "2027-01-01T04:40:14.964986+00:00",
+      "finished_at": "2027-01-01T04:40:52.513482+00:00",
       "status": "success",
-      "details": "{\"results\": [{\"series\": \"brent_spot\", \"parsed_rows\": 9160, \"new_observations\": 3, \"capture_id\": 2949}, {\"series\": \"nyh_gasoline\", \"parsed_rows\": 9209, \"new_observations\": 4, \"capture_id\": 2951}, {\"series\": \"us_gasoline_stocks\", \"parsed_rows\": 1930, \"new_observations\": 1, \"capture_id\": 2953}, {\"series\": \"us_crude_stocks\", \"parsed_rows\": 2309, \"new_observations\": 1, \"capture_id\": 2955}, {\"series\": \"us_refinery_utilization\", \"parsed_rows\": 1887, \"new_observations\": 1, \"capture_id\": 2957}]}"
+      "details": "{\"results\": [{\"series\": \"brent_spot\", \"parsed_rows\": 9160, \"new_observations\": 0, \"capture_id\": 3009}, {\"series\": \"nyh_gasoline\", \"parsed_rows\": 9209, \"new_observations\": 0, \"capture_id\": 3011}, {\"series\": \"us_gasoline_stocks\", \"parsed_rows\": 1930, \"new_observations\": 0, \"capture_id\": 3013}, {\"series\": \"us_crude_stocks\", \"parsed_rows\": 2309, \"new_observations\": 0, \"capture_id\": 3015}, {\"series\": \"us_refinery_utilization\", \"parsed_rows\": 1887, \"new_observations\": 0, \"capture_id\": 3017}]}"
     },
     "market_fed": {
-      "id": 707,
+      "id": 721,
       "source_id": "market_fed",
-      "started_at": "2026-12-30T23:07:37.875262+00:00",
-      "finished_at": "2026-12-30T23:07:45.117965+00:00",
+      "started_at": "2027-01-01T04:41:02.939870+00:00",
+      "finished_at": "2027-01-01T04:41:10.640524+00:00",
       "status": "success",
-      "details": "{\"results\": [{\"series\": \"eurusd\", \"parsed_rows\": 7300, \"new_observations\": 0, \"capture_id\": 2963}]}"
+      "details": "{\"results\": [{\"series\": \"eurusd\", \"parsed_rows\": 7300, \"new_observations\": 0, \"capture_id\": 3023}]}"
     },
     "market_official_review": {
       "id": 84,

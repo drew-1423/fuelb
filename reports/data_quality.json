@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-31T22:58:33.114782+00:00",
+  "generated_at": "2027-01-01T04:41:11.478128+00:00",
   "as_of_beirut": "2027-01-01",
   "timezone": "Asia/Beirut",
   "ledger_unique_dates": 1386,
@@ -71,9 +71,9 @@
     "duplicate_date_source_price": 10,
     "invalid_price": 1
   },
-  "missing_publication_timestamp_observations": 3256,
-  "unknown_effective_date_observations": 3252,
-  "gap_candidates": 170,
+  "missing_publication_timestamp_observations": 3258,
+  "unknown_effective_date_observations": 3254,
+  "gap_candidates": 171,
   "cross_source_absent_dates": 381,
   "official_ids_on_multiple_dates": {
     "2017/232": [
@@ -101,35 +101,35 @@
         "2025-09-30"
       ],
       "duplicate_date_extra_observations": 4,
-      "exact_duplicate_rows_in_captures": 145,
+      "exact_duplicate_rows_in_captures": 146,
       "last_successful_run": {
-        "id": 711,
-        "finished_at": "2026-12-31T22:58:13.513933+00:00",
+        "id": 714,
+        "finished_at": "2027-01-01T04:39:45.839718+00:00",
         "details": {
           "parsed_rows": 1327,
-          "new_observations": 1,
-          "capture_id": 2981
+          "new_observations": 0,
+          "capture_id": 2994
         }
       }
     },
     "taqtek": {
-      "unique_source_observations": 928,
-      "valid_unique_dates": 928,
+      "unique_source_observations": 929,
+      "valid_unique_dates": 929,
       "earliest_source_date": "2010-10-27",
-      "latest_source_date": "2026-12-29",
-      "age_days": 3,
+      "latest_source_date": "2026-12-31",
+      "age_days": 1,
       "stale": false,
       "invalid_observations": 0,
       "within_source_conflict_dates": [],
       "duplicate_date_extra_observations": 0,
       "exact_duplicate_rows_in_captures": 0,
       "last_successful_run": {
-        "id": 703,
-        "finished_at": "2026-12-30T23:06:41.700520+00:00",
+        "id": 717,
+        "finished_at": "2027-01-01T04:40:09.376490+00:00",
         "details": {
-          "parsed_rows": 928,
-          "new_observations": 0,
-          "capture_id": 2944
+          "parsed_rows": 929,
+          "new_observations": 1,
+          "capture_id": 3004
         }
       }
     },
@@ -171,8 +171,8 @@
       "duplicate_date_extra_observations": 33,
       "exact_duplicate_rows_in_captures": 0,
       "last_successful_run": {
-        "id": 713,
-        "finished_at": "2026-12-31T22:58:32.489008+00:00",
+        "id": 716,
+        "finished_at": "2027-01-01T04:40:04.910692+00:00",
         "details": {
           "parsed_rows": 9,
           "new_observations": 0,
@@ -223,23 +223,23 @@
       }
     },
     "thefuelprice": {
-      "unique_source_observations": 12,
-      "valid_unique_dates": 12,
+      "unique_source_observations": 13,
+      "valid_unique_dates": 13,
       "earliest_source_date": "2026-11-17",
-      "latest_source_date": "2026-12-24",
-      "age_days": 8,
+      "latest_source_date": "2026-12-31",
+      "age_days": 1,
       "stale": false,
       "invalid_observations": 0,
       "within_source_conflict_dates": [],
       "duplicate_date_extra_observations": 0,
       "exact_duplicate_rows_in_captures": 0,
       "last_successful_run": {
-        "id": 704,
-        "finished_at": "2026-12-30T23:06:46.557469+00:00",
+        "id": 718,
+        "finished_at": "2027-01-01T04:40:14.530539+00:00",
         "details": {
           "parsed_rows": 1,
-          "new_observations": 0,
-          "capture_id": 2946
+          "new_observations": 1,
+          "capture_id": 3006
         }
       }
     },
@@ -255,12 +255,12 @@
       "duplicate_date_extra_observations": 0,
       "exact_duplicate_rows_in_captures": 0,
       "last_successful_run": {
-        "id": 712,
-        "finished_at": "2026-12-31T22:58:22.439504+00:00",
+        "id": 715,
+        "finished_at": "2027-01-01T04:39:54.111524+00:00",
         "details": {
           "parsed_rows": 1,
-          "new_observations": 1,
-          "capture_id": 2985
+          "new_observations": 0,
+          "capture_id": 2998
         }
       }
     }
@@ -5961,6 +5961,70 @@
       "finished_at": "2026-12-31T22:58:32.489008+00:00",
       "status": "success",
       "details": "{\"parsed_rows\": 9, \"new_observations\": 0, \"pages\": 1}"
+    },
+    {
+      "id": 714,
+      "source_id": "ipt",
+      "started_at": "2027-01-01T04:39:27.102815+00:00",
+      "finished_at": "2027-01-01T04:39:45.839718+00:00",
+      "status": "success",
+      "details": "{\"parsed_rows\": 1327, \"new_observations\": 0, \"capture_id\": 2994}"
+    },
+    {
+      "id": 715,
+      "source_id": "totalenergies",
+      "started_at": "2027-01-01T04:39:46.232756+00:00",
+      "finished_at": "2027-01-01T04:39:54.111524+00:00",
+      "status": "success",
+      "details": "{\"parsed_rows\": 1, \"new_observations\": 0, \"capture_id\": 2998}"
+    },
+    {
+      "id": 716,
+      "source_id": "ministry",
+      "started_at": "2027-01-01T04:39:54.522825+00:00",
+      "finished_at": "2027-01-01T04:40:04.910692+00:00",
+      "status": "success",
+      "details": "{\"parsed_rows\": 9, \"new_observations\": 0, \"pages\": 1}"
+    },
+    {
+      "id": 717,
+      "source_id": "taqtek",
+      "started_at": "2027-01-01T04:40:05.556717+00:00",
+      "finished_at": "2027-01-01T04:40:09.376490+00:00",
+      "status": "success",
+      "details": "{\"parsed_rows\": 929, \"new_observations\": 1, \"capture_id\": 3004}"
+    },
+    {
+      "id": 718,
+      "source_id": "thefuelprice",
+      "started_at": "2027-01-01T04:40:09.772339+00:00",
+      "finished_at": "2027-01-01T04:40:14.530539+00:00",
+      "status": "success",
+      "details": "{\"parsed_rows\": 1, \"new_observations\": 1, \"capture_id\": 3006}"
+    },
+    {
+      "id": 719,
+      "source_id": "market_eia",
+      "started_at": "2027-01-01T04:40:14.964986+00:00",
+      "finished_at": "2027-01-01T04:40:52.513482+00:00",
+      "status": "success",
+      "details": "{\"results\": [{\"series\": \"brent_spot\", \"parsed_rows\": 9160, \"new_observations\": 0, \"capture_id\": 3009}, {\"series\": \"nyh_gasoline\", \"parsed_rows\": 9209, \"new_observations\": 0, \"capture_id\": 3011}, {\"series\": \"us_gasoline_stocks\", \"parsed_rows\": 1930, \"new_observations\": 0, \"capture_id\": 3013}, {\"series\": \"us_crude_stocks\", \"parsed_rows\": 2309, \"new_observations\": 0, \"capture_id\": 3015}, {\"series\": \"us_refinery_utilization\", \"parsed_rows\": 1887, \"new_observations\": 0, \"capture_id\": 3017}]}"
+    },
+    {
+      "id": 720,
+      "source_id": "market_ec",
+      "started_at": "2027-01-01T04:40:52.845249+00:00",
+      "finished_at": "2027-01-01T04:41:02.654211+00:00",
+      "status": "success",
+      "details": "{\"results\": [{\"series\": \"italy_gasoline_ex_tax\", \"parsed_rows\": 1099, \"new_observations\": 0, \"capture_id\": 3020}, {\"series\": \"greece_gasoline_ex_tax\", \"parsed_rows\": 1099, \"new_observations\": 0, \"capture_id\": 3020}]}"
+    },
+    {
+      "id": 721,
+      "source_id": "market_fed",
+      "started_at": "2027-01-01T04:41:02.939870+00:00",
+      "finished_at": "2027-01-01T04:41:10.640524+00:00",
+      "status": "success",
+      "details": "{\"results\": [{\"series\": \"eurusd\", \"parsed_rows\": 7300, \"new_observations\": 0, \"capture_id\": 3023}]}"
     }
   ],
   "readiness": "Adequate for source reconciliation and exploratory target analysis. Not ready for an institutional as-of forecasting backtest: effective/release times, unresolved conflicts, coverage and regimes need review."
