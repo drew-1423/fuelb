@@ -1,15 +1,15 @@
 {
-  "generated_at": "2026-12-31T04:21:21.679831+00:00",
-  "as_of_beirut": "2026-12-31",
+  "generated_at": "2026-12-31T22:58:33.114782+00:00",
+  "as_of_beirut": "2027-01-01",
   "timezone": "Asia/Beirut",
-  "ledger_unique_dates": 1385,
+  "ledger_unique_dates": 1386,
   "status_counts": {
     "supplier_observed": 456,
     "document_verified": 4,
     "archive_corroborated": 814,
     "government_archive": 58,
     "conflict": 42,
-    "provisional_corroborated": 10,
+    "provisional_corroborated": 11,
     "supplementary_observed": 1
   },
   "earliest_verified_archive_or_document": "2010-10-27",
@@ -71,10 +71,10 @@
     "duplicate_date_source_price": 10,
     "invalid_price": 1
   },
-  "missing_publication_timestamp_observations": 3254,
-  "unknown_effective_date_observations": 3250,
+  "missing_publication_timestamp_observations": 3256,
+  "unknown_effective_date_observations": 3252,
   "gap_candidates": 170,
-  "cross_source_absent_dates": 380,
+  "cross_source_absent_dates": 381,
   "official_ids_on_multiple_dates": {
     "2017/232": [
       "2017-12-13",
@@ -87,11 +87,11 @@
   },
   "sources": {
     "ipt": {
-      "unique_source_observations": 1325,
-      "valid_unique_dates": 1321,
+      "unique_source_observations": 1326,
+      "valid_unique_dates": 1322,
       "earliest_source_date": "2008-01-02",
-      "latest_source_date": "2026-12-29",
-      "age_days": 2,
+      "latest_source_date": "2026-12-31",
+      "age_days": 1,
       "stale": false,
       "invalid_observations": 0,
       "within_source_conflict_dates": [
@@ -101,14 +101,14 @@
         "2025-09-30"
       ],
       "duplicate_date_extra_observations": 4,
-      "exact_duplicate_rows_in_captures": 144,
+      "exact_duplicate_rows_in_captures": 145,
       "last_successful_run": {
-        "id": 708,
-        "finished_at": "2026-12-31T04:21:03.460052+00:00",
+        "id": 711,
+        "finished_at": "2026-12-31T22:58:13.513933+00:00",
         "details": {
-          "parsed_rows": 1326,
-          "new_observations": 0,
-          "capture_id": 2968
+          "parsed_rows": 1327,
+          "new_observations": 1,
+          "capture_id": 2981
         }
       }
     },
@@ -117,7 +117,7 @@
       "valid_unique_dates": 928,
       "earliest_source_date": "2010-10-27",
       "latest_source_date": "2026-12-29",
-      "age_days": 2,
+      "age_days": 3,
       "stale": false,
       "invalid_observations": 0,
       "within_source_conflict_dates": [],
@@ -138,7 +138,7 @@
       "valid_unique_dates": 918,
       "earliest_source_date": "2010-10-27",
       "latest_source_date": "2026-12-01",
-      "age_days": 30,
+      "age_days": 31,
       "stale": true,
       "invalid_observations": 1,
       "within_source_conflict_dates": [
@@ -171,8 +171,8 @@
       "duplicate_date_extra_observations": 33,
       "exact_duplicate_rows_in_captures": 0,
       "last_successful_run": {
-        "id": 710,
-        "finished_at": "2026-12-31T04:21:21.057572+00:00",
+        "id": 713,
+        "finished_at": "2026-12-31T22:58:32.489008+00:00",
         "details": {
           "parsed_rows": 9,
           "new_observations": 0,
@@ -185,7 +185,7 @@
       "valid_unique_dates": 4,
       "earliest_source_date": "2010-10-27",
       "latest_source_date": "2025-05-29",
-      "age_days": 581,
+      "age_days": 582,
       "stale": true,
       "invalid_observations": 0,
       "within_source_conflict_dates": [],
@@ -206,7 +206,7 @@
       "valid_unique_dates": 17,
       "earliest_source_date": "2026-01-16",
       "latest_source_date": "2026-11-13",
-      "age_days": 48,
+      "age_days": 49,
       "stale": true,
       "invalid_observations": 0,
       "within_source_conflict_dates": [],
@@ -227,7 +227,7 @@
       "valid_unique_dates": 12,
       "earliest_source_date": "2026-11-17",
       "latest_source_date": "2026-12-24",
-      "age_days": 7,
+      "age_days": 8,
       "stale": false,
       "invalid_observations": 0,
       "within_source_conflict_dates": [],
@@ -244,23 +244,23 @@
       }
     },
     "totalenergies": {
-      "unique_source_observations": 12,
-      "valid_unique_dates": 12,
+      "unique_source_observations": 13,
+      "valid_unique_dates": 13,
       "earliest_source_date": "2026-11-20",
-      "latest_source_date": "2026-12-29",
-      "age_days": 2,
+      "latest_source_date": "2026-12-31",
+      "age_days": 1,
       "stale": false,
       "invalid_observations": 0,
       "within_source_conflict_dates": [],
       "duplicate_date_extra_observations": 0,
       "exact_duplicate_rows_in_captures": 0,
       "last_successful_run": {
-        "id": 709,
-        "finished_at": "2026-12-31T04:21:11.017076+00:00",
+        "id": 712,
+        "finished_at": "2026-12-31T22:58:22.439504+00:00",
         "details": {
           "parsed_rows": 1,
-          "new_observations": 0,
-          "capture_id": 2972
+          "new_observations": 1,
+          "capture_id": 2985
         }
       }
     }
@@ -5935,6 +5935,30 @@
       "source_id": "ministry",
       "started_at": "2026-12-31T04:21:11.289136+00:00",
       "finished_at": "2026-12-31T04:21:21.057572+00:00",
+      "status": "success",
+      "details": "{\"parsed_rows\": 9, \"new_observations\": 0, \"pages\": 1}"
+    },
+    {
+      "id": 711,
+      "source_id": "ipt",
+      "started_at": "2026-12-31T22:57:55.597718+00:00",
+      "finished_at": "2026-12-31T22:58:13.513933+00:00",
+      "status": "success",
+      "details": "{\"parsed_rows\": 1327, \"new_observations\": 1, \"capture_id\": 2981}"
+    },
+    {
+      "id": 712,
+      "source_id": "totalenergies",
+      "started_at": "2026-12-31T22:58:13.784641+00:00",
+      "finished_at": "2026-12-31T22:58:22.439504+00:00",
+      "status": "success",
+      "details": "{\"parsed_rows\": 1, \"new_observations\": 1, \"capture_id\": 2985}"
+    },
+    {
+      "id": 713,
+      "source_id": "ministry",
+      "started_at": "2026-12-31T22:58:22.714107+00:00",
+      "finished_at": "2026-12-31T22:58:32.489008+00:00",
       "status": "success",
       "details": "{\"parsed_rows\": 9, \"new_observations\": 0, \"pages\": 1}"
     }
