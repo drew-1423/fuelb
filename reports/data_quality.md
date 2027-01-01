@@ -1,6 +1,6 @@
 # Lebanese gasoline 95 data quality report
 
-As of 2027-01-01, Asia/Beirut. Generated 2026-12-31T22:58:33.114782+00:00. Counts are database queries over actual captures.
+As of 2027-01-01, Asia/Beirut. Generated 2027-01-01T04:41:11.478128+00:00. Counts are database queries over actual captures.
 
 | Completion measure | Observed result |
 | --- | --- |
@@ -19,11 +19,11 @@ Verification: `document_verified` requires an original government PDF and record
 | Source | Observations | Unique valid dates | Earliest | Latest | Age days | Stale |
 | --- | ---: | ---: | --- | --- | ---: | --- |
 | ipt | 1326 | 1322 | 2008-01-02 | 2026-12-31 | 1 | False |
-| taqtek | 928 | 928 | 2010-10-27 | 2026-12-29 | 3 | False |
+| taqtek | 929 | 929 | 2010-10-27 | 2026-12-31 | 1 | False |
 | ministry | 952 | 918 | 2010-10-27 | 2026-12-01 | 31 | True |
 | official_document | 4 | 4 | 2010-10-27 | 2025-05-29 | 582 | True |
 | manual | 21 | 17 | 2026-01-16 | 2026-11-13 | 49 | True |
-| thefuelprice | 12 | 12 | 2026-11-17 | 2026-12-24 | 8 | False |
+| thefuelprice | 13 | 13 | 2026-11-17 | 2026-12-31 | 1 | False |
 | totalenergies | 13 | 13 | 2026-11-20 | 2026-12-31 | 1 | False |
 
 Latest successful IPT import parsed 1327 original rows. Semantic observations and unique dates differ because all raw row occurrences, including duplicates and same-day alternatives, are retained in `sightings`.
@@ -40,7 +40,7 @@ Latest successful IPT import parsed 1327 original rows. Semantic observations an
 
 ## Gaps and frequency
 
-170 unusually long observed intervals are listed in [gap_candidates.csv](gap_candidates.csv). The threshold is greater than max(5 days, 1.5 × that source/year median interval). These are investigation candidates, not fabricated missing decision dates. Cross-source absent dates are listed in [cross_source_missing_dates.csv](cross_source_missing_dates.csv). A source gap is not proof of a nonpublication.
+171 unusually long observed intervals are listed in [gap_candidates.csv](gap_candidates.csv). The threshold is greater than max(5 days, 1.5 × that source/year median interval). These are investigation candidates, not fabricated missing decision dates. Cross-source absent dates are listed in [cross_source_missing_dates.csv](cross_source_missing_dates.csv). A source gap is not proof of a nonpublication.
 
 Observed source-date frequency is in [frequency_by_year.csv](frequency_by_year.csv). The ledger retains candidate dates and supplementary quotes as evidence. Official decision counts require official identifiers and complete coverage. Regime labels are provisional research buckets.
 
@@ -48,7 +48,7 @@ Observed source-date frequency is in [frequency_by_year.csv](frequency_by_year.c
 
 Status counts: `{"archive_corroborated": 814, "conflict": 42, "document_verified": 4, "government_archive": 58, "provisional_corroborated": 11, "supplementary_observed": 1, "supplier_observed": 456}`. All contradictory valid source values remain in the immutable observation table; disputed dates have null canonical prices. [conflicting_observations.csv](conflicting_observations.csv) links them to observation IDs.
 
-Unknown publication timestamps: 3256 observations. Unknown official effective dates: 3252. Original Excel/HTML dates have no invented midnight release timestamp. Retrieval is stored in UTC and rendered with Asia/Beirut rules.
+Unknown publication timestamps: 3258 observations. Unknown official effective dates: 3254. Original Excel/HTML dates have no invented midnight release timestamp. Retrieval is stored in UTC and rendered with Asia/Beirut rules.
 
 The export records the change since the previous government-backed record and the change since the previous eligible recorded update in separate fields. The recorded-update comparison allows corroborated supplier prices and skips repeated supplementary quotes. An official predecessor requires a complete, verified decision sequence.
 
