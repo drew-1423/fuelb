@@ -1,5 +1,5 @@
 {
-  "generated_at": "2027-01-02T04:03:57.049570+00:00",
+  "generated_at": "2027-01-02T12:50:42.066438+00:00",
   "as_of_beirut": "2027-01-02",
   "timezone": "Asia/Beirut",
   "ledger_unique_dates": 1386,
@@ -101,14 +101,14 @@
         "2025-09-30"
       ],
       "duplicate_date_extra_observations": 4,
-      "exact_duplicate_rows_in_captures": 148,
+      "exact_duplicate_rows_in_captures": 149,
       "last_successful_run": {
-        "id": 725,
-        "finished_at": "2027-01-02T04:03:37.178874+00:00",
+        "id": 728,
+        "finished_at": "2027-01-02T12:49:16.925146+00:00",
         "details": {
           "parsed_rows": 1327,
           "new_observations": 0,
-          "capture_id": 3041
+          "capture_id": 3054
         }
       }
     },
@@ -124,12 +124,12 @@
       "duplicate_date_extra_observations": 0,
       "exact_duplicate_rows_in_captures": 0,
       "last_successful_run": {
-        "id": 717,
-        "finished_at": "2027-01-01T04:40:09.376490+00:00",
+        "id": 731,
+        "finished_at": "2027-01-02T12:49:40.832862+00:00",
         "details": {
           "parsed_rows": 929,
-          "new_observations": 1,
-          "capture_id": 3004
+          "new_observations": 0,
+          "capture_id": 3064
         }
       }
     },
@@ -171,8 +171,8 @@
       "duplicate_date_extra_observations": 33,
       "exact_duplicate_rows_in_captures": 0,
       "last_successful_run": {
-        "id": 727,
-        "finished_at": "2027-01-02T04:03:56.342385+00:00",
+        "id": 730,
+        "finished_at": "2027-01-02T12:49:35.728766+00:00",
         "details": {
           "parsed_rows": 9,
           "new_observations": 0,
@@ -234,12 +234,12 @@
       "duplicate_date_extra_observations": 0,
       "exact_duplicate_rows_in_captures": 0,
       "last_successful_run": {
-        "id": 718,
-        "finished_at": "2027-01-01T04:40:14.530539+00:00",
+        "id": 732,
+        "finished_at": "2027-01-02T12:49:45.494760+00:00",
         "details": {
           "parsed_rows": 1,
-          "new_observations": 1,
-          "capture_id": 3006
+          "new_observations": 0,
+          "capture_id": 3066
         }
       }
     },
@@ -255,12 +255,12 @@
       "duplicate_date_extra_observations": 0,
       "exact_duplicate_rows_in_captures": 0,
       "last_successful_run": {
-        "id": 726,
-        "finished_at": "2027-01-02T04:03:46.208117+00:00",
+        "id": 729,
+        "finished_at": "2027-01-02T12:49:25.504227+00:00",
         "details": {
           "parsed_rows": 1,
           "new_observations": 0,
-          "capture_id": 3045
+          "capture_id": 3058
         }
       }
     }
@@ -6073,6 +6073,70 @@
       "finished_at": "2027-01-02T04:03:56.342385+00:00",
       "status": "success",
       "details": "{\"parsed_rows\": 9, \"new_observations\": 0, \"pages\": 1}"
+    },
+    {
+      "id": 728,
+      "source_id": "ipt",
+      "started_at": "2027-01-02T12:48:59.365720+00:00",
+      "finished_at": "2027-01-02T12:49:16.925146+00:00",
+      "status": "success",
+      "details": "{\"parsed_rows\": 1327, \"new_observations\": 0, \"capture_id\": 3054}"
+    },
+    {
+      "id": 729,
+      "source_id": "totalenergies",
+      "started_at": "2027-01-02T12:49:17.318426+00:00",
+      "finished_at": "2027-01-02T12:49:25.504227+00:00",
+      "status": "success",
+      "details": "{\"parsed_rows\": 1, \"new_observations\": 0, \"capture_id\": 3058}"
+    },
+    {
+      "id": 730,
+      "source_id": "ministry",
+      "started_at": "2027-01-02T12:49:25.977163+00:00",
+      "finished_at": "2027-01-02T12:49:35.728766+00:00",
+      "status": "success",
+      "details": "{\"parsed_rows\": 9, \"new_observations\": 0, \"pages\": 1}"
+    },
+    {
+      "id": 731,
+      "source_id": "taqtek",
+      "started_at": "2027-01-02T12:49:37.213141+00:00",
+      "finished_at": "2027-01-02T12:49:40.832862+00:00",
+      "status": "success",
+      "details": "{\"parsed_rows\": 929, \"new_observations\": 0, \"capture_id\": 3064}"
+    },
+    {
+      "id": 732,
+      "source_id": "thefuelprice",
+      "started_at": "2027-01-02T12:49:41.223949+00:00",
+      "finished_at": "2027-01-02T12:49:45.494760+00:00",
+      "status": "success",
+      "details": "{\"parsed_rows\": 1, \"new_observations\": 0, \"capture_id\": 3066}"
+    },
+    {
+      "id": 733,
+      "source_id": "market_eia",
+      "started_at": "2027-01-02T12:49:46.005165+00:00",
+      "finished_at": "2027-01-02T12:50:23.542258+00:00",
+      "status": "success",
+      "details": "{\"results\": [{\"series\": \"brent_spot\", \"parsed_rows\": 9160, \"new_observations\": 0, \"capture_id\": 3069}, {\"series\": \"nyh_gasoline\", \"parsed_rows\": 9209, \"new_observations\": 0, \"capture_id\": 3071}, {\"series\": \"us_gasoline_stocks\", \"parsed_rows\": 1930, \"new_observations\": 0, \"capture_id\": 3073}, {\"series\": \"us_crude_stocks\", \"parsed_rows\": 2309, \"new_observations\": 0, \"capture_id\": 3075}, {\"series\": \"us_refinery_utilization\", \"parsed_rows\": 1887, \"new_observations\": 0, \"capture_id\": 3077}]}"
+    },
+    {
+      "id": 734,
+      "source_id": "market_ec",
+      "started_at": "2027-01-02T12:50:23.871375+00:00",
+      "finished_at": "2027-01-02T12:50:33.163964+00:00",
+      "status": "success",
+      "details": "{\"results\": [{\"series\": \"italy_gasoline_ex_tax\", \"parsed_rows\": 1099, \"new_observations\": 0, \"capture_id\": 3080}, {\"series\": \"greece_gasoline_ex_tax\", \"parsed_rows\": 1099, \"new_observations\": 0, \"capture_id\": 3080}]}"
+    },
+    {
+      "id": 735,
+      "source_id": "market_fed",
+      "started_at": "2027-01-02T12:50:33.758451+00:00",
+      "finished_at": "2027-01-02T12:50:41.243626+00:00",
+      "status": "success",
+      "details": "{\"results\": [{\"series\": \"eurusd\", \"parsed_rows\": 7300, \"new_observations\": 0, \"capture_id\": 3083}]}"
     }
   ],
   "readiness": "Adequate for source reconciliation and exploratory target analysis. Not ready for an institutional as-of forecasting backtest: effective/release times, unresolved conflicts, coverage and regimes need review."
