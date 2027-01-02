@@ -7,6 +7,8 @@ on:
       - 'src/lebanon_fuel/dashboard/**'
       - 'Tests/browser/**'
       - 'scripts/check_public_snapshot.py'
+      - 'scripts/previous_sync.py'
+      - '.github/workflows/sync-streamlit.yml'
       - '.github/workflows/dashboard-browser.yml'
       - '.streamlit/config.toml'
 permissions:

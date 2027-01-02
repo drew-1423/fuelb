@@ -73,3 +73,26 @@ def test_no_green_on_widget_mismatch(monkeypatch, tmp_path):
     monkeypatch.setattr(snapshot, "urlopen", download)
     with pytest.raises(ValueError, match="widget mismatch"):
         snapshot.canonical(manifest)
+
+
+@pytest.mark.parametrize("marker", [None, "", "wrong"])
+def test_distinguish_marker_and_quote_failures(marker):
+    rendered = view(code=marker, prices=["1,000 LBP", "Awaiting eligible inputs"])
+    reason = snapshot.diagnosis(EXPECT, "", rendered)
+    assert reason.startswith("code_mismatch")
+    assert ("marker=different" if marker else "marker=missing") in reason
+    assert "data=rendered_price_mismatch" in reason
+    assert snapshot.diagnosis(EXPECT, "", view(code=marker)) != "verified"
+    assert snapshot.diagnosis(EXPECT, "", view()) == "verified"
+
+
+def test_manual_sync_always_runs_strict_browser_verification():
+    workflow = (ROOT / ".github/workflows/sync-streamlit.yml").read_text()
+    condition = "if: success() && (steps.sync.outputs.changed == 'true' || github.event_name != 'schedule')"
+    for name in ("Prepare browser snapshot verification", "Verify snapshot loaded on the public app"):
+        step = workflow.split("- name: " + name, 1)[1].split("- name:", 1)[0]
+        assert condition in step
+        assert "continue-on-error" not in step
+    assert "python scripts/previous_sync.py" in workflow
+    assert "Live browser verification skipped" in workflow
+    assert "python scripts/check_public_snapshot.py --review" not in workflow

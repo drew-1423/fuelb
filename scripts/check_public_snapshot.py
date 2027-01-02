@@ -19,6 +19,21 @@ ROUTES = {
 }
 
 
+def deployed_inventory():
+    # Review the existing hosted code independently of the proposed PR tree.
+    url = "https://raw.githubusercontent.com/drew-1423/fuelb/codex/cloud-clean/reports/releases/current.json"
+    with urlopen(url, timeout=18) as response:
+        files = json.load(response)["source_sha256"]
+    if (
+        not isinstance(files, dict)
+        or "src/lebanon_fuel/dashboard/served.py" not in files
+    ):
+        raise ValueError("missing deployed inventory")
+    return sha256(
+        json.dumps(files, sort_keys=True, separators=(",", ":")).encode()
+    ).hexdigest()
+
+
 def canonical(manifest):
     """Do not accept a stale deployment or a newer, unpinned pointer."""
     raw = manifest.read_bytes()
@@ -85,14 +100,25 @@ READ_VIEW = """() => {
 }"""
 
 
-def check_route(page, site, route, expected, deadline):
-    from playwright.sync_api import Error
+def diagnosis(expected, route, view):
+    """Explain simultaneous failures without treating partial matches as success."""
+    reason = verdict(expected, route, view)
+    if reason != "code_mismatch":
+        return reason
+    status = "different" if view.get("code") else "missing"
+    data = verdict({k: v for k, v in expected.items() if k != "code"}, route, view)
+    return f"code_mismatch, marker={status}, data={data}"
+
+
+def check_route(page, site, route, expected, deadline, *, navigation_error=()):
 
     start = time.monotonic()
     response = page.goto(site + route, wait_until="domcontentloaded", timeout=35000)
     if not response or not response.ok:
         raise RuntimeError("host response unavailable")
     reason = "no_app_frame"
+    reloaded = False
+    logged = set()
     while time.monotonic() < deadline:
         for frame in page.frames:
             if urlparse(frame.url).netloc != urlparse(site).netloc:
@@ -104,6 +130,27 @@ def check_route(page, site, route, expected, deadline):
                 if not view:
                     continue
                 reason = verdict(expected, route, view)
+                if reason == "code_mismatch":
+                    observed = str(view.get("code") or "")
+                    label = (
+                        observed
+                        if len(observed) == 64
+                        and all(c in "0123456789abcdef" for c in observed)
+                        else "absent or invalid"
+                    )
+                    if label not in logged:
+                        print(
+                            json.dumps(
+                                dict(
+                                    route=route,
+                                    expected=expected["code"],
+                                    observed=label,
+                                    diagnosis=diagnosis(expected, route, view),
+                                )
+                            ),
+                            flush=True,
+                        )
+                        logged.add(label)
                 if reason == "verified":
                     print(
                         json.dumps(
@@ -122,21 +169,40 @@ def check_route(page, site, route, expected, deadline):
                         flush=True,
                     )
                     return
-            except Error:
+            except navigation_error:
                 reason = "frame_navigation"
+        # Existing websockets may remain on the previous worker during rollout.
+        # Allow one fresh document, never extend the budget or accept stale code.
+        if (
+            reason == "code_mismatch"
+            and not reloaded
+            and time.monotonic() - start >= 45
+            and deadline - time.monotonic() > 36
+        ):
+            response = page.reload(wait_until="domcontentloaded", timeout=35000)
+            if not response or not response.ok:
+                raise RuntimeError("reload unavailable")
+            reloaded = True
         page.wait_for_timeout(500)
     raise RuntimeError(f"Required live view {route or 'overview'} failed ({reason})")
 
 
 def inspect(site, expected, seconds):
-    from playwright.sync_api import sync_playwright
+    from playwright.sync_api import sync_playwright, Error
 
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
         try:
             page = browser.new_page(viewport={"width": 375, "height": 812})
             for route in ROUTES:
-                check_route(page, site, route, expected, time.monotonic() + seconds)
+                check_route(
+                    page,
+                    site,
+                    route,
+                    expected,
+                    time.monotonic() + seconds,
+                    navigation_error=Error,
+                )
         finally:
             browser.close()
 
@@ -157,12 +223,16 @@ def main():
     args = parser.parse_args()
     expected = canonical(args.manifest)
     request = expected.copy()
-    if not args.review:
+    if args.review:
+        request["code"] = deployed_inventory()
+    else:
         sys.path.insert(0, str(ROOT / "src"))
         from lebanon_fuel.automation import release
 
         request["code"] = release.identity(release.files(ROOT))
     inspect(SITE, request, args.seconds)
+    if args.review and request["code"] != deployed_inventory():
+        raise RuntimeError("deployment changed during review")
     if canonical(args.manifest) != expected:
         raise RuntimeError("publication changed during check")
     print(json.dumps(dict(status="verified", **request)))
